@@ -1,0 +1,38 @@
+:root{color-scheme:dark;--bg:#17130f;--up:#241e18;--line:#43392f;--ink:#f6eee2;--dim:#b3a594;--seen:#ffb52e;--watch:#7fb2ff;--no:#e8705c;font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-size:16px;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:12px 20px}
+h1{font-size:20px;margin:0 auto 0 0}h2{font-size:20px;margin:0 0 6px;text-wrap:balance}h3{font-size:16px;margin:24px 0 8px}
+p{margin:0 0 14px;color:var(--dim)}a{color:var(--seen)}.small{font-size:13px}
+button,.link{font:inherit;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover,.link:hover{border-color:var(--dim)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--seen);outline-offset:2px}
+.primary{background:var(--seen);border-color:var(--seen);color:#241700;font-weight:600}
+.pill{white-space:nowrap;font-size:14px;color:var(--dim)}.pill.bad{color:var(--no);border-color:var(--no)}
+kbd{font:inherit;font-size:13px;color:var(--dim)}
+#banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 20px;background:#46211a}#banner span{margin-right:auto}
+#setup{max-width:560px;margin:auto;padding:20px;overflow:auto}#setup form{margin-bottom:36px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+input{font:inherit;flex:1;min-width:0;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+label{display:block;margin-bottom:4px}
+#play{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 16px 14px}
+#stage{position:relative;flex:1;min-height:0;aspect-ratio:2/3;max-width:100%}
+.card{position:absolute;inset:0;margin:auto;max-height:100%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--up);touch-action:none;user-select:none;cursor:grab;box-shadow:0 10px 30px #0008}
+.card.back{transform:scale(.95);filter:brightness(.45);cursor:default}
+.card.fly{transition:transform .28s ease-in,opacity .28s}.card.home{transition:transform .2s ease-out}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card .none{display:grid;place-items:center;height:100%;padding:24px;text-align:center;font-size:26px;font-weight:600}
+.stamp{position:absolute;inset:auto 0 0;padding:14px;text-align:center;font-size:24px;font-weight:700;color:#17130f;opacity:0;pointer-events:none}
+.stamp.seen{background:var(--seen)}.stamp.watch{background:var(--watch)}.stamp.no{background:var(--no)}.stamp.skip{background:var(--dim)}
+.empty{display:grid;place-items:center;height:100%;text-align:center;color:var(--dim)}
+#info{text-align:center;max-width:640px}#info h2{font-size:24px;line-height:1.2;margin:0}#info p{margin:4px 0 0;font-variant-numeric:tabular-nums}
+#buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(620px,100%)}
+#buttons button{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 6px}#buttons b{font-weight:600}
+[data-act=seen]{border-color:var(--seen);color:var(--seen)}[data-act=watch]{border-color:var(--watch);color:var(--watch)}[data-act=no]{border-color:var(--no);color:var(--no)}
+#undo{background:none;border-color:transparent;padding:4px 12px;color:var(--dim)}
+#panel{position:fixed;z-index:5;inset:58px 0 0 auto;width:min(420px,100%);padding:20px;overflow:auto;background:var(--up);border-left:1px solid var(--line)}
+#panel button{background:var(--bg)}
+#recent{list-style:none;margin:0 0 24px;padding:0}#recent li{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+#recent span:last-child{color:var(--dim);text-align:right;font-size:14px}#recent .bad{color:var(--no)!important}
+@media(max-width:560px){#buttons kbd,#undo kbd{display:none}#buttons button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}}

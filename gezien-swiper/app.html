@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gezien?</title><link rel="stylesheet" href="app.css"></head><body>
+<header>
+  <h1>Gezien?</h1>
+  <button id="sync" class="pill" aria-live="polite" hidden></button>
+  <button id="menu" aria-expanded="false" aria-controls="panel">Overzicht</button>
+</header>
+<div id="banner" role="alert" hidden><span></span><button data-do="login">Open Letterboxd</button><button data-do="retry">Opnieuw proberen</button></div>
+
+<main id="setup" hidden>
+  <form id="keyform">
+    <h2>1. TMDB-sleutel</h2>
+    <p>Hier komen de posters en filmgegevens vandaan. Maak een gratis account en kopieer je API-sleutel van <a href="https://www.themoviedb.org/settings/api" target="_blank">themoviedb.org/settings/api</a>.</p>
+    <label for="key">API-sleutel</label>
+    <div class="row"><input id="key" autocomplete="off" spellcheck="false" required><button class="primary">Opslaan</button></div>
+  </form>
+  <section id="importstep">
+    <h2>2. Je Letterboxd-films</h2>
+    <p>Zorg dat je in deze browser bent ingelogd op <a href="https://letterboxd.com/" target="_blank">letterboxd.com</a>. Je films en watchlist worden dan opgehaald, zodat je die niet meer te zien krijgt.</p>
+    <div class="row"><button id="import" class="primary">Haal mijn films op</button><label class="link">Of kies de export-zip<input id="zip" type="file" accept=".zip" hidden></label></div>
+  </section>
+  <p id="msg" role="status"></p>
+  <button id="back" hidden>Terug naar swipen</button>
+</main>
+
+<main id="play" hidden>
+  <div id="stage"></div>
+  <div id="info"><h2 id="title"></h2><p id="meta"></p></div>
+  <div id="buttons">
+    <button data-act="no"><b>Niet gezien</b><kbd>←</kbd></button>
+    <button data-act="skip"><b>Weet niet</b><kbd>↓</kbd></button>
+    <button data-act="watch"><b>Watchlist</b><kbd>↑</kbd></button>
+    <button data-act="seen"><b>Gezien</b><kbd>→</kbd></button>
+  </div>
+  <button id="undo" disabled>Ongedaan maken <kbd>Z</kbd></button>
+</main>
+
+<aside id="panel" hidden>
+  <h2>Overzicht</h2><p id="stats"></p>
+  <div class="row"><button id="refresh">Letterboxd opnieuw inlezen</button><button id="rekey">Andere TMDB-sleutel</button></div>
+  <div class="row"><button id="csvseen">CSV gezien</button><button id="csvwatch">CSV watchlist</button></div>
+  <p class="small">De CSV's zijn een reserve: je kunt ze importeren via letterboxd.com/import, of bij je watchlist.</p>
+  <h3>Laatst geswiped</h3><ol id="recent"></ol>
+  <p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</aside>
+<script type="module" src="app.js"></script></body></html>

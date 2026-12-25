@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+.cache/
+.env*
+*.pem
+*.zip
+# Persoonlijke Letterboxd-gegevens
+owner-lb.json
+watched.csv
+watchlist.csv

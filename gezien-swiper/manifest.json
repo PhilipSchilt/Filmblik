@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Gezien? – swipen voor Letterboxd",
+  "version": "1.0.0",
+  "description": "Swipe door films en zet ze direct als gezien of op je watchlist bij Letterboxd.",
+  "icons": { "128": "icons/128.png" },
+  "action": { "default_title": "Open Gezien?" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "unlimitedStorage", "scripting"],
+  "host_permissions": ["https://letterboxd.com/*", "https://api.themoviedb.org/*"]
+}
