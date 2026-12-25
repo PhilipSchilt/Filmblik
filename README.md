@@ -17,6 +17,13 @@ De pagina werkt als gewone statische website. Swipes staan dan alleen in de brow
 
 Elk bestand in `p/` bevat negen posters, en vanaf nummer 444 achttien, omdat een Claude-artifact maximaal 512 bestanden mag hebben. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet.
 
+## Als website met GitHub Pages
+
+1. Maak de repository openbaar (bij een gratis account): Settings > General > Change repository visibility.
+2. Ga naar Settings > Pages, kies bij Source **Deploy from a branch**, dan **main** en **/ (root)**, en klik op Save.
+
+Na een paar minuten staat de app op https://philipschilt.github.io/letterboxd-filmlijst-met-vibecoding/. Elke push naar `main` werkt de website bij.
+
 ## Films bijwerken
 
     TMDB_TOKEN=... node tools/films.mjs pad/naar/export.zip 4500

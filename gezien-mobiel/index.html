@@ -3,6 +3,9 @@
 <title>Gezien?</title>
 <meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Gezien?"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Gezien?">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f}
@@ -475,7 +478,14 @@ function list() {
   if (all.length > 200) { const li = document.createElement('li'); li.textContent = `En nog ${all.length - 200} eerdere films.`; $('#rows').append(li); }
 }
 // Buiten Claude (als gewone website) werkt een gewone download.
-let dl = globalThis.claude?.use ? null : { save({ filename, data }) {
+let dl = globalThis.claude?.use ? null : { async save({ filename, data }) {
+  // Vanaf het beginscherm van een iPhone werkt downloaden niet betrouwbaar: gebruik daar het deelmenu.
+  if (navigator.standalone) {
+    const files = [new File([data], filename, { type: 'text/csv' })];
+    if (navigator.canShare?.({ files })) {
+      try { return await navigator.share({ files }); } catch (e) { if (e.name === 'AbortError') throw { code: 'declined' }; }
+    }
+  }
   const u = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
   Object.assign(document.createElement('a'), { href: u, download: filename }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
 } };
