@@ -2,7 +2,7 @@
 //   TMDB_TOKEN=... node tools/films.mjs pad/naar/letterboxd-export.zip [maximum]
 // Bestaande films houden hun plek: het posterblad van een film volgt uit zijn regelnummer.
 import fs from 'fs';import {Tmdb,readExport} from '../gezien-swiper/data.js';import {norm} from '../gezien-swiper/model.js';
-const dir=new URL('.',import.meta.url).pathname,CACHE=dir+'.cache/',FILMS=dir+'../gezien-mobiel/films.json',MAX=Math.ceil((+process.argv[3]||3996)/9)*9;
+const dir=new URL('.',import.meta.url).pathname,CACHE=dir+'.cache/',FILMS=dir+'../gezien-mobiel/films.json',MAX=3996+Math.ceil(Math.max(0,(+process.argv[3]||3996)-3996)/18)*18;
 const t=new Tmdb(process.env.TMDB_TOKEN||''),{watched,watchlist}=await readExport(new Uint8Array(fs.readFileSync(process.argv[2])));
 const F={},add=l=>l.forEach(f=>{if(f.y&&!F[f.id])F[f.id]=f});const all=async(a,fn)=>{const q=[...a];await Promise.all(Array.from({length:20},async()=>{while(q.length)await fn(q.shift()).catch(e=>console.log('fout',e.message))}))};
 // iets meer gelijktijdig dan in de app; TMDB staat ~40/s toe

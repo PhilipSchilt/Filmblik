@@ -5,7 +5,7 @@ import fs from 'fs';import {Tmdb} from '../gezien-swiper/data.js';
 const dir=new URL('.',import.meta.url).pathname,CACHE=dir+'.cache/',FILMS=dir+'../gezien-mobiel/films.json';
 const {seen,watch}=JSON.parse(fs.readFileSync(process.argv[2])),t=new Tmdb(process.env.TMDB_TOKEN||'');
 const OLD=JSON.parse(fs.readFileSync(FILMS)),had=new Set(OLD.map(f=>f.id)),liked=new Set([...seen,...watch]);
-const total=Math.ceil((OLD.length+(+process.argv[3]||900))/9)*9,N=total-OLD.length;
+const total=3996+Math.ceil((OLD.length+(+process.argv[3]||900)-3996)/18)*18,N=total-OLD.length;
 let act=0;t.get=(g=>async function(p,q){while(act>=20)await new Promise(r=>setTimeout(r,20));act++;this.active=0;try{return await g.call(this,p,q)}finally{act--}})(t.get);
 const all=async(a,fn)=>{const q=[...a];await Promise.all(Array.from({length:20},async()=>{while(q.length)await fn(q.shift())}))};
 const R={},details=ids=>all(ids,async id=>{R[id]=await t.get('/movie/'+id,{append_to_response:'credits,recommendations'})});

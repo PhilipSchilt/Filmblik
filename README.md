@@ -15,7 +15,7 @@ Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er 
 
 De pagina werkt als gewone statische website. Swipes staan dan alleen in de browser. Als Claude-artifact worden ze ook online bewaard.
 
-Elk bestand in `p/` bevat negen posters. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet.
+Elk bestand in `p/` bevat negen posters, en vanaf nummer 444 achttien, omdat een Claude-artifact maximaal 512 bestanden mag hebben. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet.
 
 ## Films bijwerken
 

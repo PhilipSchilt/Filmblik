@@ -175,14 +175,17 @@ function best(n) {
 }
 
 // ---------- Kaarten: 9 posters per beeldvel ----------
-const sheet = (i) => `p/${Math.floor(i / 9)}.webp`, warm = new Map();
+// Bladen 0-443 hebben 3x3 posters, latere 3x6 (een artifact mag maximaal 512 bestanden hebben).
+const BIG = 3996, warm = new Map();
+const sheet = (i) => `p/${i < BIG ? Math.floor(i / 9) : 444 + Math.floor((i - BIG) / 18)}.webp`;
 function preload(i) { const u = sheet(i); if (!warm.has(u)) { const m = new Image(); m.src = u; warm.set(u, m); } }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function card(i, back) {
-  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], k = i % 9;
+  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], rows = i < BIG ? 3 : 6, k = i % (rows * 3);
   const pic = el('div', 'pic'), txt = el('div', 'txt'), h = el('h2', '', f.t + ' ');
   pic.style.backgroundImage = `url(${sheet(i)})`;
-  pic.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 50}%`;
+  pic.style.backgroundSize = `300% ${rows}00%`;
+  pic.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 100 / (rows - 1)}%`;
   h.append(el('span', '', f.y));
   txt.append(h, el('p', '', f.d.join(' & ')), el('p', '', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')));
   c.append(pic, txt);
