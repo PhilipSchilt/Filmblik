@@ -22,6 +22,11 @@ Elk bestand in `p/` bevat negen posters. Welke film waar staat, volgt uit de vol
     TMDB_TOKEN=... node tools/films.mjs pad/naar/export.zip 4500
     python3 tools/posters.py
 
+Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `watch`, beide lijsten van TMDB-nummers):
+
+    TMDB_TOKEN=... node tools/uitbreiden.mjs smaak.json 900
+    python3 tools/posters.py
+
 Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en je export nooit in de repository.
 
 ## Testen
