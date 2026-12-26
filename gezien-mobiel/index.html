@@ -68,10 +68,11 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--red);font-size:14px;flex:none}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
+.incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}.top .pill+.pill{margin-left:0}.top>span{display:flex;gap:8px}
 #lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid #bbb;border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:#000;border-color:#000;color:#fff}
 #picked:not(:empty){margin-bottom:10px}
-input[type=search],input[type=text]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;padding:0 14px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
+input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;padding:0 14px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
 #dirs{list-style:none;margin:4px 0 0;padding:0}#dirs button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}#dirs small{color:var(--dim);font-size:14px;flex:none}#dirs p{padding:12px 0;color:var(--dim)}
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:#000;color:#fff!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
@@ -107,6 +108,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span><b>Tik op de film</b>meer informatie</span></li>
  </ul>
  <button id="nolb" class="main">Beginnen</button>
+ <button class="alt acc" data-acc style="margin-bottom:8px">Inloggen of account maken</button>
  <button id="haslb" aria-expanded="false" aria-controls="lbsteps" class="alt">Importeren van Letterboxd</button>
  <div id="lbsteps" hidden>
   <p>Lees je Letterboxd in, dan sla je over wat er al op staat.</p>
@@ -134,7 +136,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
- <div class="top"><h2>Mijn lijst</h2><button id="close" class="pill">Sluiten</button></div>
+ <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill acc">Account</button><button id="close" class="pill">Sluiten</button></span></div>
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
  <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
@@ -173,18 +175,39 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="friends" class="sheet" hidden aria-label="Vrienden"><div>
  <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Terug</button></div>
- <p>Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.</p>
- <label class="f"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
+ <p id="pintro"></p>
+ <div id="padd" class="acc"><button class="alt" data-acc>Inloggen of account maken</button><p class="small">Met een account hoeft je vriend geen link terug te sturen, en blijven jullie lijsten vanzelf actueel.</p></div>
+ <label class="f" id="pname"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
  <button id="send" class="main" style="width:100%">Stuur mijn link</button>
  <p id="smsg" role="status" style="margin-top:10px"></p>
  <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
- <p class="small" style="margin-top:0">In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.</p>
+ <p class="small" id="pwarn" style="margin-top:0"></p>
  <h3>Vriend toevoegen</h3>
  <label class="f"><span>Plak de link van je vriend</span><input id="paste" type="text" autocomplete="off" spellcheck="false"></label>
  <p id="pmsg" role="status"></p>
  <h3>Jouw vrienden</h3>
  <ul id="pals"></ul>
- <p class="small">Je ziet hun lijst zoals die was toen ze de link stuurden. Met een nieuwe link werk je hem bij.</p>
+</div></section>
+<section id="account" class="sheet" hidden aria-label="Account"><div>
+ <div class="top"><h2>Account</h2><button id="aclose" class="pill">Terug</button></div>
+ <form id="ain">
+  <p id="awhy"></p>
+  <label class="f"><span>Voornaam</span><input id="an" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Wachtwoord</span><input id="ap" type="password" autocomplete="current-password" required></label>
+  <button class="main">Inloggen</button>
+  <button id="anew" type="button" class="alt">Nieuw account maken</button>
+  <p id="amsg" role="status"></p>
+  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je niet zelf herstellen.</p>
+ </form>
+ <div id="aout" hidden>
+  <p id="ahi"></p>
+  <button id="alogout" class="main">Uitloggen</button>
+  <p id="aomsg" role="status"></p>
+  <h3>Account verwijderen</h3>
+  <p>Je lijst en je vrienden verdwijnen dan online. Op dit toestel blijft je lijst staan.</p>
+  <form id="adel"><label class="f"><span>Wachtwoord</span><input id="adp" type="password" autocomplete="current-password" required></label>
+  <button class="alt">Verwijder mijn account</button><p id="admsg" role="status"></p></form>
+ </div>
 </div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
@@ -473,10 +496,11 @@ async function push() {
     dirty = true; wait = 8000;
     // Wie geen schrijfrechten heeft (gasten met de link), bewaart alleen in de eigen browser.
     if (['invalid_argument', 'revoked', 'not_granted'].includes(e?.code)) localOnly();
+    else if (e?.code === 'session') wait = 0;
     else note('Online bewaren lukt even niet. Je swipes staan wel op dit toestel.');
   }
   busy = false;
-  if (dirty) { clearTimeout(timer); timer = setTimeout(push, wait); }
+  if (dirty && doc) { clearTimeout(timer); timer = setTimeout(push, wait); }
 }
 const refresh = () => { rebuild(); draw(); if (!$('#list').hidden) list(); if (!$('#export').hidden) expo(); };
 // Per film wint de nieuwste keuze, zodat telefoon en computer elkaar niet overschrijven.
@@ -513,7 +537,7 @@ function stopTest() {
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -528,7 +552,136 @@ function greet() {
   greeted = true;
   if (!L.t && !Object.keys(S.d).length) $('#welcome').hidden = false;
 }
+// ---------- Account (alleen op de website): dezelfde lijst op elk toestel, zie database/accounts.sql ----------
+// De sleutel is openbaar en geeft alleen toegang tot de functies tb_*.
+const API = 'https://rxbtdxvsfwksjsujuwan.supabase.co/rest/v1/rpc/', APIKEY = 'sb_publishable_p9qiDWxHt84HIDr_2175dw_v2Btlz6-';
+// A: { token, name, invite, f: vrienden }. acked: per film de tijd die de server al heeft.
+let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, rev = 0, syncing = false, again, code = null;
+if (globalThis.claude?.use) document.body.classList.add('incl');
+const keepA = () => { try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
+async function rpc(fn, args) {
+  const body = JSON.stringify(args);
+  const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000 });
+  if (!r.ok) throw new Error('server');
+  const o = await r.json().catch(() => null);
+  if (o?.error === 'session' && A && args.token === A.token) expired();
+  return o;
+}
+function expired() {
+  A = null; keepA(); localOnly();
+  note('Je bent uitgelogd. Log opnieuw in via Mijn lijst, dan wordt alles weer online bewaard.');
+}
+// Wat vrienden zien, gaat steeds mee. In de testmodus niet, want dan staat er een andere lijst klaar.
+async function up(o) {
+  if (!A) return;
+  const r = await rpc('save', { token: A.token, ...o, ...(test ? {} : { s: bits(mine('seen')), wl: bits(mine('watch')) }) });
+  if (r?.error) throw Object.assign(new Error(r.error), { code: r.error === 'session' ? 'session' : 'server' });
+}
+function online() {
+  doc = { async set(o) {
+    const d = {};
+    for (const id in o.d) if (acked[id] !== o.d[id][1]) d[id] = o.d[id];
+    await up({ d, w: o.w, wt: o.wt });
+    for (const id in d) acked[id] = d[id][1];
+  } };
+  lbdoc = { set: (lb) => up({ lb }) }; vdoc = { set: (v) => up({ v }) };
+  ready = false; acked = {}; rev = 0;
+}
+async function sync() {
+  if (!A || syncing) return;
+  syncing = true; clearTimeout(again);
+  const token = A.token;
+  try {
+    const r = await rpc('load', { token, rev });
+    if (A?.token === token && r && !r.error) {
+      A = { ...A, name: r.name, invite: r.invite, f: r.friends }; keepA();
+      if (r.d) {
+        rev = r.rev; acked = Object.fromEntries(Object.entries(r.d).map(([id, x]) => [id, x[1]]));
+        gotLb(r.lb); gotMain(r); gotV(r.v);
+        const l = test ? test.L : L;
+        if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
+      } else if (dirty) push();
+      if (!$('#friends').hidden) friends();
+    }
+  } catch { again = setTimeout(sync, 15000); }
+  syncing = false;
+}
+addEventListener('online', sync);
+const ERR = { name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
+const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
+function openAcc() {
+  closeInfo();
+  $('#ain').hidden = !!A; $('#aout').hidden = !A;
+  for (const x of ['#amsg', '#aomsg', '#admsg']) $(x).textContent = '';
+  $('#ap').value = $('#adp').value = '';
+  $('#awhy').textContent = code ? `Log in of maak een account, dan voeg je ${code.n} toe als vriend.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
+  if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
+  $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
+}
+$('#acc').onclick = openAcc;
+document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = openAcc));
+$('#aclose').onclick = () => { $('#account').hidden = true; code = null; };
+async function enter(fn) {
+  const say = (t) => ($('#amsg').textContent = t), bs = $('#ain').querySelectorAll('button');
+  if (!$('#ain').reportValidity()) return;
+  bs.forEach((b) => (b.disabled = true)); say('Even geduld…');
+  try {
+    const r = await rpc(fn, { name: $('#an').value, pw: $('#ap').value });
+    if (!r?.token) return say(why(r));
+    A = { ...r, f: [] }; keepA(); online(); note('');
+    await sync();
+    const c = code;
+    $('#aclose').click(); $('#an').value = $('#ap').value = '';
+    if (Object.keys(S.d).length || L.t) $('#welcome').hidden = true;
+    if (c) return befriend(c);
+    if (!$('#friends').hidden) friends();
+    else if ($('#welcome').hidden && $('#list').hidden) $('#open').click();
+  } catch { say(why()); }
+  finally { bs.forEach((b) => (b.disabled = false)); }
+}
+$('#ain').onsubmit = (e) => { e.preventDefault(); enter('login'); };
+$('#anew').onclick = () => enter('signup');
+// Na uitloggen is het toestel leeg, zodat een volgende gebruiker niet jouw lijst krijgt. Daarom eerst zeker weten dat alles online staat.
+$('#alogout').onclick = async (e) => {
+  const b = e.currentTarget, say = (t) => ($('#aomsg').textContent = t);
+  b.disabled = true; say('Even geduld…');
+  try {
+    clearTimeout(timer);
+    await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
+    await rpc('logout', { token: A.token });
+    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-account']) localStorage.removeItem(k);
+    location.reload();
+  } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
+};
+$('#adel').onsubmit = async (e) => {
+  e.preventDefault();
+  const say = (t) => ($('#admsg').textContent = t);
+  try {
+    const r = await rpc('delete', { token: A.token, pw: $('#adp').value });
+    if (!r?.ok) return say(why(r));
+    A = null; keepA(); localOnly(); openAcc(); $('#amsg').textContent = 'Je account is verwijderd.';
+    if (!$('#friends').hidden) friends();
+  } catch { say(why()); }
+};
+async function befriend(c) {
+  let r; try { r = await rpc('befriend', { token: A.token, code: c.code }); } catch {}
+  await sync(); openFriends();
+  $('#smsg').textContent = r?.name ? `${r.name} is nu je vriend. Jullie zien elkaars lijst.` : why(r);
+}
+async function offerFriend(c) {
+  if (globalThis.claude?.use) return 'Deze link werkt op de website, niet in Claude. Open hem in je browser.';
+  let r; try { r = await rpc('invite', { code: c }); } catch {}
+  if (!r?.name) return why(r);
+  if (c === A?.invite) return ERR.self;
+  offer = { join: { code: c, n: r.name } };
+  $('#iname').textContent = r.name;
+  $('#itext').textContent = `Voeg ${r.name} toe als vriend. Jullie zien dan van elkaar welke films je hebt gezien en nog wilt zien.`;
+  $('#iyes').textContent = 'Toevoegen'; $('#ino').hidden = false; $('#invite').hidden = false; $('#iname').focus();
+  return '';
+}
+
 async function connect() {
+  if (A) { online(); await sync(); return greet(); }
   const use = (n) => globalThis.claude?.use?.(n).catch(() => null);
   const slow = setTimeout(greet, 6000);
   const [db, user] = await Promise.all([use('db'), use('user')]);
@@ -543,7 +696,7 @@ async function connect() {
   lbdoc.onSnapshot((s) => { gotLb(s.exists ? s.data() : null); one(s); }, localOnly);
   doc.onSnapshot((s) => { gotMain(s.exists ? s.data() : {}, s.metadata.fromCache); one(s); }, () => { localOnly(); greet(); });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) push(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) push(); else sync(); });
 
 // ---------- Letterboxd-export inlezen (zip of losse csv), helemaal in de browser ----------
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
@@ -679,7 +832,7 @@ const bits = (list) => pack(bitmap(list.map((f) => f.id)));
 const here = () => (globalThis.claude?.use ? SITE : location.href.split('#')[0]);
 const bitCache = new Map();
 function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpack(t))); return ((b[i >> 3] || 0) >> (i & 7)) & 1; }
-const pals = () => Object.entries(V.f).filter(([, p]) => !p.x).sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
+const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
 const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
 const nf = (n) => n + (n === 1 ? ' film' : ' films');
 async function makeLink() {
@@ -713,18 +866,26 @@ function gotV(o) {
 }
 async function relink() {
   $('#send').disabled = true; myLink = '';
-  const name = V.name, l = name ? await makeLink() : '';
-  if (name !== V.name) return;
+  const acc = A && !test, name = V.name, l = acc ? here() + '#met=' + A.invite : name ? await makeLink() : '';
+  if (name !== V.name || !acc !== !(A && !test)) return;
   myLink = l; $('#send').disabled = !l; $('#mylink').value = l;
 }
 function friends() {
+  const acc = A && !test;
+  $('#pintro').textContent = acc ? 'Stuur je link naar een vriend. Die tikt erop, en daarna zien jullie bij elke film of de ander hem heeft gezien.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
+  $('#pwarn').textContent = acc ? 'Iedereen met deze link kan je als vriend toevoegen en je lijst zien. Verwijder je een vriend, dan vervalt de link en krijg je een nieuwe.' : 'In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
+  $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
   $('#pals').replaceChildren(...all.map(([id, p]) => {
     const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen');
-    d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}.`));
+    d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. ${p.live ? 'Blijft vanzelf actueel.' : `Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, een nieuwe link werkt de lijst bij.`}`));
     b.setAttribute('aria-label', p.n + ' verwijderen');
-    b.onclick = () => { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); friends(); };
+    b.onclick = p.live ? async () => {
+      b.disabled = true;
+      try { await rpc('unfriend', { token: A.token, id }); await sync(); } catch { $('#smsg').textContent = why(); }
+      friends();
+    } : () => { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); friends(); };
     li.append(d, b); return li;
   }));
   if (!all.length) $('#pals').append(el('li', '', 'Nog niemand toegevoegd.'));
@@ -735,16 +896,18 @@ $('#pal').onclick = openFriends;
 $('#pclose').onclick = () => { $('#friends').hidden = true; if (!$('#list').hidden) { list(); $('#pal').focus(); } };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); relink(); };
 $('#send').onclick = async () => {
-  const say = (t) => ($('#smsg').textContent = t), text = `${V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
+  const say = (t) => ($('#smsg').textContent = t), text = `${(!test && A?.name) || V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
   if (!myLink) return;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) {
-    try { await navigator.share({ text, url: myLink }); return say('Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ text, url: myLink }); return say(A && !test ? 'Verstuurd. Zodra je vriend je toevoegt, zien jullie elkaars lijst.' : 'Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(myLink); say('Link gekopieerd. Plak hem in een bericht aan je vriend.'); }
   catch { $('#mylink').hidden = false; $('#mylink').focus(); $('#mylink').select(); say('Kopieer de link hieronder.'); }
 };
 $('#paste').oninput = async (e) => {
-  const v = e.target.value.trim(), p = v && (await readLink(v));
+  const v = e.target.value.trim(), m = /#met=([0-9a-f]{16})\b/.exec(v);
+  if (m && !test) { $('#pmsg').textContent = ''; const t = await offerFriend(m[1]); $('#pmsg').textContent = t; if (!t) e.target.value = ''; return; }
+  const p = v && (await readLink(v));
   if (e.target.value.trim() !== v) return;
   $('#pmsg').textContent = v && !p ? 'Dit is geen geldige vriendenlink. Kopieer hem in zijn geheel.' : '';
   if (p) { e.target.value = ''; invite(p); }
@@ -762,6 +925,7 @@ $('#iyes').onclick = () => {
   const p = offer;
   $('#ino').click();
   if (p?.move) return takeOver(p.move);
+  if (p?.join) { if (A) return befriend(p.join); code = p.join; return openAcc(); }
   if (!p || p.id === V.id) return;
   const { id, ...rest } = p;
   V.f[id] = { ...rest, a: Date.now() }; saveV();
@@ -825,6 +989,13 @@ $('#mpaste').oninput = async (e) => {
   if (o) { e.target.value = ''; offerMove(o); }
 };
 async function fromHash() {
+  const met = /#met=(\w+)/.exec(location.hash);
+  if (met) {
+    history.replaceState(null, '', location.pathname + location.search);
+    if (test) stopTest();
+    const t = await offerFriend(met[1]);
+    return t && note(t);
+  }
   if (location.hash.includes('lijst=')) {
     const o = await readMove(location.hash);
     history.replaceState(null, '', location.pathname + location.search);
@@ -852,7 +1023,7 @@ function expo() {
   $('#lbinfo').textContent = L.t ? `${L.n} films ingelezen op ${new Date(L.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, waarvan ${L.s.length} in deze app voorkomen.` : 'Lees je export in, dan sla je over wat er al op je Letterboxd staat.';
   $('#lbh').textContent = L.t ? 'Jouw Letterboxd' : 'Gebruikte je Letterboxd al?';
   document.querySelectorAll('.new').forEach((e) => (e.hidden = !!L.t));
-  $('#where').textContent = test ? 'Testmodus: niets wordt bewaard.' : doc ? 'Je swipes worden bij je Claude-account bewaard.' : 'Je swipes worden alleen in deze browser bewaard. Importeer ze op tijd.';
+  $('#where').textContent = test ? 'Testmodus: niets wordt bewaard.' : A ? `Je lijst wordt bewaard bij je account ${A.name}.` : doc ? 'Je swipes worden bij je Claude-account bewaard.' : 'Je swipes worden alleen in deze browser bewaard. Importeer ze op tijd.';
 }
 // Alles bij elkaar: eerst je swipes (nieuwste eerst), dan wat al op je Letterboxd stond.
 function mine(a) {
@@ -922,6 +1093,7 @@ $('#undo').onclick = undo;
 document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
   if (!$('#invite').hidden) { if (e.key === 'Escape') $('#ino').click(); return; }
+  if (!$('#account').hidden) { if (e.key === 'Escape') $('#aclose').click(); return; }
   if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
   if (lib != null) { if (e.key === 'Escape') closeInfo(); return; }
   if (!$('#export').hidden) { if (e.key === 'Escape') $('#xclose').click(); return; }
