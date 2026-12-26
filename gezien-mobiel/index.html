@@ -69,6 +69,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
 #account #kastknop{display:block;margin:34px auto 6px;width:auto;padding:6px 14px;opacity:.75}#kastknop svg{width:120px;display:block;margin:auto}#kastknop:active{opacity:1}#kastmsg{font-size:14px;color:var(--dim)}
+#nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
@@ -207,6 +208,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
  <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill">Instellingen</button><button id="close" class="pill">Sluiten</button></span></div>
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
+ <div id="nosync" class="acc" hidden><p>Je bent hier niet ingelogd. Vrienden zien deze swipes niet.</p><button class="main">Inloggen of account maken</button></div>
  <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option></select></div>
@@ -711,10 +713,11 @@ let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, rev
 let code = globalThis.claude?.use ? null : store('gezien-uitnodiging');
 const keepCode = (c) => { code = c; try { if (c) localStorage.setItem('gezien-uitnodiging', JSON.stringify(c)); else localStorage.removeItem('gezien-uitnodiging'); } catch {} };
 if (globalThis.claude?.use) document.body.classList.add('incl');
-const keepA = () => { try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
+const nosync = () => { $('#nosync').hidden = !!A || !!test || !Object.keys(S.d).length; };
+const keepA = () => { nosync(); try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
 async function rpc(fn, args) {
   const body = JSON.stringify(args);
-  const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000 });
+  const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000, signal: AbortSignal.timeout?.(25000) });
   if (!r.ok) throw new Error('server');
   const o = await r.json().catch(() => null);
   if (o?.error === 'session' && A && args.token === A.token) expired();
@@ -747,6 +750,7 @@ async function pull() {
   try {
     const r = await rpc('load', { token, rev });
     if (A?.token === token && r && !r.error) {
+      const was = JSON.stringify(A.f);
       A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, f: r.friends }; keepA();
       if (r.d) {
         rev = r.rev; acked = Object.fromEntries(Object.entries(r.d).map(([id, x]) => [id, x[1]]));
@@ -754,11 +758,13 @@ async function pull() {
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
       } else if (dirty) push();
-      if (!$('#friends').hidden) friends();
+      if (JSON.stringify(A.f) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
     }
   } catch { again = setTimeout(sync, 15000); }
 }
 addEventListener('online', sync);
+// Wie naar zijn vrienden kijkt, ziet hun nieuwe films vanzelf verschijnen.
+setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) sync(); }, 20000);
 const ERR = { gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
 const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
 // ---------- Letterboxd-naam bij je account ----------
@@ -818,6 +824,7 @@ function askAccount() {
   store('gezien-vraag', step);
   $('#ask').hidden = false; $('#ask').scrollTop = 0; $('#askgo').focus();
 }
+$('#nosync button').onclick = () => openAcc(true);
 $('#askno').onclick = () => { $('#ask').hidden = true; };
 $('#askgo').onclick = () => { $('#ask').hidden = true; openAcc(true); };
 function openAcc(login) {
@@ -1364,6 +1371,7 @@ function buddy(top) {
 function list(top) {
   const box = $('#list'), y = top ? 0 : box.scrollTop, words = $('#lq').value.trim().split(/\s+/).map(norm).filter(Boolean);
   if (top) limit = PAGE;
+  nosync();
   document.querySelectorAll('[data-t]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.t === tab);
     const n = mine(b.dataset.t).length;
