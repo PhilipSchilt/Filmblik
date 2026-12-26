@@ -71,6 +71,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}.top .pill+.pill{margin-left:0}.top>span{display:flex;gap:8px}
+#lbask{z-index:6}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#pals a,#info li a{overflow-wrap:anywhere}
 #lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
@@ -79,7 +80,7 @@ input[type=search],input[type=text],input[type=password]{width:100%;height:46px;
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:var(--btn);color:var(--btnink)!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
-#welcome>div,#mile>div,#ask>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2,#ask h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main,#ask .main{width:100%;margin:8px 0}
+#welcome>div,#mile>div,#ask>div,#lbask>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2,#ask h2,#lbask h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main,#ask .main,#lbask .main{width:100%;margin:8px 0}
 #legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid var(--edge);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
 #lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
@@ -94,8 +95,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4}
 .lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
 .lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
-.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
-.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
 .lb h2 span{font:400 .7em "Hanken Grotesk",system-ui,sans-serif;color:#bcd;text-decoration:underline;text-decoration-color:#678;text-underline-offset:4px;text-decoration-thickness:1px}#x,.lb #mile h2 span{font:inherit;color:inherit;text-decoration:none}
 .lb h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.075em;color:#9ab;border-bottom:1px solid #456;padding-bottom:6px;margin-bottom:12px}
 .lb b{font-weight:600;color:#fff}.lb #note{color:#ff9010}
@@ -178,6 +179,17 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="askgo" class="main">Account maken of inloggen</button>
  <button id="askno">Niet nu</button>
 </div></section>
+<section id="lbask" class="sheet" hidden role="dialog" aria-label="Letterboxd koppelen"><div>
+ <h2>Zit je op Letterboxd?</h2>
+ <p>Koppel je naam, dan kunnen je vrienden je daar in één tik vinden.</p>
+ <form id="lbform">
+  <label class="f"><span>Letterboxd-naam of link naar je profiel</span><input id="lbname" type="text" maxlength="120" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  <p id="lbmsg" role="status"></p>
+  <button class="main">Koppelen</button>
+ </form>
+ <button id="lboff" hidden>Ontkoppelen</button>
+ <button id="lbno">Niet nu</button>
+</div></section>
 <section id="fsheet" class="sheet" hidden aria-label="Filter"><div>
  <div class="top"><h2>Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
  <input id="tq" type="search" style="margin-top:8px" placeholder="Zoek een film op titel" aria-label="Zoek een film op titel" autocomplete="off" spellcheck="false" enterkeyhint="search">
@@ -236,6 +248,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p id="smsg" role="status" style="margin-top:10px"></p>
  <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
  <p class="small" id="pwarn" style="margin-top:0"></p>
+ <div class="mylb acc" hidden></div>
  <h3>Vriend toevoegen</h3>
  <label class="f"><span>Plak de link van je vriend</span><input id="paste" type="text" autocomplete="off" spellcheck="false"></label>
  <p id="pmsg" role="status"></p>
@@ -261,6 +274,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </form>
  <div id="aout" hidden>
   <p id="ahi"></p>
+  <div class="mylb"></div>
   <button id="alogout" class="main">Uitloggen</button>
   <p id="aomsg" role="status"></p>
   <h3>Account verwijderen</h3>
@@ -503,7 +517,7 @@ async function info(i, own = false) {
   const rows = (title, items) => {
     if (!items.length) return;
     const ul = el('ul');
-    for (const [l, r] of items) { const li = el('li', '', l); if (r) li.append(el('small', '', r)); ul.append(li); }
+    for (const [l, r] of items) { const li = el('li'); li.append(l); if (r) li.append(el('small', '', r)); ul.append(li); }
     rest.append(el('h3', '', title), ul);
   };
   a.append(h, meta, tags);
@@ -515,7 +529,8 @@ async function info(i, own = false) {
   text.textContent = d ? d[0] || 'Van deze film is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
   if (d?.[3]) text.lang = 'en';
   if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
-  const know = pals().map(([, p]) => [p.n, has(p.s, i) ? 'gezien' : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
+  const who = (p) => { const s = el('span', '', p.n); if (p.lbn) s.append(' ', lbLink(p.lbn)); return s; };
+  const know = pals().map(([, p]) => [who(p), has(p.s, i) ? 'gezien' : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
   if (know.length) rows('Vrienden', know);
   else {
     const none = el('p', 'meta', pals().length ? 'Geen van je vrienden heeft deze film op de lijst.' : ''), add = el('button', 'link', 'Voeg vrienden toe om te zien wie deze film kent');
@@ -636,7 +651,7 @@ function stopTest() {
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -696,7 +711,7 @@ async function pull() {
   try {
     const r = await rpc('load', { token, rev });
     if (A?.token === token && r && !r.error) {
-      A = { ...A, name: r.name, invite: r.invite, f: r.friends }; keepA();
+      A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, f: r.friends }; keepA();
       if (r.d) {
         rev = r.rev; acked = Object.fromEntries(Object.entries(r.d).map(([id, x]) => [id, x[1]]));
         gotLb(r.lb); gotMain(r); gotV(r.v);
@@ -708,8 +723,48 @@ async function pull() {
   } catch { again = setTimeout(sync, 15000); }
 }
 addEventListener('online', sync);
-const ERR = { name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
+const ERR = { lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
 const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
+// ---------- Letterboxd-naam bij je account ----------
+// Neemt 'naam', '@naam' en een link naar het profiel aan.
+const lbName = (t) => { const v = (t || '').trim().replace(/^.*letterboxd\.com\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0].toLowerCase(); return /^[a-z0-9_]{2,30}$/.test(v) ? v : ''; };
+const lbLink = (n) => Object.assign(el('a', '', '@' + n), { href: `https://letterboxd.com/${n}/`, target: '_blank', rel: 'noopener' });
+async function setLb(n) {
+  const r = await rpc('letterboxd', { token: A.token, naam: n });
+  if (!r || r.error) return why(r);
+  A = { ...A, lbn: r.lbn }; keepA(); try { localStorage.removeItem('gezien-lbnaam'); } catch {}
+  myLb(); return '';
+}
+function myLb() {
+  document.querySelectorAll('.mylb').forEach((box) => {
+    box.hidden = !A || !!test;
+    if (!A) return;
+    const t = el('span', '', A.lbn ? 'Jouw Letterboxd: ' : 'Je vrienden zien je Letterboxd nog niet.'), b = el('button', '', A.lbn ? 'Wijzigen' : 'Koppelen');
+    if (A.lbn) t.append(lbLink(A.lbn));
+    b.onclick = openLb; box.replaceChildren(t, b);
+  });
+}
+function openLb() {
+  $('#lbname').value = A.lbn || ''; $('#lbmsg').textContent = ''; $('#lboff').hidden = !A.lbn; $('#lbno').textContent = A.lbn ? 'Terug' : 'Niet nu';
+  $('#lbask').hidden = false; $('#lbask').scrollTop = 0; $('#lbname').focus();
+}
+// Na inloggen: naam uit een eerdere import meteen koppelen, anders één keer vragen.
+async function linkLb() {
+  if (!A || A.lbn || test) return;
+  let known = ''; try { known = lbName(localStorage.getItem('gezien-lbnaam')); } catch {}
+  if (known) { try { if (!(await setLb(known))) return; } catch { return; } }
+  if (store('gezien-lbvraag')) return;
+  store('gezien-lbvraag', 1); openLb();
+}
+$('#lbno').onclick = () => { $('#lbask').hidden = true; };
+async function saveLb(n) {
+  const bs = document.querySelectorAll('#lbask button'), say = (t) => ($('#lbmsg').textContent = t);
+  bs.forEach((b) => (b.disabled = true));
+  try { const t = await setLb(n); if (t) say(t); else $('#lbask').hidden = true; } catch { say(why()); }
+  bs.forEach((b) => (b.disabled = false));
+}
+$('#lbform').onsubmit = (e) => { e.preventDefault(); const n = lbName($('#lbname').value); if (n) saveLb(n); else $('#lbmsg').textContent = ERR.lbn; };
+$('#lboff').onclick = () => saveLb('');
 // Uitstraling: alleen op dit toestel. Alle verschillen staan in de CSS onder .lb.
 function look(k) {
   document.documentElement.classList.toggle('lb', k === 'lb');
@@ -737,6 +792,7 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = '';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
+  myLb();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
@@ -755,9 +811,10 @@ async function enter(fn) {
     const c = code;
     $('#aclose').click(); $('#an').value = $('#ap').value = '';
     if (Object.keys(S.d).length || L.t) $('#welcome').hidden = true;
-    if (c) return befriend(c);
-    if (!$('#friends').hidden) friends();
+    if (c) await befriend(c);
+    else if (!$('#friends').hidden) friends();
     else if ($('#welcome').hidden && $('#list').hidden) $('#open').click();
+    linkLb();
   } catch { say(why()); }
   finally { bs.forEach((b) => (b.disabled = false)); }
 }
@@ -771,7 +828,7 @@ $('#alogout').onclick = async (e) => {
     clearTimeout(timer);
     await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
     await rpc('logout', { token: A.token });
-    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-account']) localStorage.removeItem(k);
+    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
 };
@@ -804,7 +861,7 @@ async function offerFriend(c) {
 }
 
 async function connect() {
-  if (A) { online(); await sync(); return greet(); }
+  if (A) { online(); await sync(); greet(); if (rev && ![...document.querySelectorAll('.sheet')].some((e) => !e.hidden)) linkLb(); return; }
   const use = (n) => globalThis.claude?.use?.(n).catch(() => null);
   const slow = setTimeout(greet, 6000);
   const [db, user] = await Promise.all([use('db'), use('user')]);
@@ -846,7 +903,7 @@ async function unzip(b) {
     const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), o = v.getUint32(p + 42, true);
     const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
     p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
-    const m = name.match(/^(?:letterboxd-[^/]*\/)?(watched|watchlist)\.csv$/);
+    const m = name.match(/^(?:letterboxd-[^/]*\/)?(watched|watchlist|profile)\.csv$/);
     if (!m) continue;
     const st = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), raw = new Blob([b.subarray(st, st + size)]);
     out[m[1]] = await (how ? new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))) : raw).text();
@@ -881,6 +938,9 @@ async function readExport(file) {
   // Lukt online bewaren niet, dan staat het nog in deze browser.
   if (!test) lbdoc?.set(L).catch(() => {});
   deck = []; hist = []; refresh();
+  // Uit profile.csv alleen de gebruikersnaam; de rest (zoals het e-mailadres) blijft ongebruikt.
+  const [h = [], row = []] = parseCsv(x.profile || ''), name = lbName(row[h.indexOf('Username')]);
+  if (name && !test && !globalThis.claude?.use) { try { localStorage.setItem('gezien-lbnaam', name); } catch {} if (A) await linkLb(); }
 }
 document.querySelectorAll('[data-zip]').forEach((i) => (i.onchange = async () => {
   const say = (t) => document.querySelectorAll('.imsg').forEach((e) => (e.textContent = t)), f = i.files[0];
@@ -1016,11 +1076,12 @@ function friends() {
   const acc = A && !test;
   $('#pintro').textContent = acc ? 'Stuur je link naar een vriend. Wie hem opent en een account heeft, is meteen je vriend. Jullie zien dan bij elke film of de ander hem heeft gezien.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
   $('#pwarn').textContent = acc ? 'Iedereen die deze link opent en een account heeft, wordt je vriend en ziet je lijst. Verwijder je een vriend, dan vervalt de link en krijg je een nieuwe.' : 'In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
-  $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
+  myLb(); $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
   $('#pals').replaceChildren(...all.map(([id, p]) => {
     const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen');
+    if (p.lbn) d.append(' ', lbLink(p.lbn));
     d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. ${p.live ? 'Blijft vanzelf actueel.' : `Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, een nieuwe link werkt de lijst bij.`}`));
     b.setAttribute('aria-label', p.n + ' verwijderen');
     b.onclick = p.live ? async () => {
@@ -1236,6 +1297,7 @@ $('#undo').onclick = undo;
 document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
   if (!$('#invite').hidden) { if (e.key === 'Escape') $('#ino').click(); return; }
+  if (!$('#lbask').hidden) { if (e.key === 'Escape') $('#lbno').click(); return; }
   if (!$('#account').hidden) { if (e.key === 'Escape') $('#aclose').click(); return; }
   if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
   if (lib != null) { if (e.key === 'Escape') closeInfo(); return; }

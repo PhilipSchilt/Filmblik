@@ -21,7 +21,7 @@ Vrienden werken zonder server: een persoonlijke link bevat de naam, geziene film
 
 Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
 
-Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. In Claude zijn er geen accounts.
+Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). In Claude zijn er geen accounts.
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Tinder-stijl of Letterboxd-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
@@ -67,7 +67,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/overzetten.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met database/accounts.sql
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met beide bestanden uit database/
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
