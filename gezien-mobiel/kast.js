@@ -46,11 +46,22 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   // ---------- Indeling: elk genre begint op een eigen plank, volste genre bovenaan ----------
   const sets = new Map(genres.map(([id, name]) => [id, { name, l: [] }])), rest = { name: 'Overig', l: [] };
   // Een film staat op één plek. Animatie, documentaire en horror zeggen meer dan het eerste genre in de lijst.
-  for (const f of seen) (sets.get([16, 99, 27].find((x) => f.g.includes(x)) ?? f.g.find((x) => sets.has(x))) || rest).l.push(f);
+  const kind = (f) => [16, 99, 27].find((x) => f.g.includes(x)) ?? f.g.find((x) => sets.has(x));
+  // Een reeks blijft bij elkaar: op de plank van het genre dat er het meest in voorkomt, op de plek van het oudste deel.
+  const series = new Map(); for (const f of seen) if (f.c) series.set(f.c, [...(series.get(f.c) || []), f]);
+  const home0 = new Map(), from = new Map(), old = (a, b) => a.y - b.y || a.t.localeCompare(b.t, 'nl', { numeric: true });
+  for (const [c, l] of series) { l.sort(old); const n = new Map(); for (const f of l) n.set(kind(f), (n.get(kind(f)) || 0) + 1); home0.set(c, [...n].sort((a, b) => b[1] - a[1])[0][0]); from.set(c, l[0]); }
+  for (const f of seen) (sets.get(f.c ? home0.get(f.c) : kind(f)) || rest).l.push(f);
   const groups = [...sets.values(), ...(rest.l.length ? [rest] : [])].sort((a, b) => b.l.length - a.l.length), bays = [];
   for (const s of groups) {
-    s.l.sort((a, b) => a.y - b.y || a.t.localeCompare(b.t, 'nl'));
-    for (let k = 0; k === 0 || k < s.l.length; k += PER) bays.push({ name: s.name, first: !k, total: s.l.length, l: s.l.slice(k, k + PER) });
+    const lead = (f) => from.get(f.c) || f;
+    s.l.sort((a, b) => old(lead(a), lead(b)) || lead(a).id - lead(b).id || old(a, b));
+    for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
+      n = Math.min(PER, s.l.length - k); const next = s.l[k + n];
+      // Past een reeks niet meer helemaal op de plank, dan begint hij op de volgende.
+      if (next?.c) { let m = n; while (m && s.l[k + m - 1].c === next.c) m--; if (m && n - m < 15) n = m; }
+      bays.push({ name: s.name, first: !k, total: s.l.length, l: s.l.slice(k, k + n) });
+    }
   }
   let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, n = 0, slow = 0;
   const items = [];
@@ -296,7 +307,6 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
     held.flip = () => (held.open ? toggle() : flip.click()); away.focus({ preventScroll: true });
     more().then((I) => { const x = I?.[d.i]; if ((x?.[0] || '').length > 330) art.style.flexBasis = '9%'; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
-    if (calm) { held.phase = 1; pose(); Object.assign(held.p, held.to); }
     need = true;
   }
   function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.rest = false; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
@@ -308,7 +318,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   function done() { held.shadow.remove(); held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
   function hand(now, dt) {
     const h = held, p = h.p, v = h.v; if (h.rest && h.phase === 1 && !h.drag) return true;
-    if (h.phase === 0 && now - h.t > (h.pic ? 160 : 2500)) { h.phase = 1; pose(); } // eerst de hoes, dan pas draaien
+    if (h.phase === 0 && now - h.t > (h.pic ? 160 : 2500)) { h.phase = 1; pose(); if (calm) Object.assign(p, h.to); } // eerst de hoes, dan pas draaien
     if (h.phase === 2) { const t = slot(h.d); h.to = { ...t, ry: h.turn + 90 }; }
     const K = h.phase === 2 ? 130 : 95, C = h.phase === 2 ? 22 : 14;
     if (!h.drag) for (let m = 0; m < 2; m++) for (const k of POSE) { v[k] += ((h.to[k] - p[k]) * K - v[k] * C) * dt / 2; p[k] += v[k] * dt / 2; }
@@ -380,5 +390,6 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + DVD.w / 2), sy(p.y + DVD.h / 2)]; };
+  root.rows = () => bays.map((b) => b.l.map((f) => f.id));
   root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: bays.length, intro });
 }
