@@ -56,12 +56,13 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 @keyframes in{from{opacity:0}}@keyframes pop{from{transform:scale(.4)}}
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--dim)}
 .sheet{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-.sheet>div{max-width:620px;margin:auto}.top{padding:6px 0;display:flex;align-items:center;justify-content:space-between}.sheet h2{font-size:23px;font-weight:500;margin:0}
+.sheet>div{max-width:620px;margin:auto}.top{padding:6px 0;display:flex;align-items:center;justify-content:space-between}.top h2{white-space:nowrap}@media(max-width:350px){.top .pill{padding:0 9px;font-size:13px}.two button{font-size:14px}}
+.sheet h2{font-size:23px;font-weight:500;margin:0}
 h3{font-size:19px;font-weight:500;margin:26px 0 8px}
 p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bottom:6px}a{color:var(--link)}b{font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.two button{background:var(--btn);color:var(--btnink);border-radius:8px;font-size:15px}
 .link{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-right:18px}
-#tabs{display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--on)}
+#tabs{overflow-x:auto;scrollbar-width:none;display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--on)}
 #tabs button{white-space:nowrap;font-size:clamp(14px,4vw,16px);flex:none}#tabs button span{font-weight:300}
 .tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}#grid button:active{opacity:.7}
@@ -78,7 +79,7 @@ input[type=search],input[type=text],input[type=password]{width:100%;height:46px;
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:var(--btn);color:var(--btnink)!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
-#welcome>div,#mile>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main{width:100%;margin:8px 0}
+#welcome>div,#mile>div,#ask>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2,#ask h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main,#ask .main{width:100%;margin:8px 0}
 #legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid var(--edge);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
 #lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
@@ -93,8 +94,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4}
 .lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
 .lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
-.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
-.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
 .lb h2 span{font:400 .7em "Hanken Grotesk",system-ui,sans-serif;color:#bcd;text-decoration:underline;text-decoration-color:#678;text-underline-offset:4px;text-decoration-thickness:1px}#x,.lb #mile h2 span{font:inherit;color:inherit;text-decoration:none}
 .lb h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.075em;color:#9ab;border-bottom:1px solid #456;padding-bottom:6px;margin-bottom:12px}
 .lb b{font-weight:600;color:#fff}.lb #note{color:#ff9010}
@@ -123,6 +124,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
 .lb #info:not([hidden])~#acts{padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
 @media(max-height:620px){.lb .txt h2{font-size:21px}}
+@media(max-width:350px){.lb .top .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}}
 </style></head><body>
 <header><h1>Tinderboxd</h1><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
@@ -165,6 +167,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="mgo" class="main">Verder swipen</button>
  <button id="mlist">Naar mijn lijst</button>
 </div></section>
+<section id="ask" class="sheet" hidden role="dialog" aria-label="Account maken"><div>
+ <h2>Raak je lijst niet kwijt</h2>
+ <p>Je films staan nu alleen op dit toestel. Met een gratis account staan ze op al je toestellen, en zie je welke films je vrienden hebben gezien.</p>
+ <p>Je hebt alleen een voornaam en een wachtwoord nodig.</p>
+ <button id="askgo" class="main">Account maken of inloggen</button>
+ <button id="askno">Niet nu</button>
+</div></section>
 <section id="fsheet" class="sheet" hidden aria-label="Filter"><div>
  <div class="top"><h2>Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
  <h3>Genre</h3><div id="genres" class="chips"></div>
@@ -177,7 +186,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
  <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill">Instellingen</button><button id="close" class="pill">Sluiten</button></span></div>
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
- <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button></div>
+ <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option></select></div>
  <div id="grid"></div><p id="none" hidden></p><div id="end"></div>
@@ -329,10 +338,26 @@ const era = (f) => Math.max(1950, dec(f) * 10);
 // Nieuwe gebruikers beginnen bij de bekendste films, voor veel treffers. Dat loopt in START swipes af,
 // daarna bepaalt alleen het kansmodel de volgorde en komen de minder bekende films vanzelf aan bod.
 const START = 250;
+// Afwisseling: hoe sterk lijkt film a op film b? Zelfde reeks, vaak samen aangeraden, genre, acteurs, periode.
+function alike(a, b) {
+  const f = films[a], g = films[b], both = f.g.filter((x) => g.g.includes(x)).length;
+  return (f.c && f.c === g.c ? 2 : 0) + (f.r.includes(b) || g.r.includes(a) ? .8 : 0) + .9 * both / (f.g.length + g.g.length - both || 1)
+    + .3 * Math.min(2, f.p.filter((x) => g.p.includes(x)).length) + (dec(f) === dec(g) ? .15 : 0);
+}
+const LOOKBACK = 16, VARY = 1.6;
 function best(n) {
   const r = [], boost = 2 * Math.max(0, 1 - Object.keys(S.d).length / START);
   films.forEach((f, i) => { if (free(f) && fits(f) && !deck.includes(i)) { const x = feats(i), p = prob(x); r.push([Math.log(p / (1 - p)) + boost * Math.log(f.v + 1), i]); } });
-  return r.sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1]);
+  const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), out = [];
+  // Laatste films, nieuwste eerst. Wat daarop lijkt, schuift naar achteren, en steeds minder naarmate het langer geleden is.
+  const last = [...[...deck].reverse(), ...Object.entries(S.d).filter(([id, d]) => d[0] && at.has(+id)).sort((a, b) => b[1][1] - a[1][1]).slice(0, LOOKBACK).map(([id]) => at.get(+id))];
+  while (out.length < n && pool.length) {
+    let k = 0, top = -Infinity;
+    pool.forEach(([z, i], j) => { const v = z - VARY * last.slice(0, LOOKBACK).reduce((t, o, m) => t + alike(i, o) * .9 ** m, 0); if (v > top) { top = v; k = j; } });
+    const [[, i]] = pool.splice(k, 1);
+    out.push(i); last.unshift(i);
+  }
+  return out;
 }
 
 // ---------- Kaarten: 9 posters per beeldvel ----------
@@ -383,7 +408,8 @@ function draw() {
   const n2 = Q.g.length + Q.e.length + Q.d.length;
   $('#filter').textContent = n2 ? `Filter (${n2})` : 'Filter'; $('#filter').classList.toggle('on', n2 > 0);
 }
-const dirOf = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'seen' : 'no') : y < 0 ? 'watch' : 'skip');
+// Schuin omlaag telt als zijwaarts: alleen (bijna) recht omlaag is 'weet niet'.
+const dirOf = (x, y) => (Math.abs(x) * (y > 0 ? 2.2 : 1) > Math.abs(y) ? (x > 0 ? 'seen' : 'no') : y < 0 ? 'watch' : 'skip');
 function drag(c, i) {
   let x, y, dx, dy, t0, pid = null, tap = false;
   // Tikken opent de informatie. Via 'click', zodat dezelfde tik niet meteen iets op het nieuwe scherm raakt.
@@ -507,7 +533,7 @@ function act(a) {
   if (a !== 'skip') learn(feats(i), a === 'seen' ? 1 : 0);
   put(f, a);
   deck.shift(); draw();
-  if (a === 'seen') setTimeout(milestone, 320);
+  setTimeout(() => { if (a === 'seen') milestone(); askAccount(); }, 320);
 }
 function put(f, a) {
   S.d[f.id] = [a, Date.now()]; S.wt = Date.now();
@@ -582,7 +608,7 @@ function stopTest() {
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -601,7 +627,10 @@ function greet() {
 // De sleutel is openbaar en geeft alleen toegang tot de functies tb_*.
 const API = 'https://rxbtdxvsfwksjsujuwan.supabase.co/rest/v1/rpc/', APIKEY = 'sb_publishable_p9qiDWxHt84HIDr_2175dw_v2Btlz6-';
 // A: { token, name, invite, f: vrienden }. acked: per film de tijd die de server al heeft.
-let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, rev = 0, syncing = false, again, code = null;
+let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, rev = 0, syncing = null, again;
+// Uitnodiging van een vriend: blijft staan tot er een account is.
+let code = globalThis.claude?.use ? null : store('gezien-uitnodiging');
+const keepCode = (c) => { code = c; try { if (c) localStorage.setItem('gezien-uitnodiging', JSON.stringify(c)); else localStorage.removeItem('gezien-uitnodiging'); } catch {} };
 if (globalThis.claude?.use) document.body.classList.add('incl');
 const keepA = () => { try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
 async function rpc(fn, args) {
@@ -632,9 +661,9 @@ function online() {
   lbdoc = { set: (lb) => up({ lb }) }; vdoc = { set: (v) => up({ v }) };
   ready = false; acked = {}; rev = 0;
 }
-async function sync() {
-  if (!A || syncing) return;
-  syncing = true; clearTimeout(again);
+const sync = () => (syncing ??= A ? pull().finally(() => (syncing = null)) : null);
+async function pull() {
+  clearTimeout(again);
   const token = A.token;
   try {
     const r = await rpc('load', { token, rev });
@@ -649,7 +678,6 @@ async function sync() {
       if (!$('#friends').hidden) friends();
     }
   } catch { again = setTimeout(sync, 15000); }
-  syncing = false;
 }
 addEventListener('online', sync);
 const ERR = { name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
@@ -663,20 +691,30 @@ function look(k) {
 }
 look(document.documentElement.classList.contains('lb') ? 'lb' : '');
 document.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { look(b.dataset.look); try { localStorage.setItem('gezien-stijl', b.dataset.look); } catch {} }));
+// Vraag na 10 films om een account, en nog één keer na 100. Overslaan mag.
+function askAccount() {
+  if (A || test || globalThis.claude?.use || [...document.querySelectorAll('.sheet')].some((e) => !e.hidden)) return;
+  const n = Object.values(S.d).filter((d) => d[0]).length, step = n >= 100 ? 100 : n >= 10 ? 10 : 0;
+  if (step <= (store('gezien-vraag') || 0)) return;
+  store('gezien-vraag', step);
+  $('#ask').hidden = false; $('#ask').scrollTop = 0; $('#askgo').focus();
+}
+$('#askno').onclick = () => { $('#ask').hidden = true; };
+$('#askgo').onclick = () => { $('#ask').hidden = true; openAcc(true); };
 function openAcc(login) {
   closeInfo();
-  login = login === true || !!code;
+  login = login === true;
   $('#look').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
   for (const x of ['#amsg', '#aomsg', '#admsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = '';
-  $('#awhy').textContent = code ? `Log in of maak een account, dan voeg je ${code.n} toe als vriend.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
+  $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
 $('#acc').onclick = () => openAcc();
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
-$('#aclose').onclick = () => { $('#account').hidden = true; code = null; };
+$('#aclose').onclick = () => { $('#account').hidden = true; };
 async function enter(fn) {
   const say = (t) => ($('#amsg').textContent = t), bs = $('#ain').querySelectorAll('button');
   if (!$('#ain').reportValidity()) return;
@@ -705,7 +743,7 @@ $('#alogout').onclick = async (e) => {
     clearTimeout(timer);
     await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
     await rpc('logout', { token: A.token });
-    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-account']) localStorage.removeItem(k);
+    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-account']) localStorage.removeItem(k);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
 };
@@ -721,18 +759,19 @@ $('#adel').onsubmit = async (e) => {
 };
 async function befriend(c) {
   let r; try { r = await rpc('befriend', { token: A.token, code: c.code }); } catch {}
-  await sync(); openFriends();
+  if (r) keepCode(null);
+  // Een lading die al liep, kent de nieuwe vriend nog niet.
+  await syncing; await sync(); openFriends();
   $('#smsg').textContent = r?.name ? `${r.name} is nu je vriend. Jullie zien elkaars lijst.` : why(r);
 }
+// Wie een vriendenlink opent, is meteen bevriend. Zonder account gebeurt dat zodra je inlogt.
 async function offerFriend(c) {
   if (globalThis.claude?.use) return 'Deze link werkt op de website, niet in Claude. Open hem in je browser.';
+  if (c === A?.invite) return ERR.self;
   let r; try { r = await rpc('invite', { code: c }); } catch {}
   if (!r?.name) return why(r);
-  if (c === A?.invite) return ERR.self;
-  offer = { join: { code: c, n: r.name } };
-  $('#iname').textContent = r.name;
-  $('#itext').textContent = `Voeg ${r.name} toe als vriend. Jullie zien dan van elkaar welke films je hebt gezien en nog wilt zien.`;
-  $('#iyes').textContent = 'Toevoegen'; $('#ino').hidden = false; $('#invite').hidden = false; $('#iname').focus();
+  if (A) await befriend({ code: c });
+  else { keepCode({ code: c, n: r.name }); openAcc(true); }
   return '';
 }
 
@@ -928,8 +967,8 @@ async function relink() {
 }
 function friends() {
   const acc = A && !test;
-  $('#pintro').textContent = acc ? 'Stuur je link naar een vriend. Die tikt erop, en daarna zien jullie bij elke film of de ander hem heeft gezien.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
-  $('#pwarn').textContent = acc ? 'Iedereen met deze link kan je als vriend toevoegen en je lijst zien. Verwijder je een vriend, dan vervalt de link en krijg je een nieuwe.' : 'In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
+  $('#pintro').textContent = acc ? 'Stuur je link naar een vriend. Wie hem opent en een account heeft, is meteen je vriend. Jullie zien dan bij elke film of de ander hem heeft gezien.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
+  $('#pwarn').textContent = acc ? 'Iedereen die deze link opent en een account heeft, wordt je vriend en ziet je lijst. Verwijder je een vriend, dan vervalt de link en krijg je een nieuwe.' : 'In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
   $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
@@ -955,7 +994,7 @@ $('#send').onclick = async () => {
   const say = (t) => ($('#smsg').textContent = t), text = `${(!test && A?.name) || V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
   if (!myLink) return;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) {
-    try { await navigator.share({ text, url: myLink }); return say(A && !test ? 'Verstuurd. Zodra je vriend je toevoegt, zien jullie elkaars lijst.' : 'Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ text, url: myLink }); return say(A && !test ? 'Verstuurd. Zodra je vriend de link opent en is ingelogd, zijn jullie vrienden.' : 'Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(myLink); say('Link gekopieerd. Plak hem in een bericht aan je vriend.'); }
   catch { $('#mylink').hidden = false; $('#mylink').focus(); $('#mylink').select(); say('Kopieer de link hieronder.'); }
@@ -981,7 +1020,6 @@ $('#iyes').onclick = () => {
   const p = offer;
   $('#ino').click();
   if (p?.move) return takeOver(p.move);
-  if (p?.join) { if (A) return befriend(p.join); code = p.join; return openAcc(); }
   if (!p || p.id === V.id) return;
   const { id, ...rest } = p;
   V.f[id] = { ...rest, a: Date.now() }; saveV();
@@ -1108,7 +1146,9 @@ function list(top) {
   if (top) limit = PAGE;
   document.querySelectorAll('[data-t]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.t === tab);
-    b.replaceChildren({ seen: 'Gezien', watch: 'Watchlist', no: 'Niet gezien' }[b.dataset.t] + ' ', el('span', '', mine(b.dataset.t).length));
+    const n = mine(b.dataset.t).length;
+    b.replaceChildren(LABEL[b.dataset.t] + ' ', el('span', '', n));
+    if (b.dataset.t === 'skip') b.hidden = !n && tab !== 'skip';
   });
   rowsNow = mine(tab).filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w)));
   if (SORT[$('#sort').value]) rowsNow.sort(SORT[$('#sort').value]);
@@ -1141,7 +1181,7 @@ document.querySelectorAll('[data-c]').forEach((b) => (b.onclick = async () => {
 }));
 document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; list(true); }));
 $('#sort').onchange = $('#lq').oninput = () => list(true);
-$('#open').onclick = () => { if (holding) return; closeInfo(); $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); };
+$('#open').onclick = () => { if (holding) return; closeInfo(); if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); };
 $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
 $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
 $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').focus(); };
@@ -1155,6 +1195,7 @@ addEventListener('keydown', (e) => {
   if (!$('#export').hidden) { if (e.key === 'Escape') $('#xclose').click(); return; }
   if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
   if (!$('#fsheet').hidden) { if (e.key === 'Escape') closeFilter(); return; }
+  if (!$('#ask').hidden) { if (e.key === 'Escape') $('#askno').click(); return; }
   if (!$('#mile').hidden) { if (e.key === 'Escape') $('#mgo').click(); return; }
   if (!$('#welcome').hidden) return;
   if (shown !== null && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) { if (e.key === 'Escape') closeInfo(); return; }

@@ -1,3 +1,5 @@
+// Slaat de accountvraag over; die staat in account.js.
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');const P=path.join(__dirname,'../gezien-mobiel'),T=fs.mkdtempSync(require('os').tmpdir()+'/gezien-');
 const F=JSON.parse(fs.readFileSync(P+'/films.json')),by=new Map(F.map(f=>[f.id,f]));
 // Verzonnen Letterboxd-export
@@ -7,7 +9,7 @@ fs.writeFileSync(T+'/watched.csv','Date,Name,Year,Letterboxd URI\n'+pick.slice(2
 require('child_process').execSync('python3 -m zipfile -c export.zip watched.csv watchlist.csv',{cwd:T});
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 const u=()=>'http://localhost:'+srv.address().port+'/';
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch().then(zonderVraag);
  const mk=async(mode,docs)=>{const c=await b.newContext({...devices['iPhone 14'],acceptDownloads:true});const sets=[];
   if(mode!=='site'){await c.exposeFunction('_set',(p,d)=>{sets.push(p);if(mode==='guest')return false;docs[p]=d;return true});await c.exposeFunction('_get',p=>docs[p]||null);
   await c.addInitScript(m=>{window.claude={use:async n=>n==='db'?{doc:p=>({set:async d=>{if(!await _set(p,d))throw {code:'invalid_argument'}},onSnapshot:cb=>{_get(p).then(d=>cb({exists:!!d,data:()=>d,metadata:{fromCache:false}}))}})}:n==='user'?{isOwner:async()=>m==='owner',id:async()=>m==='owner'?'u_1':'u_2'}:n==='downloads'&&m==='owner'?{save:async x=>{window._f=x}}:null}},mode);}

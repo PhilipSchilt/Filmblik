@@ -1,8 +1,10 @@
 // Twee mensen wisselen links uit: aankomen als nieuwkomer, terugsturen, plakken, bijwerken, verwijderen, kapotte links, testmodus.
+// Slaat de accountvraag over; die staat in account.js.
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json'));
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
-(async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/';
+(async()=>{const b=await chromium.launch().then(zonderVraag),U='http://localhost:'+srv.address().port+'/';
  const mk=async(o,claude)=>{const c=await b.newContext({...devices['iPhone 14'],...o}),docs=claude;
   if(claude){await c.exposeFunction('_set',(p,d)=>{docs[p]=d});await c.exposeFunction('_get',p=>docs[p]||null);await c.addInitScript(()=>{window.claude={use:async n=>n==='db'?{doc:p=>({set:d=>_set(p,d),onSnapshot:cb=>{_get(p).then(d=>cb({exists:!!d,data:()=>d,metadata:{fromCache:false}}))}})}:n==='user'?{isOwner:async()=>true,id:async()=>'u'}:null}})}
   await c.addInitScript(()=>{navigator.share=async o=>{window._s=o}});

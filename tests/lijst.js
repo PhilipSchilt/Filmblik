@@ -1,11 +1,13 @@
 // Bibliotheek in Mijn lijst en de testmodus. In de testmodus mag niets van de echte lijst veranderen, ook niet online.
+// Slaat de accountvraag over; die staat in account.js.
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json'));
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 // Alle films zijn al gehad: 300 op Letterboxd, de rest geswiped.
 const L={s:F.slice(0,250).map(f=>f.id),w:F.slice(250,300).map(f=>f.id),n:260,t:5},D={};F.slice(300).forEach((f,i)=>D[f.id]=[i<150?'seen':i<200?'watch':'no',1000+i]);
 const S={d:D,w:{bias:-1.4,pop:.8,rec:.7,not:-.7,genre:.7,decade:.7,lang:.6,coll:1.6,people:.3},wt:9};
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch().then(zonderVraag);
  const run=async(naam,o)=>{const docs={'swipes/main':structuredClone(S),'swipes/letterboxd':L},sets=[],c=await b.newContext(o);
   await c.exposeFunction('_set',(p,d)=>{sets.push([p,d]);docs[p]=d});await c.exposeFunction('_get',p=>docs[p]);
   await c.addInitScript(()=>{window._cb={};window.claude={use:async n=>n==='db'?{doc:p=>({set:d=>_set(p,d),onSnapshot:cb=>{_cb[p]=cb;_get(p).then(d=>cb({exists:!!d,data:()=>d,metadata:{fromCache:false}}))}})}:n==='user'?{isOwner:async()=>true,id:async()=>'u'}:null}});

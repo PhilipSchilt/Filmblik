@@ -55,6 +55,8 @@ Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en j
 Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
+    node tests/start.js
+    node tests/swipen.js
     node tests/stijl.js
     node tests/info.js
     node tests/nieuw.js

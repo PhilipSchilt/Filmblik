@@ -1,0 +1,16 @@
+// Swipen met echte aanraakbewegingen: schuin naar links blijft 'niet gezien', recht omlaag is 'weet niet' en staat in de lijst.
+// Slaat de accountvraag over; die staat in account.js.
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path');
+const P=path.join(__dirname,'../gezien-mobiel'),O=process.argv[2],assert=require('assert'),F=JSON.parse(fs.readFileSync(P+'/films.json'));
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+(async()=>{const b=await chromium.launch().then(zonderVraag),U='http://localhost:'+srv.address().port+'/';
+await Promise.all(['','lb'].flatMap(st=>[320,390].map(async w=>{const c=await b.newContext({...devices['iPhone 14'],viewport:{width:w,height:660}}),p=await c.newPage();await p.addInitScript(s=>localStorage.setItem('gezien-stijl',s),st);await p.goto(U);await p.waitForSelector('.card:not(.back)');await p.click('#nolb');const s=await c.newCDPSession(p);
+ const swipe=async(dx,dy)=>{const x=w/2,y=300,t=(type,X,Y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:X,y:Y}]});await t('touchStart',x,y);for(let i=1;i<=6;i++){await t('touchMove',x+dx*i/6,y+dy*i/6);await p.waitForTimeout(12)}await t('touchEnd');await p.waitForTimeout(450)};
+ for(let i=0;i<5;i++)await swipe(-150,10);for(let i=0;i<2;i++)await swipe(150,10);for(let i=0;i<2;i++)await swipe(-60,95);for(let i=0;i<2;i++)await swipe(5,150);
+ const k=await p.evaluate(()=>Object.values(JSON.parse(localStorage['gezien-v1']).d).map(x=>x[0]).join());
+ await p.click('#open');const r=await p.evaluate(()=>{const t=document.querySelector('#tabs'),n=document.querySelector('[data-t=no]').getBoundingClientRect();return [t.textContent,'tab rechts '+Math.round(n.right)+' van '+innerWidth]});await p.click('[data-t=no]');await p.waitForTimeout(400);const g=await p.locator('#grid button').count(),im=await p.evaluate(()=>[...document.querySelectorAll('#grid button')].filter(b=>b.style.backgroundImage).length);
+ assert.deepEqual(k.split(',').sort().join(),'no,no,no,no,no,no,no,seen,seen,skip,skip');assert.equal(g,7);await p.click('[data-t=skip]');await p.waitForTimeout(200);assert.equal(await p.locator('#grid button').count(),2);if(O)await p.screenshot({path:`${O}/n-${st||'t'}-${w}.png`});
+ // grote aantallen
+ const d={};F.forEach((f,i)=>d[f.id]=[i%4?'no':i%8?'seen':'watch',i+1]);await p.evaluate(d=>localStorage.setItem('gezien-v1',JSON.stringify({d})),d);await p.reload();await p.waitForSelector('.empty button');await p.click('#open');const z=await p.evaluate(()=>document.querySelector('[data-t=no]').getBoundingClientRect().right|0);
+ console.log(st||'tinder',w,k,r.join(' | '),'zichtbaar',g,'met poster',im,'| groot: tab rechts',z)})));process.exit(0)})().catch(e=>{console.log('FOUT',e.message.slice(0,400));process.exit(1)})

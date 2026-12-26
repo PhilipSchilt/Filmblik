@@ -1,13 +1,15 @@
 // Tikken op de kaart: informatie openen, sluiten en swipen. Slepen mag het niet openen.
+// Slaat de accountvraag over; die staat in account.js.
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json')),I=JSON.parse(fs.readFileSync(P+'/info.json'));
 assert.equal(F.length,I.length,'info.json hoort evenveel films te hebben als films.json');
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch().then(zonderVraag);
  const run=async(naam,o,tap)=>{const c=await b.newContext(o),p=await c.newPage(),e=[];p.setDefaultTimeout(6000);p.on('pageerror',x=>e.push(x.message));await p.goto('http://localhost:'+srv.address().port);await p.waitForSelector('.card:not(.back)');await p.click('#nolb');
   const info=p.locator('#info'),title=()=>p.textContent('.card:not(.back):not(.fly) h2'),t=await title(),i=F.findIndex(f=>f.t+' '+f.y===t),box=await p.locator('.card:not(.back)').boundingBox(),x=box.x+box.width/2,y=box.y+box.height*.35;
   const click=()=>tap?p.touchscreen.tap(x,y):p.mouse.click(x,y);
-  await click();await p.waitForTimeout(500);assert(await info.isVisible(),naam+': opent bij tikken');assert.equal(await p.textContent('.about h2'),t);assert((await p.textContent('.about')).includes(I[i][0]));if(OUT)await p.screenshot({path:`${OUT}/i-${naam}.png`});
+  await click();await p.waitForTimeout(500);assert(await info.isVisible(),naam+': opent bij tikken');assert.equal(await p.textContent('.about h2'),t);await p.waitForFunction(x=>document.querySelector('.about').textContent.includes(x),I[i][0]);if(OUT)await p.screenshot({path:`${OUT}/i-${naam}.png`});
   await info.evaluate(n=>n.scrollTo(0,9999));await p.waitForTimeout(100);if(OUT)await p.screenshot({path:`${OUT}/j-${naam}.png`});const last=await p.locator('.about a').boundingBox(),acts=await p.locator('#acts .big').first().boundingBox();assert(last.y+last.height<acts.y,naam+': knoppen bedekken de laatste regel');
   await info.evaluate(n=>n.scrollTo(0,0));await p.click('#iclose');assert(await info.isHidden());assert.equal(await title(),t,'sluiten swipet niet');
   // slepen
