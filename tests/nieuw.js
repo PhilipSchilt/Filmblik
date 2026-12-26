@@ -8,10 +8,10 @@ const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'
   const k=await p.locator('#nolb').boundingBox();assert(k.y+k.height<=p.viewportSize().height,naam+': Beginnen staat niet in beeld');
   await p.click('#haslb');assert(await p.locator('#lbsteps').isVisible());await p.click('#haslb');assert(await p.locator('#lbsteps').isHidden());
   await p.click('#nolb');assert(await p.locator('#welcome').isHidden());
-  await p.click('#open');assert(await p.locator('ol .new').isVisible());assert.match(await p.textContent('#lbh'),/al\?/);await p.click('#close');
+  await p.click('#open');await p.click('#lead');assert(await p.locator('ol .new').isVisible());assert.match(await p.textContent('#lbh'),/al\?/);await p.click('#xclose');await p.click('#close');
   for(let i=0;i<30;i++){assert(await p.locator('#mile').isHidden());await p.click('#acts [data-a=seen]');await p.waitForTimeout(30)}
   await p.waitForTimeout(450);assert(await p.locator('#mile').isVisible());assert.match(await p.textContent('#mile h2'),/^30 films/);await shot('w2');
-  await p.click('#mlist');assert(await p.locator('#list').isVisible());assert.match(await p.textContent('[data-x=seen]'),/\(30\)/);await shot('w3');await p.click('#close');
+  await p.click('#mlist');assert(await p.locator('#list').isVisible());assert.equal(await p.locator('#grid button').count(),30);await shot('w4');await p.click('#lead');assert.match(await p.textContent('[data-x=seen]'),/\(30\)/);await shot('w3');await p.click('#xclose');await p.click('#close');
   await p.click('#acts [data-a=seen]');await p.waitForTimeout(450);assert(await p.locator('#mile').isHidden(),'uitleg komt maar één keer');
   await p.reload();await p.waitForSelector('.card:not(.back)');await p.waitForTimeout(300);assert(await p.locator('#welcome').isHidden(),'welkom komt niet terug');assert.deepEqual(e,[]);console.log(naam,'ok')};
  const r=await Promise.allSettled([run('iphone',devices['iPhone 14']),run('klein',{viewport:{width:360,height:560},hasTouch:true,isMobile:true}),run('computer',{viewport:{width:1200,height:800}})]);

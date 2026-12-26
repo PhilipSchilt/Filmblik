@@ -1,23 +1,35 @@
-# Maakt ontbrekende posterbladen (eerst 3x3, vanaf blad 444 3x6) in gezien-mobiel/p. Draai eerst films.mjs. Vereist: pip install pillow
+# Maakt ontbrekende posterbladen voor gezien-mobiel. Draai eerst films.mjs of uitbreiden.mjs. Vereist: pip install pillow
+#   b/N.webp  3x6 grote posters, films 0-1997
+#   p/N.webp  222-443: 3x3, films 1998-3995; vanaf 444: 3x6
+#   t/N.webp  8x8 kleine posters voor Mijn lijst, alle films op volgorde
 import json,os,io,time,urllib.request,concurrent.futures as cf
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-OUT='../gezien-mobiel/p/'
-J=json.load(open('.cache/posters.json'));F=[{'id':a} for a,_ in J];I=dict(J);os.makedirs('.cache/w500',exist_ok=True);W,H=460,690
-cells=lambda s:range(s*9,s*9+9) if s<444 else range(3996+(s-444)*18,3996+(s-443)*18)
-TODO=[s for s in range(444+(len(F)-3996)//18) if not os.path.exists(f'{OUT}{s}.webp')]
-def get(f):
-    p=f'.cache/w500/{f["id"]}.jpg'
+OUT='../gezien-mobiel/'
+J=json.load(open('.cache/posters.json'));N=len(J);os.makedirs('.cache/w500',exist_ok=True)
+for d in 'bpt':os.makedirs(OUT+d,exist_ok=True)
+S=[(f'b/{k}',range(k*18,k*18+18),3,6,460,690,58) for k in range(111)]
+S+=[(f'p/{k}',range(k*9,k*9+9),3,3,460,690,58) for k in range(222,444)]
+S+=[(f'p/{444+k}',range(3996+k*18,3996+k*18+18),3,6,460,690,58) for k in range((N-3996)//18)]
+S+=[(f't/{k}',range(k*64,min(N,k*64+64)),8,8,150,225,60) for k in range((N+63)//64)]
+# Het laatste kleine blad kan half gevuld zijn en wordt daarom altijd opnieuw gemaakt.
+S=[s for s in S if not os.path.exists(OUT+s[0]+'.webp') or (s[0][0]=='t' and len(s[1])<64) or (s[0]==f't/{(N-1)//64}')]
+def get(i):
+    id,img=J[i];p=f'.cache/w500/{id}.jpg'
     for n in range(4):
         if os.path.exists(p):return
         try:
-            b=urllib.request.urlopen('https://image.tmdb.org/t/p/w500'+I[f['id']],timeout=15).read();Image.open(io.BytesIO(b)).load();open(p,'wb').write(b)
+            b=urllib.request.urlopen('https://image.tmdb.org/t/p/w500'+img,timeout=15).read();Image.open(io.BytesIO(b)).load();open(p,'wb').write(b)
         except Exception as e:time.sleep(n+1)
     assert os.path.exists(p),p
-with cf.ThreadPoolExecutor(24) as x:list(x.map(get,[F[i] for s in TODO for i in cells(s)]))
 def sh(s):
-    im=Image.new('RGB',(W*3,H*len(cells(s))//3))
-    for k,i in enumerate(cells(s)):im.paste(Image.open(f'.cache/w500/{F[i]["id"]}.jpg').convert('RGB').resize((W,H),Image.LANCZOS),(k%3*W,k//3*H))
-    im.save(f'{OUT}{s}.webp',quality=58,method=4);return os.path.getsize(f'{OUT}{s}.webp')
-with cf.ThreadPoolExecutor(4) as x:z=list(x.map(sh,TODO))
-print(len(z),'bladen,',round(sum(z)/1e6,1),'MB')
+    name,ids,c,r,W,H,q=s;im=Image.new('RGB',(W*c,H*r),'#ddd')
+    for k,i in enumerate(ids):
+        a=Image.open(f'.cache/w500/{J[i][0]}.jpg');a.draft('RGB',(W,H));im.paste(a.convert('RGB').resize((W,H),Image.LANCZOS),(k%c*W,k//c*H))
+    f=OUT+name+'.webp';im.save(f,quality=q,method=4);return os.path.getsize(f)
+if __name__=='__main__':
+    with cf.ThreadPoolExecutor(24) as x:list(x.map(get,sorted({i for s in S for i in s[1]})))
+    with cf.ProcessPoolExecutor() as x:z=list(x.map(sh,S))
+    for d in 'bpt':
+        y=[a for a,s in zip(z,S) if s[0][0]==d]
+        if y:print(d,len(y),'bladen,',round(sum(y)/1048576,1),'MiB')

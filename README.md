@@ -15,7 +15,9 @@ Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er 
 
 De pagina werkt als gewone statische website. Swipes staan dan alleen in de browser. Als Claude-artifact worden ze ook online bewaard.
 
-Elk bestand in `p/` bevat negen posters, en vanaf nummer 444 achttien, omdat een Claude-artifact maximaal 512 bestanden mag hebben. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet.
+De posters staan op bladen: grote in `b/` en `p/`, kleine voor de bibliotheek in `t/`. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet. Een Claude-artifact mag maximaal 512 bestanden hebben, vandaar de bladen.
+
+In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
 
@@ -47,6 +49,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/mobiel.js
     node tests/info.js
     node tests/nieuw.js
+    node tests/lijst.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
