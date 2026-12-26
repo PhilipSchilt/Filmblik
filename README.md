@@ -81,7 +81,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/overzetten.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql en zoeken.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql en wachtwoord.sql uit database/
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

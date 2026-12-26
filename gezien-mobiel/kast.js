@@ -1,5 +1,5 @@
 // Filmkast: al je geziene films als dvd's in een boekenkast, per genre. Wordt pas geladen als je hem opent.
-// Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt naast de lamp.
+// Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt onder de spotjes.
 const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = (t) => 1 - (1 - t) ** 3, both = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const RANKS = [[0, 'Lege kast'], [1, 'Eerste plankje'], [50, 'Filmkast'], [200, 'Verzameling'], [500, 'Videotheek'], [1000, 'Filmhuis'], [2500, 'Filmarchief']];
@@ -52,20 +52,23 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     s.l.sort((a, b) => a.y - b.y || a.t.localeCompare(b.t, 'nl'));
     for (let k = 0; k === 0 || k < s.l.length; k += PER) bays.push({ name: s.name, first: !k, total: s.l.length, l: s.l.slice(k, k + PER) });
   }
-  let g = cg, dens = 1, vw, vh, cols, rows, W, H, box, fit, n = 0, slow = 0;
+  let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, n = 0, slow = 0;
   const items = [];
   bays.forEach((b, bi) => b.l.forEach((f, k) => { const i = at.get(f.id), c = colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; items.push({ f, i, bi, k, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), n: n++, h: (f.id * 2654435761 >>> 0) % 997, back: (f.id * 40503 % 5) * .5 }); }));
   const tiles = new Map(); let base = null;
   const per = bays.map(() => []); items.forEach((d) => per[d.bi].push(d));
   const light = (h) => (.299 * parseInt(h.slice(1, 3), 16) + .587 * parseInt(h.slice(3, 5), 16) + .114 * parseInt(h.slice(5), 16)) > 140;
+  // Warm licht op de ruggen, per kleur vooraf uitgerekend (zachte belichting met geelwit).
+  const lit = (h) => '#' + [255, 224, 172].map((l, k) => { const c = parseInt(h.slice(1 + k * 2, 3 + k * 2), 16) / 255, D = c > .25 ? Math.sqrt(c) : ((16 * c - 12) * c + 4) * c; return Math.round((c + .78 * (2 * l / 255 - 1) * (D - c)) * 255).toString(16).padStart(2, '0'); }).join('');
+  items.forEach((d) => { d.wa = lit(d.a); d.wb = lit(d.b); });
   items.forEach((d) => (d.ink = light(d.a) ? '#15100c' : '#fff'));
   function layout() {
     vw = root.clientWidth; vh = root.clientHeight;
-    dens = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (vw * vh))); cv.width = Math.round(vw * dens); cv.height = Math.round(vh * dens); tiles.clear(); base = null;
+    dens = full = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.1e6 / (vw * vh))); cv.width = Math.round(vw * dens); cv.height = Math.round(vh * dens); tiles.clear(); base = null;
     const want = clamp((vh - 130) / vw, .55, 1.8);
     for (cols = 2; ; cols++) { rows = Math.ceil(bays.length / cols); if ((rows * PITCH + TOP + FOOT) / (cols * (BAY + WOOD) + 500) <= want) break; }
     W = cols * (BAY + WOOD) + WOOD; H = TOP + rows * PITCH + WOOD + FOOT;
-    box = { x: -330, y: -60, w: W + 450, h: H + 300 };
+    box = { x: -130, y: -170, w: W + 260, h: H + 370 };
     fit = Math.min(vw / box.w, (vh - 120) / box.h);
   }
   const bayAt = (bi) => [WOOD + (bi % cols) * (BAY + WOOD), TOP + Math.floor(bi / cols) * PITCH + PITCH - 6];
@@ -88,7 +91,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   const zoom = (k, x, y) => { intro = false; fly = null; const a = wx(x), b = wy(y); cam.s = clamp(cam.s * k, fit, MAX); cam.x = a - (x - vw / 2) / cam.s; cam.y = b - (y - vh / 2) / cam.s; bound(cam); need = true; hud(cam.s); };
   const count = `${items.length.toLocaleString('nl-NL')} ${items.length === 1 ? 'film' : 'films'}`, rank = RANKS.filter(([m]) => items.length >= m).pop()[1];
   // Van dichtbij beginnen: één kolom breed, linksboven. Daarvoor zie je even de hele kast vollopen.
-  const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -50 + (vh - 60) / 2 / s, s }); };
+  const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
     const z = s <= fit * 1.15 ? 0 : DVD.w * s < 13 ? 1 : 2; all.hidden = !z || !!held; if (held || z === near) return;
@@ -105,7 +108,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   }
   function rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
   // Houtstructuur: één plaatje, met kleinere versies zodat het van ver niet gaat flikkeren.
-  const RES = 1.6, mips = [img];
+  const RES = 1.6, warm = document.createElement('canvas'), mips = [warm];
+  { warm.width = img.width; warm.height = img.height; const q = warm.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'soft-light'; q.fillStyle = '#ffdca6b0'; q.fillRect(0, 0, img.width, img.height); } // één keer lichter maken, daarna gratis
   for (let k = 1; k < 6; k++) { const c = document.createElement('canvas'), q = mips[k - 1]; c.width = q.width / 2; c.height = q.height / 2; c.getContext('2d').drawImage(q, 0, 0, c.width, c.height); mips.push(c); }
   const pats = mips.map((m) => g.createPattern(m, 'repeat')), M = new DOMMatrix();
   function wood(x, y, w, h, seed = 0, up = false) { // maten in de wereld; up: nerf van boven naar beneden
@@ -122,38 +126,43 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   const gloss = document.createElement('canvas'); gloss.width = 28; gloss.height = 380;
   { const q = gloss.getContext('2d'), a = q.createLinearGradient(0, 0, 28, 0); for (const [t, c] of [[0, '#000b'], [.07, '#0006'], [.16, '#fff5'], [.26, '#fff1'], [.55, '#0000'], [.86, '#0005'], [1, '#000c']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 28, 380);
     const b = q.createLinearGradient(0, 0, 0, 380); for (const [t, c] of [[0, '#fff5'], [.008, '#fff2'], [.016, '#0004'], [.03, '#0000'], [.8, '#0000'], [1, '#0007']]) b.addColorStop(t, c); q.fillStyle = b; q.fillRect(0, 0, 28, 380); }
-  const LAMP = [-187, () => H - 1430];
   function room() {
-    const s = cam.s, fy = sy(H); rect('#8d7961', 0, 0, vw, vh);
-    // plint en parket
-    fade(-9000, H - 150, 20000, 150, [[0, '#d3c3ab'], [.05, '#9a8872'], [.12, '#b5a28a'], [.9, '#a08d76'], [1, '#4d3f32']]);
-    if (fy < vh) { rect('#3a2214', 0, fy, vw, vh - fy); let y = H, h = 26; for (let r = 0; sy(y) < vh && r < 14; r++, h *= 1.32) { const L = 700 + r * 60; for (let c = Math.floor((wx(0) + r % 3 * L / 3) / L); c * L - r % 3 * L / 3 < wx(vw); c++) { const x = c * L - r % 3 * L / 3, q = Math.abs(c * 7 + r * 13); wood(x, y, L, h, q); rect(`rgba(${q % 2 ? '20,8,2' : '60,30,10'},${.12 + q % 4 * .06})`, sx(x), sy(y), L * s, h * s); rect('#0009', sx(x), sy(y), Math.max(.5, 2 * s), h * s); } rect('#000a', 0, sy(y), vw, Math.max(.6, 2 * s)); y += h; } fade(-9000, H, 20000, 90, [[0, '#0009'], [1, '#0000']]); }
+    const s = cam.s, fy = sy(H); rect('#b9a88f', 0, 0, vw, Math.min(vh, fy) + 1); if (fy > vh + 200 * s) return;
+    fade(-9000, H - 150, 20000, 150, [[0, '#e6d9c4'], [.06, '#a8967e'], [.12, '#cbbba3'], [.93, '#b7a68d'], [1, '#5d4e3e']]);
+    if (fy < vh) { wood(wx(0) - 5, H, vw / s + 10, (vh - fy) / s + 5, 3); rect('#28100066', 0, fy, vw, vh - fy); let y = H, h = 34; for (let r = 0; sy(y) < vh && r < 12; r++, h *= 1.4) { rect('#0007', 0, sy(y), vw, Math.max(.6, 2 * s)); y += h; } fade(-9000, H, 20000, 70, [[0, '#0007'], [1, '#0000']]); }
   }
-  function lightUp() { // warm licht bij de lamp, donker in de hoeken
-    const s = cam.s, x = sx(LAMP[0]), y = sy(LAMP[1]()), R = Math.max(2300, H * 1.1) * s;
-    let l = g.createRadialGradient(x, y, 0, x, y, R); l.addColorStop(0, '#0000'); l.addColorStop(.4, '#0a04000a'); l.addColorStop(1, '#0a04004d'); g.fillStyle = l; g.fillRect(0, 0, vw, vh);
-    g.globalCompositeOperation = 'soft-light'; l = g.createRadialGradient(x, y, 0, x, y, R * .9); l.addColorStop(0, '#ffe2ae'); l.addColorStop(.4, '#ffd9a0c0'); l.addColorStop(1, '#ffd9a070'); g.fillStyle = l; g.fillRect(0, 0, vw, vh); g.globalCompositeOperation = 'source-over';
+  // Lichtbundel van een spotje: één klein plaatje dat per kolom wordt uitgerekt.
+  const beam = document.createElement('canvas'); beam.width = 96; beam.height = 128;
+  { const q = beam.getContext('2d'), d = q.createImageData(96, 128); for (let i = 0, y = 0; y < 128; y++) for (let x = 0; x < 96; x++, i += 4) { const v = y / 128, u = (x - 47.5) / 48; d.data[i] = 255; d.data[i + 1] = 232; d.data[i + 2] = 186; d.data[i + 3] = 160 * Math.exp(-((u / (.26 + .5 * v)) ** 2) * 1.7) * (1 - v) ** 1.5 * (1 - u * u); } q.putImageData(d, 0, 0); }
+  const middle = (c) => WOOD + c * (BAY + WOOD) + BAY / 2;
+  function spots() { // messing spotjes boven de kroonlijst
+    const s = cam.s; if (sy(-20) < 0) return;
+    for (let c = 0; c < cols; c++) { const x = middle(c); if (sx(x + 90) < 0 || sx(x - 90) > vw) continue; rect('#6e5120', sx(x - 4), sy(-96), 8 * s, 64 * s); fade(x - 78, -112, 156, 30, [[0, '#7d5c24'], [.3, '#f2d794'], [.6, '#b98f42'], [1, '#6e5120']]); rect('#fff3cf', sx(x - 70), sy(-83), 140 * s, 5 * s); }
   }
-  function props() { // de lamp blijft even groot: daaraan zie je hoe groot de kast is geworden
-    const lin = (x0, y0, x1, y1, ...c) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach(([t, k]) => q.addColorStop(t, k)); return q; };
-    g.save(); g.translate(sx(0), sy(H)); g.scale(cam.s, cam.s);
-    let q = g.createRadialGradient(-187, -1430, 40, -187, -1430, 760); q.addColorStop(0, '#ffd58a88'); q.addColorStop(.3, '#ffb85a30'); q.addColorStop(1, '#ffb85a00'); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(-950, -2200, 1530, 1530); g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#0007'; g.beginPath(); g.ellipse(-180, 58, 135, 22, 0, 0, 7); g.fill();
-    g.fillStyle = lin(-196, 0, -178, 0, [0, '#3a2a16'], [.35, '#d9b36a'], [.6, '#8a6a34'], [1, '#2a1c0c']); g.fillRect(-195, -1330, 16, 1375);
-    g.fillStyle = lin(-297, 0, -77, 0, [0, '#3a2a16'], [.3, '#c9a35c'], [.6, '#7a5c2c'], [1, '#22170a']); g.beginPath(); g.ellipse(-187, 44, 110, 20, 0, 0, 7); g.fill();
-    g.fillStyle = lin(-314, 0, -60, 0, [0, '#c9934a'], [.3, '#ffe9b8'], [.55, '#fff6da'], [1, '#c48a40']); g.beginPath(); g.moveTo(-255, -1560); g.quadraticCurveTo(-187, -1552, -119, -1560); g.lineTo(-60, -1310); g.quadraticCurveTo(-187, -1290, -314, -1310); g.fill();
-    g.strokeStyle = '#8a5a22'; g.lineWidth = 5; g.beginPath(); g.moveTo(-314, -1310); g.quadraticCurveTo(-187, -1290, -60, -1310); g.moveTo(-255, -1560); g.quadraticCurveTo(-187, -1552, -119, -1560); g.stroke();
-    g.restore();
+  // Leeg plankvak met hout en schaduw. Per maat één keer gemaakt, daarna alleen nog neergezet.
+  const arts = new Map();
+  function onto(c, x, y, z, fn) { const was = [g, vw, vh, cam.x, cam.y, cam.s]; g = c.getContext('2d', { alpha: false }); vw = c.width; vh = c.height; cam.s = z; cam.x = x + vw / 2 / z; cam.y = y + vh / 2 / z; try { fn(); } finally { [g, vw, vh, cam.x, cam.y, cam.s] = was; } return c; }
+  function shelfArt(v) {
+    const z = Math.min(2, cam.s), id = z + '/' + v; let c = arts.get(id); if (c) return c;
+    c = document.createElement('canvas'); c.width = Math.ceil((BAY + WOOD) * z); c.height = Math.ceil(PITCH * z);
+    onto(c, 0, 0, z, () => { const x = WOOD, h = PITCH - WOOD, y = h;
+      wood(0, 0, WOOD, PITCH, v * 5 + 2, true); fade(0, 0, WOOD, PITCH, [[0, '#ffe0b040'], [.12, '#ffe0b018'], [.5, '#0000'], [1, '#0008']], true);
+      wood(x, 0, BAY, h, v * 3 + 1); fade(x, 0, BAY, h, [[0, '#120804d0'], [.25, '#12080490'], [.65, '#1208046c'], [1, '#12080484']]);
+      fade(x, 0, 16, h, [[0, '#0002'], [1, '#0009']], true); fade(x + BAY - 16, 0, 16, h, [[0, '#0007'], [1, '#0002']], true);
+      wood(x, y - 15, BAY, 15, v * 5); fade(x, y - 15, BAY, 15, [[0, '#0009'], [.5, '#0005'], [1, '#ffd9a022']]);
+      wood(x, y, BAY, WOOD, v * 7 + 5); fade(x, y, BAY, WOOD, [[0, '#ffe6bf80'], [.1, '#ffe6bf28'], [.45, '#0000'], [.85, '#0004'], [1, '#0009']]);
+    });
+    arts.set(id, c); return c;
   }
   // De rug van een hoes, op de plank en in je hand dezelfde.
-  function paint(c, d, x, y, w, h, s) {
+  function paint(c, d, x, y, w, h, s, A = d.a, B = d.b) {
     const box = (k, ...r) => { c.fillStyle = k; c.fillRect(...r); };
     const e = w > 6 ? w * .055 : 0, v = d.h % 4; if (e) box('#101012', x, y, w + .3, h);
-    box(d.a, x + e, y + e, w - e * 2 + (e ? 0 : .3), h - e * 2);
-    if (v === 0) { box(d.b, x + e, y + h * .045, w - e * 2, h * .035); box(d.b, x + e, y + h * .86, w - e * 2, h * .012); }
-    else if (v === 1) box(d.b, x + e, y + h * .87, w - e * 2, h * .13 - e);
-    else if (v === 2) { box(d.b, x + e, y + h * .075, w - e * 2, h * .006); box(d.b, x + e, y + h * .87, w - e * 2, h * .006); }
-    else box(d.b, x + e, y + e, w - e * 2, h * .08);
+    box(A, x + e, y + e, w - e * 2 + (e ? 0 : .3), h - e * 2);
+    if (v === 0) { box(B, x + e, y + h * .045, w - e * 2, h * .035); box(B, x + e, y + h * .86, w - e * 2, h * .012); }
+    else if (v === 1) box(B, x + e, y + h * .87, w - e * 2, h * .13 - e);
+    else if (v === 2) { box(B, x + e, y + h * .075, w - e * 2, h * .006); box(B, x + e, y + h * .87, w - e * 2, h * .006); }
+    else box(B, x + e, y + e, w - e * 2, h * .08);
     const ink = v === 1 ? (d.inkb ??= light(d.b) ? '#15100c' : '#fff') : d.ink;
     if (w >= 9.5) {
       c.save(); c.translate(x + w * .52, y + h * .11); c.rotate(Math.PI / 2); c.scale(s * 8 / 40, s * 8 / 40); c.font = `500 40px ${font}`; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = d.ink;
@@ -167,7 +176,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     if (x > vw + h || x + w < -h || y > vh || y + h < 0) return;
     g.save();
     if (tilt) { g.translate(x, y + h); g.rotate(tilt); g.translate(-x, -y - h); }
-    paint(g, d, x, y, w, h, s);
+    paint(g, d, x, y, w, h, s, d.wa, d.wb);
     if (d.back) rect(`rgba(0,0,0,${d.back * .09})`, x, y, w + .3, h);
     g.restore();
   }
@@ -189,29 +198,21 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     const pw = 620, px = W / 2 - pw / 2, py = 52, ph = 146; rect('#0008', sx(px + 3), sy(py + 5), pw * s, ph * s); fade(px, py, pw, ph, [[0, '#8f6a2c'], [.28, '#e8c878'], [.45, '#c9a04e'], [.7, '#f0d68e'], [1, '#8a6528']], true); fade(px, py, pw, ph, [[0, '#fff6'], [.05, '#fff0'], [.93, '#0000'], [1, '#0007']]);
     for (const [a, b] of [[16, 16], [pw - 16, 16], [16, ph - 16], [pw - 16, ph - 16]]) { g.fillStyle = '#6b4c1c'; g.beginPath(); g.arc(sx(px + a), sy(py + b), 6 * s, 0, 7); g.fill(); g.strokeStyle = '#2f1f08'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(sx(px + a - 4), sy(py + b - 2)); g.lineTo(sx(px + a + 4), sy(py + b + 2)); g.stroke(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [o, c] of [[1.6, '#fff1c4a0'], [0, '#3a2609']]) { g.fillStyle = c; g.font = `600 ${82 * s}px ${font}`; g.fillText(`${shown.toLocaleString('nl-NL')} ${shown === 1 ? 'film' : 'films'}`, sx(W / 2), sy(py + 58 + o)); g.font = `500 ${36 * s}px ${font}`; g.fillText(rank, sx(W / 2), sy(py + 116 + o)); }
-    for (let bi = 0; bi < cols * rows; bi++) {
-      const [x, y] = bayAt(bi), h = PITCH - WOOD, Y = y - h, b = bays[bi];
-      if (sx(x) > vw || sx(x + BAY) < 0 || sy(Y) > vh || sy(y + 60) < 0) continue;
-      // achterwand, zijwanden, plank
-      wood(x, Y, BAY, h, bi * 3 + 1); rect('#12080478', sx(x), sy(Y), BAY * s + .4, h * s + .4);
-      fade(x, Y, BAY, h, [[0, '#000a'], [.22, '#0004'], [.6, '#0001'], [1, '#0003']]);
-      wood(x, Y, 16, h, bi, true); fade(x, Y, 16, h, [[0, '#0006'], [1, '#000c']], true); wood(x + BAY - 16, Y, 16, h, bi + 4, true); fade(x + BAY - 16, Y, 16, h, [[0, '#0009'], [1, '#0003']], true);
-      wood(x, y - 15, BAY, 15, bi * 5); fade(x, y - 15, BAY, 15, [[0, '#000b'], [.5, '#0006'], [1, '#ffd9a022']]);
-      if (b) { if (!b.l.length) web(sx(x + 16), sy(Y)); const l = per[bi]; if (l.length) fade(x + 6, y - 9, l.length * DVD.w + 10, 8, [[0, '#000c'], [1, '#0000']]); for (const d of l) spine(d); }
-      fade(x, Y, BAY, 50, [[0, '#0009'], [.3, '#0004'], [1, '#0000']]);
-      wood(x, y, BAY, WOOD, bi * 7 + 5); fade(x, y, BAY, WOOD, [[0, '#ffe6bf70'], [.1, '#ffe6bf20'], [.45, '#0000'], [.85, '#0005'], [1, '#000a']]);
+    const seen = []; for (let bi = 0; bi < cols * rows; bi++) { const [x, y] = bayAt(bi); if (sx(x - WOOD) < vw && sx(x + BAY) > 0 && sy(y - PITCH) < vh && sy(y + WOOD) > 0) seen.push([bi, x, y]); }
+    for (const [bi, x, y] of seen) g.drawImage(shelfArt((bi * 7 + Math.floor(bi / cols)) % 3), sx(x - WOOD), sy(y - PITCH + WOOD), (BAY + WOOD) * s + .3, PITCH * s + .3);
+    for (let c = 0; c < cols; c++) { const x = middle(c) - BAY / 2, h = Math.min(1150, H * .6); if (sx(x) < vw && sx(x + BAY) > 0 && sy(-34 + h) > 0) g.drawImage(beam, sx(x), sy(-34), BAY * s, h * s); }
+    for (const [bi, x, y] of seen) { const b = bays[bi]; if (!b) continue; const l = per[bi]; if (!b.l.length) { web(sx(x), sy(y - PITCH + WOOD)); continue; }
+      fade(x + 6, y - 9, l.length * DVD.w + 10, 8, [[0, '#000c'], [1, '#0000']]); for (const d of l) spine(d); fade(x, y - PITCH + WOOD, l.length * DVD.w + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
     }
     wood(-10, H - FOOT + 6, W + 20, FOOT - 6, 11); fade(-10, H - FOOT + 6, W + 20, FOOT - 6, [[0, '#ffe6bf60'], [.06, '#ffe6bf18'], [.16, '#0006'], [.22, '#0001'], [1, '#0009']]);
-    lightUp(); props();
+    spots();
   }
   // Tegels: de kast wordt per stukje één keer getekend. Bewegen is daarna alleen nog plaatjes verschuiven.
   const TILE = 512;
   let used = 0;
-  const level = (s) => clamp(Math.ceil(Math.log2(s * dens) - .35), -6, 2), key = (k, a, b) => `${k},${a},${b}`;
+  const level = (s) => clamp(Math.ceil(Math.log2(s * full) - .35), -6, 2), key = (k, a, b) => `${k},${a},${b}`;
   function bake(k, a, b) {
-    const c = document.createElement('canvas'), z = 2 ** k, was = [g, vw, vh, cam.x, cam.y, cam.s]; c.width = c.height = TILE;
-    g = c.getContext('2d', { alpha: false }); vw = vh = TILE; cam.s = z; cam.x = (a + .5) * TILE / z; cam.y = (b + .5) * TILE / z;
-    try { paintWorld(); } finally { [g, vw, vh, cam.x, cam.y, cam.s] = was; }
+    const c = document.createElement('canvas'), z = 2 ** k; c.width = c.height = TILE; onto(c, a * TILE / z, b * TILE / z, z, paintWorld);
     tiles.set(key(k, a, b), { c, t: used });
   }
   function span(c, k) { const u = TILE / 2 ** k, x0 = c.x - vw / 2 / c.s, y0 = c.y - vh / 2 / c.s; return [Math.floor(x0 / u), Math.floor(y0 / u), Math.floor((x0 + vw / c.s) / u), Math.floor((y0 + vh / c.s) / u)]; }
@@ -230,7 +231,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   }
   let rough = false;
   function draw(moving) {
-    rough = moving;
+    rough = moving; const want = moving && lag > 6 ? full * .6 : full; if (want !== dens) { dens = want; cv.width = Math.round(vw * dens); cv.height = Math.round(vh * dens); }
     used++; const k = level(cam.s), u = TILE / 2 ** k, [a0, b0, a1, b1] = span(cam, k), px = (x) => Math.round(sx(x) * dens), py = (y) => Math.round(sy(y) * dens);
     cg.setTransform(1, 0, 0, 1, 0, 0); cg.imageSmoothingQuality = moving ? 'low' : 'medium';
     for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) {
@@ -328,8 +329,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     if (calmAt && now > calmAt && !need && !fly) { calmAt = 0; ahead(); }
     // Tegels bijtekenen kost tijd: tijdens het bewegen alleen als er tijd over is.
     const moving = fly || ptr.size || Math.abs(vx) + Math.abs(vy) > 8 || (held && !held.rest);
-    if ((!moving || (ptr.size && dt < .02 && !held) || !tiles.size) && work(moving ? 1 : 9)) need = true;
-    if (rough && !moving) need = true;
+    if ((!moving || (ptr.size && dt < .02 && !held) || !tiles.size) && work(moving ? 1 : 7)) need = true;
+    if (rough && !moving) need = true; if (moving && need && lag < 7) lag = Math.max(0, lag + (dt > .026 ? 1 : -.4));
     if (need) { need = false; calmAt = now + 500; const a = performance.now(); draw(!!moving); slow = Math.max(slow, performance.now() - a); }
   }
 

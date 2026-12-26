@@ -22,6 +22,15 @@ const S={d:D,w:{bias:-1.4,pop:.8,rec:.7,not:-.7,genre:.7,decade:.7,lang:.6,coll:
   await cel.click();await p.waitForTimeout(500);assert(await p.locator('#lib #info').isVisible());assert.equal(await p.textContent('.about h2'),w.t+' '+w.y);await shot('l2');
   await p.click('.about [data-k=watch]');await p.click('#iclose');assert(await p.locator('#lib').isHidden());assert.equal(await p.textContent('[data-t=seen]'),'Gezien 399');assert(await cel.isHidden());
   await p.fill('#lq','');await p.click('[data-t=no]');assert.match(await p.textContent('[data-t=no]'),/ \d{4}$/);await p.fill('#lq','zzzzqq');assert(await p.locator('#none').isVisible());await p.fill('#lq','');
+  // een film van Letterboxd weghalen uit gezien, terugzetten en weer weghalen
+  const lb=F[10],knop=p.locator('#grid [data-i="10"]'),tel=async()=>p.textContent('[data-t=seen]');await p.click('[data-t=seen]');await p.fill('#lq',lb.t);await knop.click();assert.match(await p.textContent('.about'),/komt van je Letterboxd/);assert.equal(await p.getAttribute('.about [data-k=seen]','aria-pressed'),'true');await p.waitForTimeout(400);await shot('l7');
+  await p.click('.about [data-k=no]');assert.equal(await p.getAttribute('.about [data-k=seen]','aria-pressed'),'false');await p.click('#iclose');assert.equal(await tel(),'Gezien 398');assert(await knop.isHidden());
+  await p.click('[data-t=no]');await knop.click();await p.click('.about [data-k=seen]');await p.click('#iclose');assert.equal(await tel(),'Gezien 399');await p.click('[data-t=seen]');await knop.click();await p.click('.about [data-k=no]');await p.click('#iclose');assert.equal(await tel(),'Gezien 398');
+  // een nieuwe export met die film erin zet hem niet terug; de andere films wel
+  const bestand=path.join(require('os').tmpdir(),`watched-${naam}-${process.pid}.csv`);fs.writeFileSync(bestand,'Date,Name,Year,Letterboxd URI\n'+F.slice(0,250).map(f=>`2026-01-01,"${(f.n==='nl'?f.o:f.t).replace(/"/g,'""')}",${f.y},x`).join('\n'));
+  await p.click('#lead');await p.setInputFiles('#export input[type=file]',bestand);await p.waitForTimeout(500);fs.unlinkSync(bestand);const na=await p.evaluate(id=>[JSON.parse(localStorage['gezien-lb']).s.includes(id),JSON.parse(localStorage['gezien-v1']).d[id][0]],lb.id);assert.deepEqual(na,[true,'no'],'eigen keuze blijft na nieuwe export');if(await p.locator('#export').isVisible())await p.click('#xclose');await p.fill('#lq',lb.t);assert(await knop.isHidden());await p.fill('#lq','');
+  // terug naar het begin
+  await p.fill('#lq',lb.t);await p.click('[data-t=no]');await knop.click();await p.click('.about [data-k=seen]');await p.click('#iclose');await p.fill('#lq','');
   await p.click('#lead');await p.waitForTimeout(1200);await shot('l3');
   // testmodus
   const voor=await local(),online=JSON.stringify(docs),aantal=sets.length;
@@ -38,6 +47,6 @@ const S={d:D,w:{bias:-1.4,pop:.8,rec:.7,not:-.7,genre:.7,decade:.7,lang:.6,coll:
   assert.equal(await local(),voor,'testmodus schrijft niets op het toestel');assert.equal(JSON.stringify(docs),online,'testmodus schrijft niets online');assert.equal(sets.length,aantal);
   await p.click('#tstop');assert(await p.locator('#testbar').isHidden());assert(await p.locator('#welcome').isHidden());assert.equal(await p.textContent('#filter'),'Filter');assert(await p.locator('.empty').isVisible());
   await p.click('#open');assert.equal(await p.textContent('[data-t=seen]'),'Gezien 400','wijziging van ander toestel komt alsnog binnen');
-  await p.waitForTimeout(1100);const d=docs['swipes/main'].d;assert.equal(Object.keys(d).length,Object.keys(D).length);assert.equal(d[w.id][0],'watch');assert.deepEqual(e,[]);console.log(naam,'ok');await c.close()};
+  await p.waitForTimeout(1100);const d=docs['swipes/main'].d;assert.equal(Object.keys(d).length,Object.keys(D).length+1);assert.equal(d[w.id][0],'watch');assert.deepEqual(e,[]);console.log(naam,'ok');await c.close()};
  const r=await Promise.allSettled([run('iphone',devices['iPhone 14']),run('klein',{viewport:{width:360,height:560},hasTouch:true,isMobile:true}),run('computer',{viewport:{width:1200,height:800}})]);
  r.forEach(x=>x.reason&&console.log('FOUT',x.reason.message.slice(0,500)));process.exit(r.some(x=>x.reason)?1:0)})()

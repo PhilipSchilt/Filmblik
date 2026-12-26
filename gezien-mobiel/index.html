@@ -69,6 +69,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
 #account #kastknop{display:block;margin:34px auto 6px;width:auto;padding:6px 14px;opacity:.75}#kastknop svg{width:120px;display:block;margin:auto}#kastknop:active{opacity:1}#kastmsg{font-size:14px;color:var(--dim)}
+#apl{display:flex;align-items:center;gap:10px;min-height:44px}#apl input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
@@ -292,13 +293,18 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <button class="main">Inloggen</button>
   <button id="anew" type="button" class="alt">Nieuw account maken</button>
   <p id="amsg" role="status"></p>
-  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je niet zelf herstellen.</p>
+  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
  </form>
  <div id="aout" hidden>
   <p id="ahi"></p>
   <div class="mylb"></div>
   <button id="alogout" class="main">Uitloggen</button>
   <p id="aomsg" role="status"></p>
+  <h3>Wachtwoord wijzigen</h3>
+  <p>Je oude wachtwoord heb je hier niet voor nodig.</p>
+  <form id="apw"><input id="apu" autocomplete="username" hidden><label class="f"><span>Nieuw wachtwoord</span><input id="apn" type="password" autocomplete="new-password" minlength="6" required></label>
+  <label id="apl"><input id="aps" type="checkbox"> Laat zien wat ik typ</label>
+  <button class="alt">Wachtwoord wijzigen</button><p id="apmsg" role="status"></p></form>
   <h3>Account verwijderen</h3>
   <p>Je lijst en je vrienden verdwijnen dan online. Op dit toestel blijft je lijst staan.</p>
   <form id="adel"><label class="f"><span>Wachtwoord</span><input id="adp" type="password" autocomplete="current-password" required></label>
@@ -326,7 +332,10 @@ let films = [], at = new Map(), deck = [], hist = [], prof, base, tab = 'seen';
 // d: {filmId: [keuze, tijd]}, keuze '' = teruggezet. w: gewichten, wt: tijd daarvan.
 let S = { d: {}, w: { ...PRIOR }, wt: 0, ...store(KEY) };
 // Uit de Letterboxd-export: s = gezien, w = watchlist (TMDB-nummers), n = aantal in de export.
-let L = { s: [], w: [], n: 0, t: 0, ...store('gezien-lb') }, onLB = new Set();
+let L = { s: [], w: [], n: 0, t: 0, ...store('gezien-lb') }, onLB = new Set(), lbSeen = new Set(), lbWatch = new Set();
+// Een keuze die je na het inlezen maakt, gaat boven wat er op je Letterboxd staat. lbSeen en lbWatch: wat er dan overblijft.
+const over = (id) => S.d[id]?.[1] > L.t;
+const now = (id) => { const k = S.d[id]?.[0]; return lbSeen.has(id) ? 'seen' : lbWatch.has(id) && k !== 'seen' ? 'watch' : k; };
 // Filter: g = genres, e = periodes, d = regisseurs.
 let Q = { g: [], e: [], d: [], ...store('gezien-filter') };
 
@@ -340,8 +349,9 @@ function shares(list) {
 }
 // Bouwt je profiel op uit je Letterboxd en je swipes.
 function rebuild() {
-  onLB = new Set([...L.s, ...L.w]);
-  const seen = new Set(L.s), no = [];
+  lbSeen = new Set(L.s.filter((id) => !over(id) || S.d[id][0] === 'seen')); lbWatch = new Set(L.w.filter((id) => !over(id) || S.d[id][0] === 'watch'));
+  onLB = new Set([...lbSeen, ...lbWatch]);
+  const seen = new Set(lbSeen), no = [];
   for (const id in S.d) { const a = S.d[id][0]; if (a === 'seen') seen.add(+id); else if (a === 'no') no.push(+id); }
   const get = (ids) => [...ids].map((id) => films[at.get(id)]).filter(Boolean), good = get(seen);
   base ??= shares(films);
@@ -529,17 +539,17 @@ function closeInfo() {
 }
 // Keuze aanpassen vanuit de lijst.
 function choose(f) {
-  if (onLB.has(f.id)) return el('p', 'meta', 'Staat op je Letterboxd.');
   const box = el('div', 'chips');
   box.style.marginBottom = '16px';
-  const paint = () => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', S.d[f.id]?.[0] === b.dataset.k));
+  const paint = () => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', now(f.id) === b.dataset.k));
   for (const [k, t] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) {
     const b = el('button', '', t);
     b.dataset.k = k; b.onclick = () => { put(f, k); hist = hist.filter((h) => films[h.i] !== f); k ? paint() : closeInfo(); };
     box.append(b);
   }
   paint();
-  return box;
+  if (![...L.s, ...L.w].includes(f.id)) return box;
+  const all = el('div'); all.append(box, el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Tinderboxd.')); return all;
 }
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
@@ -579,7 +589,7 @@ async function info(i, own = false) {
   rows('Regie', f.d.map((n) => [n]));
   // Ander werk van de regisseur helpt om een film te plaatsen.
   const same = films.filter((o) => o !== f && o.d.some((n) => f.d.includes(n))).sort((p, q) => q.v - p.v).slice(0, 5);
-  const did = (o) => (L.s.includes(o.id) || S.d[o.id]?.[0] === 'seen' ? 'gezien' : String(o.y));
+  const did = (o) => (now(o.id) === 'seen' ? 'gezien' : String(o.y));
   rows('Ook van deze regie', same.map((o) => [o.t, did(o)]));
   const link = el('a', '', 'Bekijk op Letterboxd'), p = el('p');
   link.href = 'https://letterboxd.com/tmdb/' + f.id; link.target = '_blank'; link.rel = 'noopener';
@@ -832,8 +842,8 @@ function openAcc(login) {
   login = login === true;
   $('#look').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
-  for (const x of ['#amsg', '#aomsg', '#admsg']) $(x).textContent = '';
-  $('#ap').value = $('#adp').value = '';
+  for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
+  $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
   myLb();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
@@ -881,6 +891,17 @@ $('#alogout').onclick = async (e) => {
     for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
+};
+$('#aps').onchange = (e) => { $('#apn').type = e.target.checked ? 'text' : 'password'; };
+$('#apw').onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $('#apw button'), say = (t) => ($('#apmsg').textContent = t);
+  b.disabled = true; say('');
+  try {
+    const r = await rpc('password', { token: A.token, pw: $('#apn').value });
+    if (r?.ok) { $('#apn').value = ''; say('Je wachtwoord is gewijzigd. Op je andere toestellen blijf je ingelogd.'); } else say(why(r));
+  } catch { say(why()); }
+  b.disabled = false;
 };
 $('#adel').onsubmit = async (e) => {
   e.preventDefault();
@@ -985,8 +1006,11 @@ async function readExport(file) {
   else x = { [/watchlist/i.test(file.name) ? 'watchlist' : 'watched']: new TextDecoder().decode(b) };
   const read = matcher(), s = read(x.watched), w = read(x.watchlist);
   if (!s.n && !w.n) throw new Error('Hier staan geen films in. Kies het zipbestand uit je Letterboxd-export.');
-  L = { s: x.watched ? s.ids : L.s, w: x.watchlist ? w.ids : L.w, n: x.watched ? s.n : L.n, t: Date.now() };
-  store('gezien-lb', L);
+  // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
+  const t = Date.now(), kept = [...L.s, ...L.w].filter(over);
+  for (const id of kept) S.d[id] = [S.d[id][0], t + 1];
+  L = { s: x.watched ? s.ids : L.s, w: x.watchlist ? w.ids : L.w, n: x.watched ? s.n : L.n, t };
+  store('gezien-lb', L); if (kept.length) save();
   // Lukt online bewaren niet, dan staat het nog in deze browser.
   if (!test) lbdoc?.set(L).catch(() => {});
   deck = []; hist = []; refresh();
@@ -1053,7 +1077,7 @@ function titles() {
   const rank = (f) => { const t = norm(f.t), o = norm(f.o); return t === all || o === all ? 0 : t.startsWith(all) || o.startsWith(all) ? 1 : 2; };
   const hits = words.length ? films.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || votes(b) - votes(a)).slice(0, 8) : [];
   $('#titles').replaceChildren(...hits.map((f) => {
-    const li = el('li'), b = el('button', '', f.t), i = at.get(f.id), k = S.d[f.id]?.[0], had = L.s.includes(f.id) ? 'gezien' : k ? LABEL[k].toLowerCase() : L.w.includes(f.id) ? 'watchlist' : '';
+    const li = el('li'), b = el('button', '', f.t), i = at.get(f.id), k = now(f.id), had = k ? LABEL[k].toLowerCase() : '';
     b.append(el('small', '', f.y + (had ? ', ' + had : '')));
     b.onclick = () => {
       if (had) return info(i, true);
@@ -1195,7 +1219,7 @@ $('#iyes').onclick = () => {
 // ---------- De hele lijst naar een ander toestel ----------
 // Vijf rijen bits: gezien, watchlist, niet gezien, en gezien en watchlist van Letterboxd. Ervoor: versie, tijd, aantal in de export.
 async function moveLink() {
-  const by = (k) => Object.keys(S.d).filter((id) => S.d[id][0] === k), rows = [by('seen'), by('watch'), by('no'), L.s, L.w].map(bitmap), n = rows[0].length;
+  const by = (k) => Object.keys(S.d).filter((id) => S.d[id][0] === k), rows = [by('seen'), by('watch'), by('no'), [...lbSeen], [...lbWatch]].map(bitmap), n = rows[0].length;
   const b = new Uint8Array(9 + 5 * n), v = new DataView(b.buffer);
   v.setUint8(0, 1); v.setUint32(1, Date.now() / 1000); v.setUint16(5, L.n); v.setUint16(7, n);
   rows.forEach((r, i) => b.set(r, 9 + i * n));
@@ -1285,8 +1309,8 @@ function expo() {
 }
 // Alles bij elkaar: eerst je swipes (nieuwste eerst), dan wat al op je Letterboxd stond.
 function mine(a) {
-  const ls = new Set(L.s), sw = of(a).filter((f) => a === 'seen' || !ls.has(f.id)), has = new Set(sw.map((f) => f.id));
-  const extra = a === 'seen' ? L.s : a === 'watch' ? L.w.filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
+  const ls = lbSeen, sw = of(a).filter((f) => a === 'seen' || !ls.has(f.id)), has = new Set(sw.map((f) => f.id));
+  const extra = a === 'seen' ? [...ls] : a === 'watch' ? [...lbWatch].filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
   return [...sw, ...extra.filter((id) => !has.has(id) && at.has(id)).map((id) => films[at.get(id)])];
 }
 const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a) };
