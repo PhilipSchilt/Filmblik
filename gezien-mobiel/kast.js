@@ -1,13 +1,13 @@
 // Filmkast: al je geziene films als dvd's in een boekenkast, per genre. Wordt pas geladen als je hem opent.
 // Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt onder de spotjes.
-const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55;
+const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55, FRONT = { step: 133, w: 128, n: 6 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = (t) => 1 - (1 - t) ** 3, both = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const RANKS = [[0, 'Lege kast'], [1, 'Eerste plankje'], [50, 'Filmkast'], [200, 'Verzameling'], [500, 'Videotheek'], [1000, 'Filmhuis'], [2500, 'Filmarchief']];
 const CSS = `
 #kast{position:fixed;inset:0;z-index:9;background:#17110c;color:#f3e6d2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #kast canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-3px}
-#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}
-#kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font-weight:500;font-size:15px}#kast button:active{background:#5a3b24}
+#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt div{display:flex;gap:8px}
+#kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font-weight:500;font-size:15px}#kast .kt button{padding:0 13px}#kast button:active{background:#5a3b24}
 #kast .kb{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
 #kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#17110cd9;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
 #kast .shade{position:absolute;inset:0;background:#0b0705;opacity:0;transition:opacity .35s;pointer-events:none}#kast.uit .shade{opacity:.66;pointer-events:auto}
@@ -37,10 +37,10 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const img = new Image(); img.src = 'hout.webp'; await img.decode();
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast');
+  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div');
   root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Filmkast');
   cv.setAttribute('role', 'img'); say.setAttribute('role', 'status'); acts.hidden = true; all.hidden = true;
-  top.append(bye, all); bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
+  right.append(side, all); top.append(bye, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
   const cg = cv.getContext('2d', { alpha: false }), font = getComputedStyle(document.body).fontFamily, stop = new AbortController(), on = (o, k, f, x) => o.addEventListener(k, f, { signal: stop.signal, ...x });
 
   // ---------- Indeling: elk genre begint op een eigen plank, volste genre bovenaan ----------
@@ -53,21 +53,25 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   for (const [c, l] of series) { l.sort(old); const n = new Map(); for (const f of l) n.set(kind(f), (n.get(kind(f)) || 0) + 1); home0.set(c, [...n].sort((a, b) => b[1] - a[1])[0][0]); from.set(c, l[0]); }
   for (const f of seen) (sets.get(f.c ? home0.get(f.c) : kind(f)) || rest).l.push(f);
   const groups = [...sets.values(), ...(rest.l.length ? [rest] : [])].sort((a, b) => b.l.length - a.l.length), bays = [];
-  for (const s of groups) {
-    const lead = (f) => from.get(f.c) || f;
-    s.l.sort((a, b) => old(lead(a), lead(b)) || lead(a).id - lead(b).id || old(a, b));
-    for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
-      n = Math.min(PER, s.l.length - k); const next = s.l[k + n];
+  // Twee standen: ruggen of voorkanten.
+  let front = false, step = DVD.w, wide = DVD.w, PER1 = PER;
+  let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, slow = 0;
+  const items = [], tiles = new Map(), per = []; let base = null;
+  const lead = (f) => from.get(f.c) || f;
+  for (const s of groups) s.l.sort((a, b) => old(lead(a), lead(b)) || lead(a).id - lead(b).id || old(a, b));
+  const items0 = new Map(seen.map((f) => { const i = at.get(f.id), c = colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; return [f, { f, i, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), h: (f.id * 2654435761 >>> 0) % 997 }]; }));
+  function arrange() {
+    bays.length = items.length = per.length = 0; step = front ? FRONT.step : DVD.w; wide = front ? FRONT.w : DVD.w; PER1 = front ? FRONT.n : PER;
+    for (const s of groups) for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
+      n = Math.min(PER1, s.l.length - k); const next = s.l[k + n];
       // Past een reeks niet meer helemaal op de plank, dan begint hij op de volgende.
-      if (next?.c) { let m = n; while (m && s.l[k + m - 1].c === next.c) m--; if (m && n - m < 15) n = m; }
+      if (next?.c) { let m = n; while (m && s.l[k + m - 1].c === next.c) m--; if (m && n - m < (front ? 3 : 15)) n = m; }
       bays.push({ name: s.name, first: !k, total: s.l.length, l: s.l.slice(k, k + n) });
     }
+    bays.forEach((b, bi) => per.push(b.l.map((f, k) => Object.assign(items0.get(f), { bi, k, back: front ? 0 : (f.id * 40503 % 5) * .5 }))));
+    items.push(...per.flat());
   }
-  let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, n = 0, slow = 0;
-  const items = [];
-  bays.forEach((b, bi) => b.l.forEach((f, k) => { const i = at.get(f.id), c = colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; items.push({ f, i, bi, k, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), n: n++, h: (f.id * 2654435761 >>> 0) % 997, back: (f.id * 40503 % 5) * .5 }); }));
-  const tiles = new Map(); let base = null;
-  const per = bays.map(() => []); items.forEach((d) => per[d.bi].push(d));
+  arrange();
   const light = (h) => (.299 * parseInt(h.slice(1, 3), 16) + .587 * parseInt(h.slice(3, 5), 16) + .114 * parseInt(h.slice(5), 16)) > 140;
   // Warm licht op de ruggen, per kleur vooraf uitgerekend (zachte belichting met geelwit).
   const lit = (h) => '#' + [255, 224, 172].map((l, k) => { const c = parseInt(h.slice(1 + k * 2, 3 + k * 2), 16) / 255, D = c > .25 ? Math.sqrt(c) : ((16 * c - 12) * c + 4) * c; return Math.round((c + .78 * (2 * l / 255 - 1) * (D - c)) * 255).toString(16).padStart(2, '0'); }).join('');
@@ -83,13 +87,14 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     fit = Math.min(vw / box.w, (vh - 120) / box.h);
   }
   const bayAt = (bi) => [WOOD + (bi % cols) * (BAY + WOOD), TOP + Math.floor(bi / cols) * PITCH + PITCH - 6];
-  const place = (d) => { const [x, y0] = bayAt(d.bi), y = y0 - 7 - d.back, last = d.k === per[d.bi].length - 1 && d.k > 1 && d.k < PER - 4; return { x: x + 8 + d.k * DVD.w + (last ? 25 : 0), y: y - DVD.h, tilt: last ? -.13 : 0 }; };
+  const place = (d) => { const [x, y0] = bayAt(d.bi), y = y0 - 7 - d.back, last = !front && d.k === per[d.bi].length - 1 && d.k > 1 && d.k < PER - 4; return { x: x + (front ? 3 : 8) + d.k * step + (last ? 25 : 0), y: y - DVD.h, tilt: last ? -.13 : 0 }; };
 
   // ---------- Camera ----------
   const cam = { x: 0, y: 0, s: 1 };
   let fly = null, vx = 0, vy = 0, need = true, raf = 0, t0 = performance.now(), prev = t0, held = null;
   const home = () => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 + 0, s: fit });
   const MAX = 2.6;
+  const clear = (s) => (front ? wide * s >= 44 : DVD.w * s >= 11); // groot genoeg om er een te pakken
   function bound(c) {
     c.s = clamp(c.s, fit, MAX);
     const hw = vw / 2 / c.s, hh = (vh - 120) / 2 / c.s;
@@ -105,7 +110,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
-    const z = s <= fit * 1.15 ? 0 : DVD.w * s < 13 ? 1 : 2; all.hidden = !z || !!held; if (held || z === near) return;
+    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; if (held || z === near) return;
     near = z; say.textContent = !items.length ? 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? 'Tik op een dvd om hem eruit te halen.' : z ? `${count} gezien. Tik op een plank.` : `${count} gezien. Tik op een plank.`;
   }
   cv.setAttribute('aria-label', `Boekenkast met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', '));
@@ -191,6 +196,36 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     if (d.back) rect(`rgba(0,0,0,${d.back * .09})`, x, y, w + .3, h);
     g.restore();
   }
+  // Voorkant van een hoes, met de scherpste afbeelding die er al is.
+  let mini = null;
+  const sheen = document.createElement('canvas'); sheen.width = 128; sheen.height = 190;
+  { const q = sheen.getContext('2d'); let a = q.createLinearGradient(0, 0, 128, 0); for (const [t, c] of [[0, '#000a'], [.012, '#fff5'], [.03, '#fff0'], [.05, '#0004'], [.07, '#0000'], [.985, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
+    a = q.createLinearGradient(0, 0, 0, 190); for (const [t, c] of [[0, '#fff6'], [.008, '#0006'], [.16, '#0000'], [.97, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
+    a = q.createLinearGradient(20, 0, 110, 60); for (const [t, c] of [[.35, '#fff0'], [.5, '#ffffff24'], [.52, '#fff0']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190); }
+  function cover(d) {
+    const p = place(d), s = cam.s, x = sx(p.x), y = sy(p.y), w = wide * s, h = DVD.h * s; if (x > vw || x + w < -4 * s || y > vh || y + h < 0) return;
+    rect('#0007', x + 2 * s, y + 3 * s, w, h - 3 * s); const m = (s >= 2 && large.get(d.i)) || (s >= .8 && small.get(d.i));
+    if (m) g.drawImage(m, x, y, w, h); else if (mini) g.drawImage(mini, d.i % 72 * 36, Math.floor(d.i / 72) * 54, 36, 54, x, y, w, h); else rect(d.a, x, y, w, h);
+    g.drawImage(sheen, x, y, w, h);
+  }
+  // Van dichtbij: scherpe hoezen halen voor wat in beeld is, en ze op de bestaande tegels tekenen.
+  let loading = 0; const failed = new Set();
+  function want() {
+    if (!front || !root.isConnected || fly || navigator.connection?.saveData) return; const k = level(cam.s); if (k < 0) return;
+    const l = []; for (const d of items) { const p = place(d), x = sx(p.x + wide / 2) - vw / 2, y = sy(p.y + 95) - vh / 2; if (Math.abs(x) < vw / 2 + 60 && Math.abs(y) < vh / 2 + 60) l.push([Math.hypot(x, y), d]); }
+    l.sort((a, b) => a[0] - b[0]); const near3 = l.slice(0, 160).map((x) => x[1]), todo = near3.filter((d) => !small.has(d.i) && !failed.has(d.i)).map((d) => [d, getSmall, small]);
+    if (k > 0) todo.push(...near3.slice(0, 12).filter((d) => !large.has(d.i) && !failed.has(d.i + 'g')).map((d) => [d, getLarge, large]));
+    for (const [d, f, map] of todo) { if (loading >= 4) break; const id = map === large ? d.i + 'g' : d.i; if (asked.has(id)) continue; asked.add(id); loading++; f(d.i).then(() => { loading--; asked.delete(id); if (map.has(d.i)) stamp(d); else failed.add(id); want(); }); }
+  }
+  const asked = new Set();
+  function stamp(d) { if (!front) return; const p = place(d); for (const [n, t] of tiles) { const [k, a, b] = n.split(',').map(Number), u = TILE / 2 ** k; if (k > -1 && p.x < (a + 1) * u && p.x + wide > a * u && p.y < (b + 1) * u && p.y + DVD.h > b * u) { onto(t.c, a * u, b * u, 2 ** k, () => cover(d)); need = true; } } }
+  async function turn() { // knop: ruggen of voorkanten
+    if (held || side.disabled) return; side.disabled = true;
+    if (!mini) { side.textContent = 'Laden…'; try { mini = await blob('voor.webp').then((b) => createImageBitmap(b)).catch(() => snip('voor.webp', 0, 0, 2592, 3942)); } catch { side.textContent = 'Voorkanten'; side.disabled = false; say.textContent = 'De voorkanten laden nu niet. Probeer het opnieuw.'; return; } }
+    if (!root.isConnected) return;
+    front = !front; intro = false; fly = null; vx = vy = 0; arrange(); layout(); Object.assign(cam, items.length ? close() : home()); near = null; hud(cam.s); side.textContent = front ? 'Ruggen' : 'Voorkanten'; side.disabled = false; need = true;
+  }
+  side.onclick = turn;
   function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
   function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft
     const s = cam.s, z = clamp(10.5 / s, 15, 54), t = b.total ? `${b.name}  ${b.total}` : b.name; g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
@@ -213,7 +248,9 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     for (const [bi, x, y] of seen) g.drawImage(shelfArt((bi * 7 + Math.floor(bi / cols)) % 3), sx(x - WOOD), sy(y - PITCH + WOOD), (BAY + WOOD) * s + .3, PITCH * s + .3);
     for (let c = 0; c < cols; c++) { const x = middle(c) - BAY / 2, h = Math.min(1150, H * .6); if (sx(x) < vw && sx(x + BAY) > 0 && sy(-34 + h) > 0) g.drawImage(beam, sx(x), sy(-34), BAY * s, h * s); }
     for (const [bi, x, y] of seen) { const b = bays[bi]; if (!b) continue; const l = per[bi]; if (!b.l.length) { web(sx(x), sy(y - PITCH + WOOD)); continue; }
-      fade(x + 6, y - 9, l.length * DVD.w + 10, 8, [[0, '#000c'], [1, '#0000']]); for (const d of l) spine(d); fade(x, y - PITCH + WOOD, l.length * DVD.w + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
+      fade(x + 6, y - 9, l.length * step + (front ? -6 : 10), 8, [[0, '#000c'], [1, '#0000']]);
+      if (front) { for (const d of l) cover(d); continue; }
+      for (const d of l) spine(d); fade(x, y - PITCH + WOOD, l.length * DVD.w + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
     }
     wood(-10, H - FOOT + 6, W + 20, FOOT - 6, 11); fade(-10, H - FOOT + 6, W + 20, FOOT - 6, [[0, '#ffe6bf60'], [.06, '#ffe6bf18'], [.16, '#0006'], [.22, '#0001'], [1, '#0009']]);
     spots();
@@ -252,32 +289,33 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     }
     cg.setTransform(dens, 0, 0, dens, 0, 0);
     bays.forEach((b, bi) => { if (!b.first) return; const [x, y] = bayAt(bi), X = sx(x), Y = sy(y); if (X < vw && X > -300 && Y < vh + 20 && Y > -40) card(b, x, y); });
-    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, DVD.w * s, DVD.h * s); cg.restore(); }
+    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, wide * s, DVD.h * s); cg.restore(); }
   }
 
   // ---------- Hoezen: klein (snel) en groot (scherp). Alleen het stukje van deze film blijft in het geheugen ----------
   const small = new Map(), large = new Map(), busy = new Map();
+  async function snip(u, x, y, w, h) { const m = new Image(), c = document.createElement('canvas'); m.src = u; await m.decode(); c.width = w; c.height = h; c.getContext('2d').drawImage(m, x, y, w, h, 0, 0, w, h); return c; } // voor oudere browsers
   const blobs = new Map();
   function blob(u) { let p = blobs.get(u); if (!p) { p = fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.blob(); }); p.catch(() => blobs.delete(u)); blobs.set(u, p); if (blobs.size > 24) blobs.delete(blobs.keys().next().value); } return p; }
   function get(map, max, i, u, x, y, w, h) {
     if (map.has(i)) return Promise.resolve(); const id = u + i; let p = busy.get(id);
-    if (!p) { p = blob(u).then((b) => createImageBitmap(b, x * w, y * h, w, h)).then((m) => { map.set(i, m); if (map.size > max) map.delete(map.keys().next().value); }).catch(() => {}).finally(() => busy.delete(id)); busy.set(id, p); }
+    if (!p) { p = blob(u).then((b) => createImageBitmap(b, x * w, y * h, w, h)).catch(() => snip(u, x * w, y * h, w, h)).then((m) => { map.set(i, m); if (map.size > max) map.delete(map.keys().next().value); }).catch(() => {}).finally(() => busy.delete(id)); busy.set(id, p); }
     return p;
   }
-  const getSmall = (i) => get(small, 120, i, `t/${Math.floor(i / 64)}.webp`, i % 8, Math.floor(i % 64 / 8), 150, 225), getLarge = (i) => { const [u, x, y] = sheet(i); return get(large, 10, i, u, x, y, 460, 690); };
+  const getSmall = (i) => get(small, front ? 320 : 120, i, `t/${Math.floor(i / 64)}.webp`, i % 8, Math.floor(i % 64 / 8), 150, 225), getLarge = (i) => { const [u, x, y] = sheet(i); return get(large, 16, i, u, x, y, 460, 690); };
   let calmAt = 0, run = 0;
   function ahead() { // staat het beeld stil en zijn de titels leesbaar, dan de hoezen in beeld alvast halen, het midden eerst
-    if (DVD.w * cam.s < 13 || navigator.connection?.saveData) return;
+    if (front) return want(); if (!clear(cam.s) || navigator.connection?.saveData) return;
     const me = ++run, l = []; for (const d of items) { const p = place(d), x = sx(p.x) - vw / 2, y = sy(p.y + 95) - vh / 2; if (Math.abs(x) < vw / 2 && Math.abs(y) < vh / 2) l.push([Math.hypot(x, y), d.i]); }
     const q = l.sort((a, b) => a[0] - b[0]).slice(0, 20).map((x) => x[1]).filter((i) => !small.has(i)), next = () => { if (me === run && q.length && root.isConnected) return getSmall(q.shift()).then(next); };
     for (let k = 0; k < 2; k++) next();
   }
-  const under = (x, y) => { const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), bi = Math.floor((Y - TOP) / PITCH) * cols + c; if (c < 0 || c >= cols || !per[bi] || DVD.w * cam.s < 13) return null; return per[bi][Math.floor((X - bayAt(bi)[0] - 8) / DVD.w)] || null; };
+  const under = (x, y) => { const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), bi = Math.floor((Y - TOP) / PITCH) * cols + c; if (c < 0 || c >= cols || !per[bi] || !clear(cam.s)) return null; return per[bi][Math.floor((X - bayAt(bi)[0] - 8) / step)] || null; };
   const ready = (d) => { if (d) { getSmall(d.i); getLarge(d.i); } };
 
   // ---------- Een dvd in je hand ----------
   const POSE = ['x', 'y', 's', 'ry', 'rx', 'lid'];
-  const slot = (d) => { const p = place(d), k = DVD.h * cam.s / held.H; return { x: sx(p.x + DVD.w / 2) - vw / 2, y: sy(p.y + DVD.h / 2) - vh / 2, s: k / 1.1, ry: 90, rx: 0, lid: 0 }; };
+  const slot = (d) => { const p = place(d), k = DVD.h * cam.s / held.H; return { x: sx(p.x + wide / 2) - vw / 2, y: sy(p.y + DVD.h / 2) - vh / 2, s: k / 1.1, ry: front ? 0 : 90, rx: 0, lid: 0 }; };
   function take(d) {
     const Hh = Math.min(vh * .6, (vw * .74) * 1.46, 620), Ww = Hh * DVD.d / DVD.h, D = Hh * DVD.w / DVD.h, f = d.f, e = el('div', 'dv'), hd = D / 2;
     Object.assign(e.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2}px 0 0 ${-Ww / 2}px` });
@@ -288,6 +326,10 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     // Elke afbeelding is een eigen doekje: eerst klein, en zodra het kan scherp.
     const pics = [], cover = () => { const c = el('canvas'); c.width = 460; c.height = 690; pics.push(c); return c; };
     const show = () => { const m = large.get(d.i) || small.get(d.i); if (!m) return false; for (const c of pics) { const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(m, 0, 0, 460, 690); } return true; };
+    // Nog geen afbeelding: effen hoes met de titel, zodat de dvd nooit blijft hangen.
+    const plain = () => { for (const c of pics) { const q = c.getContext('2d'); q.fillStyle = d.a; q.fillRect(0, 0, 460, 690); q.fillStyle = d.ink; q.textAlign = 'center'; q.font = `600 46px ${font}`; let y = 250, line = ''; for (const w of f.t.split(' ')) { if (line && q.measureText(line + ' ' + w).width > 380) { q.fillText(line, 230, y); y += 56; line = w; } else line += (line && ' ') + w; } q.fillText(line, 230, y); q.font = `400 32px ${font}`; q.fillText(f.y, 230, y + 60); } };
+    // Lukt uitknippen op dit toestel niet, dan toont de browser zelf het juiste stukje van het vel.
+    const plan = () => { const [u, x, y, r] = sheet(d.i); for (const c of pics) { c.getContext('2d').clearRect(0, 0, 460, 690); Object.assign(c.style, { backgroundImage: `url(${u})`, backgroundSize: `300% ${r}00%`, backgroundPosition: `${x * 50}% ${y * 100 / (r - 1)}%` }); } return true; };
     const sleeve = (...k) => { const x = el('div', 'hoes'); x.append(...k, el('div', 'folie')); return x; };
     const info = el('p', 'info'), who = el('p'), txt = el('div', 'tekst'), art = el('div', 'beeld'), foot = el('div', 'voet'), tint = `color-mix(in srgb,${d.a} 38%,#0d0a08)`; art.append(cover()); txt.style.cssText = `position:absolute;inset:0;background:${tint};--c:${tint}`;
     foot.append(el('span', '', [f.m && f.m + ' min', 'DVD'].filter(Boolean).join('  ·  ')), el('span', 'code')); txt.append(art, el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')), info, foot);
@@ -298,10 +340,10 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     const hinge = group(-hd, face('', D, Hh, `rotateY(-90deg) translateZ(${Ww / 2}px)`, rug), face('rand v', D, Hh, `rotateY(90deg) translateZ(${-Ww / 2 + .6}px)`), lid);
     e.append(face('plastic r', Ww, Hh, `rotateY(180deg) translateZ(${hd}px)`, sleeve(txt)), face('bak', Ww, Hh, 'translateZ(-.6px)', el('div', 'kom'), disc, el('div', 'glim'), el('div', 'naaf')), ...rim(-hd / 2, false), hinge);
     const shadow = el('div', 'slag'); Object.assign(shadow.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2 + 22}px 0 0 ${-Ww / 2}px` });
-    held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() };
-    const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || mine.pic; });
+    held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() }; if (!held.pic) plain();
+    const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || (navigator.onLine !== false && blobs.has(sheet(d.i)[0]) && plan()); });
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
-    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = true; acts.replaceChildren();
+    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = true; acts.replaceChildren();
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
     const flip = b('Omdraaien', () => { if (held.open) toggle(); held.back = !held.back; held.turn += 180; pose(); }), lidb = b('Openen', () => toggle()), away = b('Zet terug', putBack);
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
@@ -313,13 +355,13 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   function putBack() {
     if (!held || held.phase === 2) return;
     held.phase = 2; held.e.classList.remove('open'); held.e.style.pointerEvents = 'none'; acts.hidden = true; root.classList.remove('uit');
-    held.turn = Math.round((held.p.ry - 90) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm) done(); need = true;
+    held.turn = Math.round((held.p.ry - (front ? 0 : 90)) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm) done(); need = true;
   }
   function done() { held.shadow.remove(); held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
   function hand(now, dt) {
     const h = held, p = h.p, v = h.v; if (h.rest && h.phase === 1 && !h.drag) return true;
-    if (h.phase === 0 && now - h.t > (h.pic ? 160 : 2500)) { h.phase = 1; pose(); if (calm) Object.assign(p, h.to); } // eerst de hoes, dan pas draaien
-    if (h.phase === 2) { const t = slot(h.d); h.to = { ...t, ry: h.turn + 90 }; }
+    if (h.phase === 0 && now - h.t > (h.pic ? 160 : 700)) { h.phase = 1; pose(); if (calm) Object.assign(p, h.to); } // eerst de hoes, dan pas draaien
+    if (h.phase === 2) { const t = slot(h.d); h.to = { ...t, ry: h.turn + (front ? 0 : 90) }; }
     const K = h.phase === 2 ? 130 : 95, C = h.phase === 2 ? 22 : 14;
     if (!h.drag) for (let m = 0; m < 2; m++) for (const k of POSE) { v[k] += ((h.to[k] - p[k]) * K - v[k] * C) * dt / 2; p[k] += v[k] * dt / 2; }
     h.e.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.s}) perspective(1400px) rotateX(${p.rx}deg) rotateY(${p.ry}deg)`; const a = `rotateY(${Math.min(0, p.lid) / 2}deg)`; h.hinge.style.transform = a; h.lid.style.transform = a;
@@ -347,33 +389,33 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   // ---------- Aanraken ----------
   const ptr = new Map();
   let hover = null, hoverT;
-  let moved = 0, lastT = 0, start = 0;
-  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; start = e.timeStamp; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; if (ptr.size === 1 && !fly) ready(under(e.clientX, e.clientY)); vx = vy = 0; fly = null; lastT = e.timeStamp; });
+  let moved = 0, lastT = 0, start = 0, far = 7, from0 = [0, 0];
+  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; start = e.timeStamp; from0 = [e.clientX, e.clientY]; far = e.pointerType === 'mouse' ? 6 : 16; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; if (ptr.size === 1 && !fly) ready(under(e.clientX, e.clientY)); vx = vy = 0; fly = null; lastT = e.timeStamp; });
   on(cv, 'pointermove', (e) => {
     const p = ptr.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') { const d = under(e.clientX, e.clientY); if (d !== hover) { hover = d; clearTimeout(hoverT); if (d) hoverT = setTimeout(ready, 90, d); } } return; }
     const x = e.clientX, y = e.clientY, dx = x - p[0], dy = y - p[1];
-    if (ptr.size === 1) { moved += Math.hypot(dx, dy); if (moved > 7) { const dt = Math.max(8, e.timeStamp - lastT) / 1000; cam.x -= dx / cam.s; cam.y -= dy / cam.s; vx = vx * .6 + dx / dt * .4; vy = vy * .6 + dy / dt * .4; bound(cam); need = true; } }
+    if (ptr.size === 1) { moved = Math.max(moved, Math.hypot(x - from0[0], y - from0[1])); if (moved > far) { const dt = Math.max(8, e.timeStamp - lastT) / 1000; cam.x -= dx / cam.s; cam.y -= dy / cam.s; vx = vx * .6 + dx / dt * .4; vy = vy * .6 + dy / dt * .4; bound(cam); need = true; } }
     else { const o = [...ptr].find(([id]) => id !== e.pointerId)[1], a = Math.hypot(p[0] - o[0], p[1] - o[1]), b = Math.hypot(x - o[0], y - o[1]); cam.x -= dx / 2 / cam.s; cam.y -= dy / 2 / cam.s; zoom(b / Math.max(20, a), (x + o[0]) / 2, (y + o[1]) / 2); }
     ptr.set(e.pointerId, [x, y]); lastT = e.timeStamp;
   });
-  const up = (e) => { if (!ptr.delete(e.pointerId)) return; if (e.timeStamp - lastT > 80) vx = vy = 0; if (e.type === 'pointerup' && !ptr.size && moved <= 7 && e.timeStamp - start < 600) tap(e.clientX, e.clientY); };
+  const up = (e) => { if (!ptr.delete(e.pointerId)) return; if (e.timeStamp - lastT > 80) vx = vy = 0; if (e.type === 'pointerup' && !ptr.size && moved <= far && e.timeStamp - start < 900) tap(e.clientX, e.clientY); };
   on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
   on(cv, 'wheel', (e) => { e.preventDefault(); if (e.ctrlKey || !e.deltaX) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); else { cam.x += e.deltaX / cam.s; cam.y += e.deltaY / cam.s; bound(cam); need = true; } }, { passive: false });
   function tap(x, y) {
     if (held) return;
     const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && bi < bays.length, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
     if (!inside) return cam.s > fit * 1.15 && go(home());
-    const [bx, by] = bayAt(bi), b = bays[bi], k = Math.floor((X - bx - 8) / DVD.w), d = per[bi][Math.min(k, k <= per[bi].length + 1 ? per[bi].length - 1 : 1e9)];
-    if (DVD.w * cam.s < 13) { go({ x: Math.min(X, bx + 8 + Math.max(per[bi].length * DVD.w - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
+    const [bx, by] = bayAt(bi), b = bays[bi], k = Math.floor((X - bx - 8) / step), d = per[bi][Math.min(k, k <= per[bi].length + 1 ? per[bi].length - 1 : 1e9)];
+    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(per[bi].length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
     if (d && k >= 0) take(d); else if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`;
   }
   // Dvd draaien met je vinger; een tik draait hem om.
   let hold = null;
-  on(root, 'pointerdown', (e) => { if (!held || held.phase !== 1 || !e.target.closest('.dv')) return; hold = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 0 }; root.setPointerCapture(e.pointerId); });
-  on(root, 'pointermove', (e) => { if (!hold || e.pointerId !== hold.id || !held) return; const dx = e.clientX - hold.x, dy = e.clientY - hold.y; hold.m += Math.hypot(dx, dy); if (hold.m > 7 && !held.open) { held.drag = true; held.p.ry += dx * .55; held.p.rx = clamp(held.p.rx - dy * .3, -45, 45); held.v.ry = dx * 18; } hold.x = e.clientX; hold.y = e.clientY; });
-  const drop = (e) => { if (!hold || e.pointerId !== hold.id) return; const m = hold.m; hold = null; if (!held) return; held.drag = false; if (e.type === 'pointerup' && m <= 7) return held.flip(); if (!held.open) { held.turn = Math.round((held.p.ry + held.v.ry * .12) / 180) * 180; held.back = Math.abs(held.turn / 180) % 2 === 1; pose(); } };
+  on(root, 'pointerdown', (e) => { if (!held || held.phase !== 1 || !e.target.closest('.dv')) return; hold = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: e.pointerType === 'mouse' ? 6 : 14, m: 0 }; root.setPointerCapture(e.pointerId); });
+  on(root, 'pointermove', (e) => { if (!hold || e.pointerId !== hold.id || !held) return; const dx = e.clientX - hold.x, dy = e.clientY - hold.y; hold.m = Math.max(hold.m, Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0)); if (hold.m > hold.far && !held.open) { held.drag = true; held.p.ry += dx * .55; held.p.rx = clamp(held.p.rx - dy * .3, -45, 45); held.v.ry = dx * 18; } hold.x = e.clientX; hold.y = e.clientY; });
+  const drop = (e) => { if (!hold || e.pointerId !== hold.id) return; const m = hold.m, lim = hold.far; hold = null; if (!held) return; held.drag = false; if (e.type === 'pointerup' && m <= lim) return held.flip(); if (!held.open) { held.turn = Math.round((held.p.ry + held.v.ry * .12) / 180) * 180; held.back = Math.abs(held.turn / 180) % 2 === 1; pose(); } };
   on(root, 'pointerup', drop); on(root, 'pointercancel', drop);
-  shade.onclick = putBack;
+  shade.onclick = () => { if (held && performance.now() - held.t > 500) putBack(); }; // niet de klik van dezelfde tik
 
   function shut() { cancelAnimationFrame(raf); stop.abort(); root.remove(); back?.(); }
   bye.onclick = () => (held ? putBack() : shut()); all.onclick = () => go(home());
@@ -389,7 +431,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   on(window, 'resize', () => { const was = cam.s <= fit * 1.15; layout(); if (was) Object.assign(cam, home()); bound(cam); pose(); need = true; });
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
-  root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + DVD.w / 2), sy(p.y + DVD.h / 2)]; };
+  root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + wide / 2), sy(p.y + DVD.h / 2)]; };
   root.rows = () => bays.map((b) => b.l.map((f) => f.id));
-  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: bays.length, intro });
+  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: bays.length, intro, front, loading });
 }

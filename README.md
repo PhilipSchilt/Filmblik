@@ -25,7 +25,7 @@ Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan 
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
-Onderaan Instellingen opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`).
+Onderaan Instellingen opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
 
 Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of Escape om een scherm te sluiten.
 
@@ -45,6 +45,7 @@ Na een paar minuten staat de app op https://philipschilt.github.io/Tinderboxd/. 
     TMDB_TOKEN=... node tools/films.mjs pad/naar/export.zip 4500
     python3 tools/posters.py
     python3 tools/kleuren.py
+    python3 tools/voorkanten.py
 
 Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `watch`, beide lijsten van TMDB-nummers):
 
@@ -53,6 +54,7 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
     node tools/nederland.mjs                               # welke Nederlandse films voorrang krijgen
     python3 tools/posters.py
     python3 tools/kleuren.py
+    python3 tools/voorkanten.py
 
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
