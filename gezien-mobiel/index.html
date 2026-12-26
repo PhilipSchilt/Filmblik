@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<title>Gezien?</title>
+<title>Tinderboxd</title>
 <meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Gezien?"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
-<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Gezien?">
+<meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
 <style>
@@ -18,7 +18,7 @@ button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
 .pill{border:1.5px solid #000;border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:#000;color:#fff}#filter.on{background:var(--red);border-color:var(--red);color:#fff}
 #testbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
-h1{font-size:23px;font-weight:500;line-height:1;margin:0}
+h1{font-size:clamp(19px,5.7vw,23px);font-weight:500;line-height:1;margin:0}
 #note{margin:0 16px 6px;font-size:14px;color:var(--red)}
 main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 #stage{flex:1;position:relative;container-type:size}
@@ -61,13 +61,15 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .link{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-right:18px}
 #tabs{display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:#000;border-color:#000}
 #tabs button{white-space:nowrap;font-size:clamp(14px,4vw,16px);flex:none}#tabs button span{font-weight:300}
-#lead{margin:8px 0 14px;width:100%}.tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#000;font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
+.tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#000;font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:#e4e4e4 0 0/800% 800% no-repeat;overflow:hidden}#grid button:active{opacity:.7}
 #none{color:var(--dim);padding:24px 0;text-align:center}
+#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--red);font-size:14px;flex:none}
+label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid #bbb;border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:#000;border-color:#000;color:#fff}
 #picked:not(:empty){margin-bottom:10px}
-input[type=search]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;padding:0 14px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
+input[type=search],input[type=text]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;padding:0 14px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
 #dirs{list-style:none;margin:4px 0 0;padding:0}#dirs button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}#dirs small{color:var(--dim);font-size:14px;flex:none}#dirs p{padding:12px 0;color:var(--dim)}
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:#000;color:#fff!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
@@ -79,7 +81,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
 </style></head><body>
-<header><h1>Gezien?</h1><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
+<header><h1>Tinderboxd</h1><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
 <main><div id="stage"><div class="empty">Films laden…</div>
@@ -128,7 +130,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
  <div class="top"><h2>Mijn lijst</h2><button id="close" class="pill">Sluiten</button></div>
- <button id="lead" class="main">Zet op Letterboxd</button>
+ <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
  <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option></select></div>
@@ -152,6 +154,25 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button class="main" data-test>Testmodus starten</button>
  <p class="small" id="where"></p>
  <p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</div></section>
+<section id="friends" class="sheet" hidden aria-label="Vrienden"><div>
+ <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Terug</button></div>
+ <p>Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.</p>
+ <label class="f"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
+ <button id="send" class="main" style="width:100%">Stuur mijn link</button>
+ <p id="smsg" role="status" style="margin-top:10px"></p>
+ <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
+ <p class="small" style="margin-top:0">In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.</p>
+ <h3>Vriend toevoegen</h3>
+ <label class="f"><span>Plak de link van je vriend</span><input id="paste" type="text" autocomplete="off" spellcheck="false"></label>
+ <p id="pmsg" role="status"></p>
+ <h3>Jouw vrienden</h3>
+ <ul id="pals"></ul>
+ <p class="small">Je ziet hun lijst zoals die was toen ze de link stuurden. Met een nieuwe link werk je hem bij.</p>
+</div></section>
+<section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
+ <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
+ <button id="iyes" class="main"></button><button id="ino">Niet nu</button>
 </div></section>
 <div id="lib" hidden><div id="libbox"></div></div>
 <script type="module">
@@ -356,6 +377,13 @@ async function info(i, own = false) {
   text.textContent = d ? d[0] || 'Van deze film is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
   if (d?.[3]) text.lang = 'en';
   if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
+  const know = pals().map(([, p]) => [p.n, has(p.s, i) ? 'gezien' : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
+  if (know.length) rows('Vrienden', know);
+  else {
+    const none = el('p', 'meta', pals().length ? 'Geen van je vrienden heeft deze film op de lijst.' : ''), add = el('button', 'link', 'Voeg vrienden toe om te zien wie deze film kent');
+    add.style.textAlign = 'left'; add.onclick = openFriends;
+    rest.append(pals().length ? none : add);
+  }
   rows('Met', d?.[2] || []);
   rows('Regie', f.d.map((n) => [n]));
   // Ander werk van de regisseur helpt om een film te plaatsen.
@@ -419,7 +447,7 @@ function save() {
   if (lost && !doc) note('Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.');
   dirty = true; clearTimeout(timer); timer = setTimeout(push, 900);
 }
-function localOnly() { doc = lbdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
+function localOnly() { doc = lbdoc = vdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
 async function push() {
   if (!doc || !ready || busy || !dirty) return;
   busy = true; dirty = false;
@@ -456,7 +484,8 @@ function gotMain(o, cached) {
 function startTest() {
   if (test || holding) return;
   closeInfo();
-  test = { S, L, Q, hist }; mem = {};
+  test = { S, L, Q, hist, V }; mem = {};
+  V = { id: newId(), name: '', nt: 0, f: {} };
   S = { d: {}, w: { ...PRIOR }, wt: 0 }; L = { s: [], w: [], n: 0, t: 0 }; Q = { g: [], e: [], d: [] };
   deck = []; hist = [];
   $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false;
@@ -466,11 +495,12 @@ function stopTest() {
   if (!test || holding) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = true;
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = true;
   refresh();
   if (t.lb) gotLb(t.lb);
   if (t.main) gotMain(...t.main);
+  if ('v' in t) gotV(t.v);
 }
 $('#tstop').onclick = stopTest;
 document.querySelector('[data-test]').onclick = startTest;
@@ -488,7 +518,8 @@ async function connect() {
   if (id == null) { clearTimeout(slow); return greet(); }
   // Ieder zijn eigen opslag: de eigenaar onder swipes/, anderen in hun privégedeelte.
   const root = id === '' ? 'swipes' : 'data/users/' + id;
-  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd');
+  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd'); vdoc = db.doc(root + '/vrienden');
+  vdoc.onSnapshot((s) => { if (!s.metadata.fromCache) gotV(s.exists ? s.data() : null); }, () => (vdoc = null));
   let got = 0;
   const one = (s) => { if (!s.metadata.fromCache && ++got === 2) { clearTimeout(slow); greet(); } };
   lbdoc.onSnapshot((s) => { gotLb(s.exists ? s.data() : null); one(s); }, localOnly);
@@ -616,6 +647,116 @@ $('#fclose').onclick = $('#fgo').onclick = closeFilter;
 $('#fclear').onclick = () => { Q = { g: [], e: [], d: [] }; store('gezien-filter', Q); $('#dq').value = ''; filters(); };
 $('#dq').oninput = filters;
 
+// ---------- Vrienden: lijsten uitwisselen via een link, zonder server ----------
+const SITE = 'https://philipschilt.github.io/Tinderboxd/gezien-mobiel/';
+// V: { id, name, nt, f: { id: { n: naam, s: gezien, w: watchlist, t: gemaakt, a: toegevoegd } } }. x = verwijderd.
+const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
+let V = { id: newId(), name: '', nt: 0, f: {}, ...store('gezien-vrienden') }, vdoc = null, myLink = '', offer = null;
+const pack = (b) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpack = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const flow = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
+// Eén bit per film, op de plek van films.json. Die volgorde ligt vast.
+function bits(list) { const b = new Uint8Array(Math.ceil(films.length / 8)); for (const f of list) { const i = at.get(f.id); b[i >> 3] |= 1 << (i & 7); } return pack(b); }
+const bitCache = new Map();
+function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpack(t))); return ((b[i >> 3] || 0) >> (i & 7)) & 1; }
+const pals = () => Object.entries(V.f).filter(([, p]) => !p.x).sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
+const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
+const nf = (n) => n + (n === 1 ? ' film' : ' films');
+async function makeLink() {
+  const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch'))]));
+  const code = globalThis.CompressionStream ? '1' + pack(await flow(data, new CompressionStream('deflate-raw'))) : '0' + pack(data);
+  return (globalThis.claude?.use ? SITE : location.href.split('#')[0]) + '#vriend=' + code;
+}
+async function readLink(text) {
+  const m = /#vriend=([01])([\w-]+)/.exec(text);
+  if (!m) return null;
+  try {
+    const raw = unpack(m[2]), [v, id, n, t, s, w] = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await flow(raw, new DecompressionStream('deflate-raw')) : raw));
+    if (v !== 1 || !/^[0-9a-f]{12}$/.test(id) || typeof n !== 'string' || !Number.isFinite(t) || [s, w].some((x) => typeof x !== 'string' || !/^[\w-]{0,4000}$/.test(x))) return null;
+    unpack(s); unpack(w);
+    return { id, n: n.trim().slice(0, 24) || 'Vriend', s, w, t: t * 1000 };
+  } catch { return null; }
+}
+function saveV() { store('gezien-vrienden', V); if (!test) vdoc?.set(JSON.parse(JSON.stringify(V))).catch(() => {}); }
+function gotV(o) {
+  if (test) { test.v = o; return; }
+  let more = !o && (V.nt || Object.keys(V.f).length);
+  if (o) {
+    if (o.id) V.id = o.id;
+    if (o.nt > V.nt) { V.name = o.name; V.nt = o.nt; } else if (V.nt > (o.nt || 0)) more = true;
+    for (const id in o.f || {}) if (!V.f[id] || o.f[id].a > V.f[id].a) V.f[id] = o.f[id];
+    if (Object.keys(V.f).some((id) => !o.f?.[id] || V.f[id].a > o.f[id].a)) more = true;
+    store('gezien-vrienden', V);
+  }
+  if (more) saveV();
+  if (!$('#friends').hidden) friends();
+}
+async function relink() {
+  $('#send').disabled = true; myLink = '';
+  const name = V.name, l = name ? await makeLink() : '';
+  if (name !== V.name) return;
+  myLink = l; $('#send').disabled = !l; $('#mylink').value = l;
+}
+function friends() {
+  if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
+  const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
+  $('#pals').replaceChildren(...all.map(([id, p]) => {
+    const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen');
+    d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}.`));
+    b.setAttribute('aria-label', p.n + ' verwijderen');
+    b.onclick = () => { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); friends(); };
+    li.append(d, b); return li;
+  }));
+  if (!all.length) $('#pals').append(el('li', '', 'Nog niemand toegevoegd.'));
+  relink();
+}
+function openFriends() { closeInfo(); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+$('#pal').onclick = openFriends;
+$('#pclose').onclick = () => { $('#friends').hidden = true; if (!$('#list').hidden) { list(); $('#pal').focus(); } };
+$('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); relink(); };
+$('#send').onclick = async () => {
+  const say = (t) => ($('#smsg').textContent = t), text = `${V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
+  if (!myLink) return;
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({ text, url: myLink }); return say('Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(myLink); say('Link gekopieerd. Plak hem in een bericht aan je vriend.'); }
+  catch { $('#mylink').hidden = false; $('#mylink').focus(); $('#mylink').select(); say('Kopieer de link hieronder.'); }
+};
+$('#paste').oninput = async (e) => {
+  const v = e.target.value.trim(), p = v && (await readLink(v));
+  if (e.target.value.trim() !== v) return;
+  $('#pmsg').textContent = v && !p ? 'Dit is geen geldige vriendenlink. Kopieer hem in zijn geheel.' : '';
+  if (p) { e.target.value = ''; invite(p); }
+};
+function invite(p) {
+  offer = p;
+  const own = p.id === V.id, old = V.f[p.id] && !V.f[p.id].x, both = amount(p.s, new Set(mine('seen').map((f) => f.id)));
+  $('#iname').textContent = own ? 'Dit is je eigen link' : p.n;
+  $('#itext').textContent = own ? 'Stuur hem naar een vriend, dan kan die jou toevoegen.' : `${p.n} heeft ${nf(amount(p.s))} gezien${both ? `, waarvan ${both} die jij ook hebt gezien` : ''}. ${old ? 'Werk de lijst bij' : 'Voeg toe als vriend'}, dan zie je bij elke film of ${p.n} hem kent.`;
+  $('#iyes').textContent = own ? 'Sluiten' : old ? 'Bijwerken' : 'Toevoegen'; $('#ino').hidden = own;
+  $('#invite').hidden = false; $('#iname').focus();
+}
+$('#ino').onclick = () => { $('#invite').hidden = true; offer = null; };
+$('#iyes').onclick = () => {
+  const p = offer;
+  $('#ino').click();
+  if (!p || p.id === V.id) return;
+  const { id, ...rest } = p;
+  V.f[id] = { ...rest, a: Date.now() }; saveV();
+  // Wie nog moet beginnen, gaat eerst swipen. Anders meteen de eigen link terugsturen.
+  if (!mine('seen').length) return;
+  openFriends();
+  $('#pmsg').textContent = ''; $('#smsg').textContent = `${p.n} is toegevoegd. Stuur nu je eigen link terug.`;
+};
+async function fromHash() {
+  if (!location.hash.includes('vriend=')) return;
+  const p = await readLink(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (p) invite(p); else note('Deze vriendenlink is niet compleet. Vraag je vriend om een nieuwe.');
+}
+addEventListener('hashchange', fromHash);
+
 // ---------- Lijst en export ----------
 const of = (a) => Object.entries(S.d).filter(([id, d]) => d[0] === a && at.has(+id)).sort((x, y) => y[1][1] - x[1][1]).map(([id]) => films[at.get(+id)]);
 // Alleen wat nog niet in je ingelezen Letterboxd staat.
@@ -700,6 +841,8 @@ $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').fo
 $('#undo').onclick = undo;
 document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
+  if (!$('#invite').hidden) { if (e.key === 'Escape') $('#ino').click(); return; }
+  if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
   if (lib != null) { if (e.key === 'Escape') closeInfo(); return; }
   if (!$('#export').hidden) { if (e.key === 'Escape') $('#xclose').click(); return; }
   if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
@@ -717,7 +860,7 @@ try {
   if (!r.ok) throw 0;
   films = await r.json();
   films.forEach((f, i) => at.set(f.id, i));
-  rebuild(); draw(); connect().catch(greet); setTimeout(loadMore, 2000);
+  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>

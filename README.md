@@ -17,6 +17,8 @@ De pagina werkt als gewone statische website. Swipes staan dan alleen in de brow
 
 De posters staan op bladen: grote in `b/` en `p/`, kleine voor de bibliotheek in `t/`. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet. Een Claude-artifact mag maximaal 512 bestanden hebben, vandaar de bladen.
 
+Vrienden werken zonder server: een persoonlijke link bevat de naam, geziene films en watchlist van de maker (één bit per film, op volgorde van `films.json`). De link wijst vanuit Claude naar het adres in `SITE` in `index.html`.
+
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
@@ -50,6 +52,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/info.js
     node tests/nieuw.js
     node tests/lijst.js
+    node tests/vrienden.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
