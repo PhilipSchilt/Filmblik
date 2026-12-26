@@ -34,6 +34,10 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
     TMDB_TOKEN=... node tools/uitbreiden.mjs smaak.json 900
     python3 tools/posters.py
 
+Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
+
+    TMDB_TOKEN=... node tools/info.mjs
+
 Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en je export nooit in de repository.
 
 ## Testen
@@ -41,6 +45,7 @@ Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en j
 Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
+    node tests/info.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

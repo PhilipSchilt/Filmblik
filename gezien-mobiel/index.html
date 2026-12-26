@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <title>Gezien?</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
+<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Gezien?"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
 <meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Gezien?">
@@ -26,6 +26,17 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .txt{position:absolute;inset:auto 0 0;padding:110px 18px 104px;background:linear-gradient(#0000,#000000b8 42%,#000000f0)}
 .txt h2{font-size:29px;font-weight:500;line-height:1.12;margin:0 0 5px;text-wrap:balance}.txt h2 span{font-weight:300}
 .txt p{margin:0;font-size:15px;line-height:1.4}
+.txt h2{padding-right:52px}.more{position:absolute;right:14px;bottom:112px;width:44px;height:44px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
+.more svg,#iclose svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Meer over de film: schuift over de kaart, de knoppen blijven staan */
+#info{position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.hero{position:relative;height:39cqh;cursor:pointer}.hero>div{position:absolute;inset:0;overflow:hidden}.hero .pic{left:0;translate:none;width:100%;top:-4cqh}#info:not([hidden])~.card:not(.fly){visibility:hidden}
+#iclose{position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.about{padding:18px 18px 120px}.about h2{font-size:27px;font-weight:500;line-height:1.14;margin:0 60px 6px 0;text-wrap:balance}.about h2 span{font-weight:300}.about .meta{color:var(--dim);margin:0 0 14px}
+.about ul{list-style:none;margin:0;padding:0}.about li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.about li small{color:var(--dim);font-size:14px;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{border:1px solid #bbb;border-radius:20px;padding:4px 12px;font-size:14px}
+#info:not([hidden])~#acts{padding-top:28px;background:linear-gradient(#fff0,#fff 55%);border-radius:0 0 12px 12px}#info:not([hidden])~#acts button:not([data-a=seen]){box-shadow:inset 0 0 0 1px #bbb}
 .card.fly{transition:transform .28s ease-in;pointer-events:none;z-index:2}.card.home{transition:transform .2s ease-out}
 .stamp{position:absolute;top:28px;padding:7px 14px;border-radius:6px;font-size:25px;font-weight:500;line-height:1.1;opacity:0;background:#fff;color:#000}
 .stamp.seen{left:20px;rotate:-9deg;background:var(--red);color:#fff}.stamp.no{right:20px;rotate:9deg}
@@ -58,11 +69,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #welcome>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main{width:100%;margin:8px 0}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 @media(max-height:560px){.txt h2{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
 </style></head><body>
 <header><h1>Gezien?</h1><button id="filter">Filter</button><button id="open">Mijn lijst</button></header>
 <p id="note" role="status" hidden></p>
 <main><div id="stage"><div class="empty">Films laden…</div>
+ <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
   <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
   <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
@@ -186,17 +198,24 @@ const BIG = 3996, warm = new Map();
 const sheet = (i) => `p/${i < BIG ? Math.floor(i / 9) : 444 + Math.floor((i - BIG) / 18)}.webp`;
 function preload(i) { const u = sheet(i); if (!warm.has(u)) { const m = new Image(); m.src = u; warm.set(u, m); } }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function card(i, back) {
-  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], rows = i < BIG ? 3 : 6, k = i % (rows * 3);
-  const pic = el('div', 'pic'), txt = el('div', 'txt'), h = el('h2', '', f.t + ' ');
+function poster(i) {
+  const pic = el('div', 'pic'), rows = i < BIG ? 3 : 6, k = i % (rows * 3);
   pic.style.backgroundImage = `url(${sheet(i)})`;
   pic.style.backgroundSize = `300% ${rows}00%`;
   pic.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 100 / (rows - 1)}%`;
+  return pic;
+}
+function card(i, back) {
+  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], pic = poster(i), txt = el('div', 'txt'), h = el('h2', '', f.t + ' ');
   h.append(el('span', '', f.y));
   txt.append(h, el('p', '', f.d.join(' & ')), el('p', '', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')));
   c.append(pic, txt);
   if (back) c.setAttribute('aria-hidden', 'true');
-  else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, LABEL[a])); drag(c); }
+  else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, LABEL[a]));
+    const m = el('button', 'more');
+    m.setAttribute('aria-label', 'Meer over ' + f.t); m.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
+    txt.append(m); drag(c, i);
+  }
   return c;
 }
 function draw() {
@@ -204,6 +223,7 @@ function draw() {
   const next = best(6);
   while (deck.length < 2 && next.length) deck.push(next.shift());
   const st = $('#stage'), [i, n] = deck;
+  if (shown !== null && shown !== i) closeInfo();
   st.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
   if (i == null) {
     st.append(el('div', 'empty', Q.g.length + Q.e.length + Q.d.length ? 'Geen films meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle films gehad. Bekijk je lijst en zet ze op Letterboxd.'));
@@ -219,11 +239,13 @@ function draw() {
   $('#filter').textContent = n2 ? `Filter (${n2})` : 'Filter'; $('#filter').classList.toggle('on', n2 > 0);
 }
 const dirOf = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'seen' : 'no') : y < 0 ? 'watch' : 'skip');
-function drag(c) {
-  let x, y, dx, dy, t0, pid = null;
+function drag(c, i) {
+  let x, y, dx, dy, t0, pid = null, tap = false;
+  // Tikken opent de informatie. Via 'click', zodat dezelfde tik niet meteen iets op het nieuwe scherm raakt.
+  c.onclick = (e) => { if (tap || e.detail === 0) info(i); tap = false; };
   c.onpointerdown = (e) => {
     if (e.button || pid != null || holding) return;
-    pid = e.pointerId; x = e.clientX; y = e.clientY; dx = dy = 0; t0 = e.timeStamp;
+    pid = e.pointerId; x = e.clientX; y = e.clientY; dx = dy = 0; t0 = e.timeStamp; tap = false;
     c.setPointerCapture(pid); c.classList.remove('home');
   };
   c.onpointermove = (e) => {
@@ -238,15 +260,56 @@ function drag(c) {
     pid = null;
     const n = Math.max(Math.abs(dx), Math.abs(dy));
     if (e.type === 'pointerup' && (n > 85 || (n > 35 && n / (e.timeStamp - t0) > .5))) return act(dirOf(dx, dy));
+    tap = e.type === 'pointerup' && n < 8;
     c.classList.add('home'); c.style.transform = '';
     c.querySelectorAll('.stamp').forEach((s) => (s.style.opacity = 0));
   };
 }
+// ---------- Meer over de film ----------
+// info.json heeft de volgorde van films.json: [beschrijving, waardering, [[acteur, rol], ...], Engels]
+let more = null, shown = null;
+const loadMore = () => (more ??= fetch('info.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { more = null; return null; }));
+function closeInfo() { shown = null; $('#info').hidden = true; }
+async function info(i) {
+  if (holding || shown === i || deck[0] !== i) return;
+  shown = i;
+  const f = films[i], box = $('#info'), hero = el('div', 'hero'), pic = el('div'), x = el('button'), a = el('div', 'about'), h = el('h2', '', f.t + ' ');
+  pic.append(poster(i));
+  x.id = 'iclose'; x.setAttribute('aria-label', 'Sluiten'); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  hero.append(pic, x); hero.onclick = closeInfo;
+  h.append(el('span', '', f.y));
+  const meta = el('p', 'meta', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')), tags = el('div', 'tags'), text = el('p', '', 'Laden…'), rest = el('div');
+  tags.append(...f.g.map((g) => GENRES.find((q) => q[0] === g)).filter(Boolean).map((g) => el('span', '', g[1])));
+  const rows = (title, items) => {
+    if (!items.length) return;
+    const ul = el('ul');
+    for (const [l, r] of items) { const li = el('li', '', l); if (r) li.append(el('small', '', r)); ul.append(li); }
+    rest.append(el('h3', '', title), ul);
+  };
+  a.append(h, meta, tags, text, rest);
+  box.replaceChildren(hero, a); box.hidden = false; box.scrollTop = 0; x.focus({ preventScroll: true });
+  const d = (await loadMore())?.[i];
+  if (shown !== i) return;
+  text.textContent = d ? d[0] || 'Van deze film is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
+  if (d?.[3]) text.lang = 'en';
+  if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
+  rows('Met', d?.[2] || []);
+  rows('Regie', f.d.map((n) => [n]));
+  // Ander werk van de regisseur helpt om een film te plaatsen.
+  const own = films.filter((o) => o !== f && o.d.some((n) => f.d.includes(n))).sort((p, q) => q.v - p.v).slice(0, 5);
+  const did = (o) => (L.s.includes(o.id) || S.d[o.id]?.[0] === 'seen' ? 'gezien' : String(o.y));
+  rows('Ook van deze regie', own.map((o) => [o.t, did(o)]));
+  const link = el('a', '', 'Bekijk op Letterboxd'), p = el('p');
+  link.href = 'https://letterboxd.com/tmdb/' + f.id; link.target = '_blank'; link.rel = 'noopener';
+  p.style.marginTop = '22px'; p.append(link); rest.append(p);
+}
+
 let holding = false;
 const HOLD = 1000;
 function act(a) {
   const i = deck[0];
   if (i == null || holding) return;
+  closeInfo();
   const f = films[i], c = $('#stage .card:not(.back):not(.fly)'), [x, y] = { seen: [1, 0], no: [-1, 0], watch: [0, -1], skip: [0, 1] }[a];
   c.classList.remove('home'); c.classList.add('fly'); void c.offsetWidth;
   const leave = () => {
@@ -509,6 +572,7 @@ addEventListener('keydown', (e) => {
   if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
   if (!$('#fsheet').hidden) { if (e.key === 'Escape') closeFilter(); return; }
   if (!$('#welcome').hidden) return;
+  if (shown !== null && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) { if (e.key === 'Escape') closeInfo(); return; }
   if (e.repeat || e.ctrlKey || e.metaKey) return;
   const a = { ArrowRight: 'seen', ArrowLeft: 'no', ArrowUp: 'watch', ArrowDown: 'skip' }[e.key];
   if (a) { e.preventDefault(); act(a); } else if (e.key.toLowerCase() === 'z') undo();
@@ -519,7 +583,7 @@ try {
   if (!r.ok) throw 0;
   films = await r.json();
   films.forEach((f, i) => at.set(f.id, i));
-  rebuild(); draw(); connect().catch(greet);
+  rebuild(); draw(); connect().catch(greet); setTimeout(loadMore, 2000);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>
