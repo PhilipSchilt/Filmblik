@@ -67,6 +67,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #none{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--red);font-size:14px;flex:none}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
+#qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 #lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid #bbb;border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:#000;border-color:#000;color:#fff}
 #picked:not(:empty){margin-bottom:10px}
@@ -156,6 +157,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <p class="imsg" role="status"></p>
   <p class="small">Inloggen doe je op letterboxd.com zelf. Deze app ziet je wachtwoord niet. Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.</p></div>
  <p class="small" style="margin-top:0">Lees je export opnieuw in nadat je films op Letterboxd hebt gezet.</p>
+ <h3>Naar je telefoon of een ander toestel</h3>
+ <p>Zet je hele lijst over: alles wat je hebt geswiped en je ingelezen Letterboxd.</p>
+ <button id="move" class="main" style="width:100%">Maak QR-code</button>
+ <div id="moved" hidden><canvas id="qr" role="img" aria-label="QR-code met je lijst"></canvas>
+  <p>Scan de code met de camera van je telefoon en tik op de link. Lukt dat niet, stuur de link dan naar jezelf.</p>
+  <button id="mcopy" class="alt">Kopieer de link</button><input id="mlink" type="text" readonly aria-label="Link met je lijst" hidden></div>
+ <p id="movemsg" role="status" style="margin-top:10px"></p>
+ <label class="f"><span>Of plak hier de link van je andere toestel</span><input id="mpaste" type="text" autocomplete="off" spellcheck="false"></label>
  <h3>Testmodus</h3>
  <p>Swipe alsof je net begint, zonder je Letterboxd en je eerdere swipes. Je echte lijst verandert niet.</p>
  <button class="main" data-test>Testmodus starten</button>
@@ -665,7 +674,9 @@ const pack = (b) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(
 const unpack = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const flow = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
 // Eén bit per film, op de plek van films.json. Die volgorde ligt vast.
-function bits(list) { const b = new Uint8Array(Math.ceil(films.length / 8)); for (const f of list) { const i = at.get(f.id); b[i >> 3] |= 1 << (i & 7); } return pack(b); }
+function bitmap(ids) { const b = new Uint8Array(Math.ceil(films.length / 8)); for (const id of ids) { const i = at.get(+id); if (i != null) b[i >> 3] |= 1 << (i & 7); } return b; }
+const bits = (list) => pack(bitmap(list.map((f) => f.id)));
+const here = () => (globalThis.claude?.use ? SITE : location.href.split('#')[0]);
 const bitCache = new Map();
 function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpack(t))); return ((b[i >> 3] || 0) >> (i & 7)) & 1; }
 const pals = () => Object.entries(V.f).filter(([, p]) => !p.x).sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
@@ -674,7 +685,7 @@ const nf = (n) => n + (n === 1 ? ' film' : ' films');
 async function makeLink() {
   const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch'))]));
   const code = globalThis.CompressionStream ? '1' + pack(await flow(data, new CompressionStream('deflate-raw'))) : '0' + pack(data);
-  return (globalThis.claude?.use ? SITE : location.href.split('#')[0]) + '#vriend=' + code;
+  return here() + '#vriend=' + code;
 }
 async function readLink(text) {
   const m = /#vriend=([01])([\w-]+)/.exec(text);
@@ -750,6 +761,7 @@ $('#ino').onclick = () => { $('#invite').hidden = true; offer = null; };
 $('#iyes').onclick = () => {
   const p = offer;
   $('#ino').click();
+  if (p?.move) return takeOver(p.move);
   if (!p || p.id === V.id) return;
   const { id, ...rest } = p;
   V.f[id] = { ...rest, a: Date.now() }; saveV();
@@ -758,7 +770,66 @@ $('#iyes').onclick = () => {
   openFriends();
   $('#pmsg').textContent = ''; $('#smsg').textContent = `${p.n} is toegevoegd. Stuur nu je eigen link terug.`;
 };
+// ---------- De hele lijst naar een ander toestel ----------
+// Vijf rijen bits: gezien, watchlist, niet gezien, en gezien en watchlist van Letterboxd. Ervoor: versie, tijd, aantal in de export.
+async function moveLink() {
+  const by = (k) => Object.keys(S.d).filter((id) => S.d[id][0] === k), rows = [by('seen'), by('watch'), by('no'), L.s, L.w].map(bitmap), n = rows[0].length;
+  const b = new Uint8Array(9 + 5 * n), v = new DataView(b.buffer);
+  v.setUint8(0, 1); v.setUint32(1, Date.now() / 1000); v.setUint16(5, L.n); v.setUint16(7, n);
+  rows.forEach((r, i) => b.set(r, 9 + i * n));
+  return here() + '#lijst=' + pack(await flow(b, new CompressionStream('deflate-raw')));
+}
+async function readMove(text) {
+  const m = /#lijst=([\w-]+)/.exec(text);
+  if (!m) return null;
+  try {
+    const b = await flow(unpack(m[1]), new DecompressionStream('deflate-raw')), v = new DataView(b.buffer), n = v.getUint16(7);
+    if (v.getUint8(0) !== 1 || b.length !== 9 + 5 * n) return null;
+    const ids = (k) => films.filter((f, i) => i < n * 8 && (b[9 + k * n + (i >> 3)] >> (i & 7)) & 1).map((f) => f.id);
+    return { t: v.getUint32(1) * 1000, n: v.getUint16(5), seen: ids(0), watch: ids(1), no: ids(2), ls: ids(3), lw: ids(4) };
+  } catch { return null; }
+}
+function offerMove(o) {
+  offer = { move: o };
+  $('#iname').textContent = 'Jouw lijst overzetten';
+  $('#itext').textContent = `Deze link bevat een hele lijst: ${nf(new Set([...o.seen, ...o.ls]).size)} gezien en ${o.no.length} niet gezien. Zet hem alleen over als het jouw lijst is.`;
+  $('#iyes').textContent = 'Overzetten'; $('#ino').hidden = false; $('#invite').hidden = false; $('#iname').focus();
+}
+function takeOver(o) {
+  // Wat je hier na het maken van de link hebt geswiped, blijft staan.
+  for (const k of ['no', 'watch', 'seen']) for (const id of o[k]) if (!S.d[id] || S.d[id][1] < o.t) S.d[id] = [k, o.t];
+  if ((o.ls.length || o.lw.length) && o.t > L.t) { L = { s: o.ls, w: o.lw, n: o.n, t: o.t }; store('gezien-lb', L); if (!test) lbdoc?.set(L).catch(() => {}); }
+  deck = []; hist = []; save(); store('gezien-mijlpaal', 1);
+  $('#welcome').hidden = $('#export').hidden = true;
+  refresh(); if ($('#list').hidden) $('#open').click();
+}
+$('#move').onclick = async () => {
+  const say = (t) => ($('#movemsg').textContent = t);
+  try { $('#mlink').value = await moveLink(); } catch { return say('Dit werkt niet in deze browser. Werk hem bij en probeer het opnieuw.'); }
+  $('#moved').hidden = false; say('');
+  try {
+    const { encode } = await import('./qr.js'), q = encode($('#mlink').value, { ecc: 'L', border: 4 }), c = $('#qr'), z = 6, g = c.getContext('2d');
+    c.width = c.height = q.size * z; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    q.data.forEach((r, y) => r.forEach((on, x) => on && g.fillRect(x * z, y * z, z, z)));
+    c.hidden = false; c.scrollIntoView({ block: 'center' });
+  } catch { $('#qr').hidden = true; say('De QR-code lukt hier niet. Gebruik de link.'); }
+};
+$('#mcopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#mlink').value); $('#movemsg').textContent = 'Link gekopieerd. Stuur hem naar jezelf en open hem op je andere toestel.'; }
+  catch { $('#mlink').hidden = false; $('#mlink').focus(); $('#mlink').select(); $('#movemsg').textContent = 'Kopieer de link hierboven.'; }
+};
+$('#mpaste').oninput = async (e) => {
+  const v = e.target.value.trim(), o = v && (await readMove(v));
+  if (e.target.value.trim() !== v) return;
+  $('#movemsg').textContent = v && !o ? 'Dit is geen geldige link met een lijst. Kopieer hem in zijn geheel.' : '';
+  if (o) { e.target.value = ''; offerMove(o); }
+};
 async function fromHash() {
+  if (location.hash.includes('lijst=')) {
+    const o = await readMove(location.hash);
+    history.replaceState(null, '', location.pathname + location.search);
+    return o ? offerMove(o) : note('Deze link met je lijst is niet compleet. Maak een nieuwe.');
+  }
   if (!location.hash.includes('vriend=')) return;
   const p = await readLink(location.hash);
   history.replaceState(null, '', location.pathname + location.search);
@@ -845,7 +916,7 @@ document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = 
 $('#sort').onchange = $('#lq').oninput = () => list(true);
 $('#open').onclick = () => { if (holding) return; closeInfo(); $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); };
 $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
-$('#lead').onclick = () => { $('#export').hidden = false; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
+$('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
 $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').focus(); };
 $('#undo').onclick = undo;
 document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));

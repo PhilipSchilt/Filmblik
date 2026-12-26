@@ -19,6 +19,8 @@ De posters staan op bladen: grote in `b/` en `p/`, kleine voor de bibliotheek in
 
 Vrienden werken zonder server: een persoonlijke link bevat de naam, geziene films en watchlist van de maker (één bit per film, op volgorde van `films.json`). De link wijst vanuit Claude naar het adres in `SITE` in `index.html`.
 
+Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
+
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
@@ -53,6 +55,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/nieuw.js
     node tests/lijst.js
     node tests/vrienden.js
+    node tests/overzetten.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
