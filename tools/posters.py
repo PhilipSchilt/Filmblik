@@ -1,4 +1,4 @@
-# Maakt ontbrekende posterbladen voor gezien-mobiel. Draai eerst films.mjs of uitbreiden.mjs. Vereist: pip install pillow
+# Maakt ontbrekende posterbladen voor gezien-mobiel. Draai eerst films.mjs, uitbreiden.mjs of toevoegen.mjs. Vereist: pip install pillow
 #   b/N.webp  3x6 grote posters, films 0-1997
 #   p/N.webp  222-443: 3x3, films 1998-3995; vanaf 444: 3x6
 #   t/N.webp  8x8 kleine posters voor Mijn lijst, alle films op volgorde
@@ -10,10 +10,10 @@ J=json.load(open('.cache/posters.json'));N=len(J);os.makedirs('.cache/w500',exis
 for d in 'bpt':os.makedirs(OUT+d,exist_ok=True)
 S=[(f'b/{k}',range(k*18,k*18+18),3,6,460,690,58) for k in range(111)]
 S+=[(f'p/{k}',range(k*9,k*9+9),3,3,460,690,58) for k in range(222,444)]
-S+=[(f'p/{444+k}',range(3996+k*18,3996+k*18+18),3,6,460,690,58) for k in range((N-3996)//18)]
+S+=[(f'p/{444+k}',range(3996+k*18,min(N,3996+k*18+18)),3,6,460,690,58) for k in range((N-3996+17)//18)]
 S+=[(f't/{k}',range(k*64,min(N,k*64+64)),8,8,150,225,60) for k in range((N+63)//64)]
-# Het laatste kleine blad kan half gevuld zijn en wordt daarom altijd opnieuw gemaakt.
-S=[s for s in S if not os.path.exists(OUT+s[0]+'.webp') or (s[0][0]=='t' and len(s[1])<64) or (s[0]==f't/{(N-1)//64}')]
+# De laatste bladen kunnen half gevuld zijn en worden daarom altijd opnieuw gemaakt.
+S=[s for s in S if not os.path.exists(OUT+s[0]+'.webp') or (s[0][0]=='t' and len(s[1])<64) or s[0] in (f't/{(N-1)//64}',f'p/{444+(N-3997)//18}')]
 def get(i):
     id,img=J[i];p=f'.cache/w500/{id}.jpg'
     for n in range(4):
