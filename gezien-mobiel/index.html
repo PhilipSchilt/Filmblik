@@ -75,7 +75,7 @@ label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-botto
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
 input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid var(--edge);border-radius:8px;padding:0 14px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
-#dirs{list-style:none;margin:4px 0 0;padding:0}#dirs button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}#dirs small{color:var(--dim);font-size:14px;flex:none}#dirs p{padding:12px 0;color:var(--dim)}
+.hits{list-style:none;margin:4px 0 0;padding:0}.hits button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}.hits button{line-height:1.3;padding:6px 0}.hits small{color:var(--dim);font-size:14px;flex:none}.hits p{padding:12px 0;color:var(--dim)}
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:var(--btn);color:var(--btnink)!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
@@ -176,11 +176,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="fsheet" class="sheet" hidden aria-label="Filter"><div>
  <div class="top"><h2>Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
+ <input id="tq" type="search" style="margin-top:8px" placeholder="Zoek een film op titel" aria-label="Zoek een film op titel" autocomplete="off" spellcheck="false" enterkeyhint="search">
+ <ul id="titles" class="hits"></ul>
  <h3>Genre</h3><div id="genres" class="chips"></div>
  <h3>Periode</h3><div id="eras" class="chips"></div>
  <h3>Regisseur</h3><div id="picked" class="chips"></div>
  <input id="dq" type="search" placeholder="Zoek een regisseur" aria-label="Zoek een regisseur" autocomplete="off" spellcheck="false">
- <ul id="dirs"></ul>
+ <ul id="dirs" class="hits"></ul>
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
@@ -445,6 +447,7 @@ function closeInfo() {
   if (lib == null) return;
   const i = lib;
   lib = null; $('#lib').hidden = true; $('#acts').before($('#info'));
+  if (!$('#fsheet').hidden) { titles(); filters(); }
   list(); draw(); $(`#grid [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
 // Keuze aanpassen vanuit de lijst.
@@ -907,8 +910,27 @@ function filters() {
   const n = films.filter((f) => free(f) && fits(f)).length;
   $('#fgo').textContent = n ? `Toon ${n} ${n === 1 ? 'film' : 'films'}` : 'Geen films over'; $('#fgo').disabled = !n;
 }
+// Zoeken op titel, los van het filter. Een nieuwe film komt bovenop om te swipen, een film die je al had opent met je keuze.
+function titles() {
+  const words = $('#tq').value.trim().split(/\s+/).map(norm).filter(Boolean), all = words.join('');
+  const rank = (f) => { const t = norm(f.t), o = norm(f.o); return t === all || o === all ? 0 : t.startsWith(all) || o.startsWith(all) ? 1 : 2; };
+  const hits = words.length ? films.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || b.v - a.v).slice(0, 8) : [];
+  $('#titles').replaceChildren(...hits.map((f) => {
+    const li = el('li'), b = el('button', '', f.t), i = at.get(f.id), k = S.d[f.id]?.[0], had = L.s.includes(f.id) ? 'gezien' : k ? LABEL[k].toLowerCase() : L.w.includes(f.id) ? 'watchlist' : '';
+    b.append(el('small', '', f.y + (had ? ', ' + had : '')));
+    b.onclick = () => {
+      if (had) return info(i, true);
+      closeInfo(); $('#fsheet').hidden = true; $('#tq').value = '';
+      deck = [i, ...deck.filter((x) => x !== i && fits(films[x]))]; draw(); $('#filter').focus();
+    };
+    li.append(b); return li;
+  }));
+  if (words.length && !hits.length) { const li = el('li'); li.append(el('p', '', 'Deze film staat niet in de app.')); $('#titles').append(li); }
+}
+$('#tq').oninput = titles;
+$('#tq').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
 function closeFilter() { $('#fsheet').hidden = true; if (deck.some((i) => !fits(films[i]))) deck = []; draw(); $('#filter').focus(); }
-$('#filter').onclick = () => { if (holding) return; $('#fsheet').hidden = false; $('#dq').value = ''; filters(); $('#fclose').focus(); };
+$('#filter').onclick = () => { if (holding) return; $('#fsheet').hidden = false; $('#fsheet').scrollTop = 0; $('#dq').value = $('#tq').value = ''; titles(); filters(); $('#fclose').focus(); };
 $('#fclose').onclick = $('#fgo').onclick = closeFilter;
 $('#fclear').onclick = () => { Q = { g: [], e: [], d: [] }; store('gezien-filter', Q); $('#dq').value = ''; filters(); };
 $('#dq').oninput = filters;

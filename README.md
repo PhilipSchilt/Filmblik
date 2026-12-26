@@ -56,6 +56,7 @@ Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
     node tests/start.js
+    node tests/zoeken.js
     node tests/swipen.js
     node tests/stijl.js
     node tests/info.js
