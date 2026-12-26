@@ -1,7 +1,7 @@
 // Filmkast: openen via het plaatje onder Instellingen, inzoomen, dvd pakken, omdraaien, openen, terugzetten en sluiten.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json')),V=[...F].sort((a,b)=>b.v-a.v);
 assert.equal(JSON.parse(fs.readFileSync(P+'/kast.json')).length,F.length*12,'draai tools/kleuren.py');
-const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 (async()=>{const b=await chromium.launch(),maat={};
  await Promise.all([['leeg',0,390,760],['weinig',30,390,760],['veel',2500,390,760],['liggend',400,800,390],['rustig',300,1200,800]].map(async([n,k,w,h])=>{
   const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:n==='rustig'?'reduce':'no-preference'}),p=await c.newPage(),e=[];p.setDefaultTimeout(8000);p.on('pageerror',x=>e.push(x.message));

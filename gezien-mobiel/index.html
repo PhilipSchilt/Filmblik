@@ -851,11 +851,11 @@ function openAcc(login) {
 }
 $('#acc').onclick = () => openAcc();
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
-// Verborgen extraatje: al je films in een boekenkast.
+// Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 $('#kastknop').onclick = async () => {
   const b = $('#kastknop'), say = (t) => ($('#kastmsg').textContent = t);
   b.disabled = true; say('');
-  try { await (await import('./kast.js')).open({ films, seen: mine('seen'), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified)))).open({ films, seen: mine('seen'), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 };
 $('#aclose').onclick = () => { $('#account').hidden = true; };
