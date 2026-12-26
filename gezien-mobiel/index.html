@@ -17,7 +17,8 @@ button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
 .pill{border:1.5px solid #000;border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:#000;color:#fff}#filter.on{background:var(--red);border-color:var(--red);color:#fff}
-#testbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
+body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,body.test #lib{top:calc(54px + env(safe-area-inset-top));padding-top:4px}
+#testbar{position:fixed;z-index:9;left:0;right:0;top:calc(5px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
 h1{font-size:clamp(19px,5.7vw,23px);font-weight:500;line-height:1;margin:0}
 #note{margin:0 16px 6px;font-size:14px;color:var(--red)}
 main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
@@ -77,6 +78,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #welcome>div,#mile>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main{width:100%;margin:8px 0}
 #legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid #bbb;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
 #lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.alt{border:1.5px solid #000;border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
@@ -104,12 +106,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span><b>Tik op de film</b>meer informatie</span></li>
  </ul>
  <button id="nolb" class="main">Beginnen</button>
- <button id="haslb" aria-expanded="false" aria-controls="lbsteps">Ik gebruik Letterboxd al</button>
+ <button id="haslb" aria-expanded="false" aria-controls="lbsteps" class="alt">Importeren van Letterboxd</button>
  <div id="lbsteps" hidden>
   <p>Lees je Letterboxd in, dan sla je over wat er al op staat.</p>
-  <ol class="how"><li>Ga naar <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a>, log in en kies <b>Export your data</b>.</li><li>Kies hier het zipbestand dat je krijgt.</li></ol>
-  <label class="main">Kies je export<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
+  <div class="imp"><a class="main" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">1. Inloggen bij Letterboxd</a>
+  <p>Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.</p>
+  <label class="main">2. Zipbestand kiezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
   <p class="imsg" role="status"></p>
+  <p class="small">Inloggen doe je op letterboxd.com zelf. Deze app ziet je wachtwoord niet. Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.</p></div>
  </div>
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
@@ -146,9 +150,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button class="link" data-c="seen">Kopieer gezien</button><button class="link" data-c="watch">Kopieer watchlist</button>
  <h3 id="lbh">Jouw Letterboxd</h3>
  <p id="lbinfo"></p>
- <label class="main">Export inlezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
- <p class="small" style="margin-top:10px">Haal je export op via <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a>. Lees hem opnieuw in nadat je films hebt geïmporteerd.</p>
- <p class="imsg" role="status"></p>
+ <div class="imp"><a class="main" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">1. Inloggen bij Letterboxd</a>
+  <p>Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.</p>
+  <label class="main">2. Zipbestand kiezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
+  <p class="imsg" role="status"></p>
+  <p class="small">Inloggen doe je op letterboxd.com zelf. Deze app ziet je wachtwoord niet. Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.</p></div>
+ <p class="small" style="margin-top:0">Lees je export opnieuw in nadat je films op Letterboxd hebt gezet.</p>
  <h3>Testmodus</h3>
  <p>Swipe alsof je net begint, zonder je Letterboxd en je eerdere swipes. Je echte lijst verandert niet.</p>
  <button class="main" data-test>Testmodus starten</button>
@@ -286,7 +293,7 @@ function draw() {
   st.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
   if (i == null) {
     const filtered = Q.g.length + Q.e.length + Q.d.length, e = el('div', 'empty', filtered ? 'Geen films meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle films gehad. Bekijk je lijst en zet ze op Letterboxd.');
-    if (!filtered && !test) { const b = el('button', 'main', 'Probeer de testmodus'); b.style.marginTop = '18px'; b.onclick = startTest; e.append(b); }
+    if (!filtered) { const l = el('button', 'main', 'Bekijk mijn lijst'); l.style.marginTop = '18px'; l.onclick = () => $('#open').click(); e.append(l); if (!test) { const b = el('button', 'go', 'Probeer de testmodus'); b.onclick = startTest; e.append(b); } }
     st.append(e);
   } else {
     const fly = st.querySelector('.fly'), top = card(i);
@@ -488,15 +495,17 @@ function startTest() {
   V = { id: newId(), name: '', nt: 0, f: {} };
   S = { d: {}, w: { ...PRIOR }, wt: 0 }; L = { s: [], w: [], n: 0, t: 0 }; Q = { g: [], e: [], d: [] };
   deck = []; hist = [];
-  $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false;
+  $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false; document.body.classList.add('test');
+  $('#lbsteps').hidden = true; $('#haslb').setAttribute('aria-expanded', false); $('#welcome').scrollTop = 0; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = ''));
   rebuild(); draw(); $('#nolb').focus();
 }
 function stopTest() {
-  if (!test || holding) return;
+  if (!test) return;
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#fsheet').hidden = true;
+  document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
   if (t.main) gotMain(...t.main);

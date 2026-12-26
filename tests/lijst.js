@@ -23,6 +23,9 @@ const S={d:D,w:{bias:-1.4,pop:.8,rec:.7,not:-.7,genre:.7,decade:.7,lang:.6,coll:
   await p.click('#lead');await p.waitForTimeout(1200);await shot('l3');
   // testmodus
   const voor=await local(),online=JSON.stringify(docs),aantal=sets.length;
+  // stoppen kan meteen vanuit het welkomstscherm, ook na uitklappen
+  await p.click('[data-test]');await p.click('#haslb');await p.waitForTimeout(100);await shot('l5');assert.equal(await p.locator('#lbsteps a.main').getAttribute('href'),'https://letterboxd.com/settings/data/');await p.click('#tstop');assert(await p.locator('#welcome').isHidden());assert(await p.locator('.empty').isVisible());assert.equal(await local(),voor);
+  await p.click('.empty .go');assert(await p.locator('#welcome').isVisible());assert(await p.locator('#lbsteps').isHidden());await shot('l6');await p.click('#nolb');for(const x of ['#open','#lead'])await p.click(x);await p.click('#tstop');assert(await p.locator('#export').isHidden());await p.click('#open');await p.click('#lead');
   await p.click('[data-test]');assert(await p.locator('#welcome').isVisible());await p.click('#nolb');assert(await p.locator('#testbar').isVisible());await p.waitForTimeout(400);await shot('l4');
   for(let i=0;i<30;i++){await p.click('#acts [data-a=seen]');await p.waitForTimeout(25)}
   await p.click('#mgo');
