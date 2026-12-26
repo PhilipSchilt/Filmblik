@@ -23,7 +23,7 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). In Claude zijn er geen accounts.
 
-Onder Mijn lijst > Instellingen kies je de uitstraling: Tinder-stijl of Letterboxd-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
 Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8">
+<html lang="nl" class="lb"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
 <meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
-<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
+<meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
-<script>try{if(localStorage.getItem('gezien-stijl')==='lb')document.documentElement.className='lb'}catch{}</script>
+<script>/* Letterboxd-stijl is standaard; '' = Tinder-stijl gekozen */try{if(localStorage.getItem('gezien-stijl')==='')document.documentElement.className=''}catch{}</script>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
@@ -62,12 +62,13 @@ h3{font-size:19px;font-weight:500;margin:26px 0 8px}
 p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bottom:6px}a{color:var(--link)}b{font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.two button{background:var(--btn);color:var(--btnink);border-radius:8px;font-size:15px}
 .link{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-right:18px}
-#tabs{overflow-x:auto;scrollbar-width:none;display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--on)}
-#tabs button{white-space:nowrap;font-size:clamp(14px,4vw,16px);flex:none}#tabs button span{font-weight:300}
+.tabs{overflow-x:auto;scrollbar-width:none;display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}.tabs button{color:var(--dim);border-bottom:2px solid #0000}.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--on)}
+.tabs button{white-space:nowrap;font-size:clamp(14px,4vw,16px);flex:none}.tabs button span{font-weight:300}
 .tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}#grid button:active{opacity:.7}
-#none{color:var(--dim);padding:24px 0;text-align:center}
-#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:14px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
+#none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
+#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
+.grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}.top .pill+.pill{margin-left:0}.top>span{display:flex;gap:8px}
@@ -92,7 +93,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .looks svg{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:6px}
 
 /* ---------- Letterboxd-stijl ---------- */
-.lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4}
+.lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4;--both:#00e054;--bothink:#14181c}
 .lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
 .lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
 .lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
@@ -104,8 +105,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb #testbar{background:#456}.lb #testbar button{background:#14181c}
 .lb .main,.lb .two button,.lb .alt,.lb .tools select,.lb input{border-radius:4px}.lb .main{font-weight:700}.lb .two button{background:#456;font-weight:600}.lb .alt{background:#2c3440;border-color:#456;font-weight:600;color:#fff}
 .lb .chips button,.lb .tags span{border-radius:4px;color:#cde}.lb .chips [aria-pressed=true]{color:#14181c;font-weight:600}
-.lb #grid button{border-radius:4px;box-shadow:inset 0 0 0 1px #def3}
-.lb #tabs button{font-weight:600}.lb #legend svg{border-color:#456;color:#9ab}.lb #legend .r svg{color:#14181c}
+.lb .grid button{border-radius:4px;box-shadow:inset 0 0 0 1px #def3}
+.lb .tabs button{font-weight:600}.lb #legend svg{border-color:#456;color:#9ab}.lb #legend .r svg{color:#14181c}
 /* Kaart: hele poster met lijstje op een vervaagde achtergrond, titel eronder, actieblok onderaan */
 .lb .card,.lb #info{height:min(100cqh,186cqw)}.lb .card{background:#14181c;border-radius:4px;color:#9ab}
 .lb .card .bg{display:block;position:absolute;left:-12%;top:-14cqh;width:124%;aspect-ratio:2/3;filter:blur(22px) brightness(.55) saturate(1.1)}.lb .card .bg .pic{left:0;translate:none;width:100%}
@@ -204,10 +205,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
  <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill">Instellingen</button><button id="close" class="pill">Sluiten</button></span></div>
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
- <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
+ <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option></select></div>
- <div id="grid"></div><p id="none" hidden></p><div id="end"></div>
+ <div id="grid" class="grid"></div><p id="none" hidden></p><div id="end"></div>
 </div></section>
 <section id="export" class="sheet" hidden aria-label="Letterboxd"><div>
  <div class="top"><h2>Letterboxd</h2><button id="xclose" class="pill">Terug</button></div>
@@ -255,12 +256,21 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <h3>Jouw vrienden</h3>
  <ul id="pals"></ul>
 </div></section>
+<section id="buddy" class="sheet" hidden aria-label="Films van je vriend"><div>
+ <div class="top" id="btop"><h2></h2><button id="bclose" class="pill">Terug</button></div>
+ <p id="bsub"></p>
+ <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
+ <div class="tools"><input id="bq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in deze lijst" autocomplete="off" spellcheck="false">
+  <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option></select></div>
+ <p id="bkey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Hebben jullie allebei gezien</p>
+ <div id="bgrid" class="grid"></div><p id="bnone" hidden></p><div id="bend"></div>
+</div></section>
 <section id="account" class="sheet" hidden aria-label="Account"><div>
 <div class="top"><h2 id="atitle">Instellingen</h2><button id="aclose" class="pill">Terug</button></div>
  <div id="look"><h3>Uitstraling</h3>
   <div class="looks">
-   <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
+   <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div></div>
  <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
@@ -487,6 +497,7 @@ function closeInfo() {
   const i = lib;
   lib = null; $('#lib').hidden = true; $('#acts').before($('#info'));
   if (!$('#fsheet').hidden) { titles(); filters(); }
+  if (!$('#buddy').hidden) { buddy(); draw(); $(`#bgrid [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   list(); draw(); $(`#grid [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
 // Keuze aanpassen vanuit de lijst.
@@ -651,7 +662,7 @@ function stopTest() {
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#buddy').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -1080,21 +1091,24 @@ function friends() {
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
   $('#pals').replaceChildren(...all.map(([id, p]) => {
-    const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen');
+    const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen'), see = el('button', '', 'Bekijk films');
     if (p.lbn) d.append(' ', lbLink(p.lbn));
     d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. ${p.live ? 'Blijft vanzelf actueel.' : `Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, een nieuwe link werkt de lijst bij.`}`));
+    see.setAttribute('aria-label', 'Bekijk films van ' + p.n);
+    li.onclick = (e) => { if (!e.target.closest('a,button') || e.target === see) openBuddy(id); };
     b.setAttribute('aria-label', p.n + ' verwijderen');
     b.onclick = p.live ? async () => {
       b.disabled = true;
       try { await rpc('unfriend', { token: A.token, id }); await sync(); } catch { $('#smsg').textContent = why(); }
       friends();
     } : () => { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); friends(); };
-    li.append(d, b); return li;
+    li.append(d, see, b); return li;
   }));
   if (!all.length) $('#pals').append(el('li', '', 'Nog niemand toegevoegd.'));
+  if (!$('#buddy').hidden) buddy();
   relink();
 }
-function openFriends() { closeInfo(); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+function openFriends() { closeInfo(); $('#buddy').hidden = true; $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pal').onclick = openFriends;
 $('#pclose').onclick = () => { $('#friends').hidden = true; if (!$('#list').hidden) { list(); $('#pal').focus(); } };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); relink(); };
@@ -1237,17 +1251,48 @@ const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }),
 const PAGE = 60;
 let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
-const near = new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { b.style.backgroundImage = isIntersecting ? `url(t/${Math.floor(b.dataset.i / 64)}.webp)` : ''; }), { root: $('#list'), rootMargin: '500px 0px' });
-new IntersectionObserver(([e]) => { if (e.isIntersecting && limit < rowsNow.length) { grid(limit, limit += PAGE); } }, { root: $('#list'), rootMargin: '900px 0px' }).observe($('#end'));
-function grid(from, to) {
-  $('#grid').append(...rowsNow.slice(from, to).map((f) => {
-    const b = el('button'), i = at.get(f.id), k = i % 64;
-    b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title);
-    b.style.backgroundPosition = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`;
-    b.onclick = () => info(i, true);
-    near.observe(b);
+const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { b.style.backgroundImage = isIntersecting ? `url(t/${Math.floor(b.dataset.i / 64)}.webp)` : ''; }), { root: $(root), rootMargin: '500px 0px' });
+const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
+const near = posters('#list');
+atEnd('#list', '#end', () => { if (limit < rowsNow.length) grid(limit, limit += PAGE); });
+function thumb(f, watch) {
+  const b = el('button'), i = at.get(f.id), k = i % 64;
+  b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title);
+  b.style.backgroundPosition = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`;
+  b.onclick = () => info(i, true);
+  watch.observe(b);
+  return b;
+}
+function grid(from, to) { $('#grid').append(...rowsNow.slice(from, to).map((f) => thumb(f, near))); }
+// ---------- Films van een vriend ----------
+const B = { id: null, tab: 'all', limit: PAGE, rows: [], own: new Set(), near: posters('#buddy') };
+atEnd('#buddy', '#bend', () => { if (B.limit < B.rows.length) bgrid(B.limit, B.limit += PAGE); });
+function bgrid(from, to) {
+  $('#bgrid').append(...B.rows.slice(from, to).map((f) => {
+    const b = thumb(f, B.near);
+    if (B.own.has(f.id)) { b.className = 'both'; b.append($('#bkey svg').cloneNode(true)); b.setAttribute('aria-label', b.title + ', allebei gezien'); }
     return b;
   }));
+}
+function openBuddy(id) { Object.assign(B, { id, tab: 'all' }); $('#bq').value = ''; $('#buddy').hidden = false; buddy(true); $('#bclose').focus(); }
+function buddy(top) {
+  const p = pals().find(([id]) => id === B.id)?.[1], box = $('#buddy'), y = top ? 0 : box.scrollTop;
+  if (!p) { box.hidden = true; return; }
+  if (top) B.limit = PAGE;
+  B.own = new Set(mine('seen').map((f) => f.id));
+  const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
+  $('#btop h2').textContent = p.n; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
+  document.querySelectorAll('[data-b]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.b === B.tab);
+    b.replaceChildren({ all: 'Gezien', both: 'Allebei', new: 'Jij nog niet' }[b.dataset.b] + ' ', el('span', '', sets[b.dataset.b].length));
+  });
+  const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
+  B.rows = sets[B.tab].filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w))).sort(SORT[$('#bsort').value]);
+  $('#bkey').hidden = B.tab === 'new' || !sets.both.length;
+  B.near.disconnect(); $('#bgrid').replaceChildren(); bgrid(0, B.limit);
+  $('#bnone').hidden = B.rows.length > 0;
+  $('#bnone').textContent = words.length ? 'Geen film gevonden in deze lijst.' : !all.length ? `${p.n} heeft nog geen films gezien.` : B.tab === 'both' ? 'Jullie hebben nog geen film allebei gezien.' : `Je hebt alles gezien wat ${p.n} heeft gezien.`;
+  box.scrollTop = y;
 }
 function list(top) {
   const box = $('#list'), y = top ? 0 : box.scrollTop, words = $('#lq').value.trim().split(/\s+/).map(norm).filter(Boolean);
@@ -1289,6 +1334,9 @@ document.querySelectorAll('[data-c]').forEach((b) => (b.onclick = async () => {
 }));
 document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; list(true); }));
 $('#sort').onchange = $('#lq').oninput = () => list(true);
+document.querySelectorAll('[data-b]').forEach((b) => (b.onclick = () => { B.tab = b.dataset.b; buddy(true); }));
+$('#bsort').onchange = $('#bq').oninput = () => buddy(true);
+$('#bclose').onclick = () => { $('#buddy').hidden = true; friends(); $('#pclose').focus(); };
 $('#open').onclick = () => { if (holding) return; closeInfo(); if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); };
 $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
 $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
@@ -1299,8 +1347,9 @@ addEventListener('keydown', (e) => {
   if (!$('#invite').hidden) { if (e.key === 'Escape') $('#ino').click(); return; }
   if (!$('#lbask').hidden) { if (e.key === 'Escape') $('#lbno').click(); return; }
   if (!$('#account').hidden) { if (e.key === 'Escape') $('#aclose').click(); return; }
-  if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
   if (lib != null) { if (e.key === 'Escape') closeInfo(); return; }
+  if (!$('#buddy').hidden) { if (e.key === 'Escape') $('#bclose').click(); return; }
+  if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
   if (!$('#export').hidden) { if (e.key === 'Escape') $('#xclose').click(); return; }
   if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
   if (!$('#fsheet').hidden) { if (e.key === 'Escape') closeFilter(); return; }
