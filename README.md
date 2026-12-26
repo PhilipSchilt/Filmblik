@@ -25,7 +25,7 @@ Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan 
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
-Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
+Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
@@ -45,6 +45,7 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
 
     TMDB_TOKEN=... node tools/uitbreiden.mjs smaak.json 900
     TMDB_TOKEN=... node tools/toevoegen.mjs 961 3083      # losse films op TMDB-nummer
+    node tools/nederland.mjs                               # welke Nederlandse films voorrang krijgen
     python3 tools/posters.py
 
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
@@ -62,6 +63,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/mobiel.js
     node tests/start.js
     node tests/profiel.js
+    node tests/nederlands.js
     node tests/titels.js
     node tests/zoeken.js
     node tests/swipen.js

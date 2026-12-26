@@ -348,6 +348,9 @@ function rebuild() {
     if (f.c) add(prof.coll, f.c, sign);
     if (sign > 0) for (const p of f.p) add(prof.ppl, p);
   }
+  // Ken je de Nederlandse kaskrakers? 0 = ja, lager = steeds niet gezien.
+  const hit = (l) => l.filter((f) => f.b).length;
+  prof.nl = clamp(Math.log((hit(good) + 3) / (hit(get(no)) + 3)), -1.5, 0);
   prof.taste = tastes();
   // Komt een genre, decennium of taal vaker voor bij jou dan in het aanbod?
   for (const k of ['g', 'd', 'n']) {
@@ -359,7 +362,9 @@ function rebuild() {
   }
 }
 // Genreprofiel uit je swipes: heb je van een genre meer of minder gezien dan je op bekendheid zou verwachten?
-const known = (f) => clamp((Math.log(f.v + 1) - 8) / 1.2, -4, 2.5);
+// Bekendheid: stemmen op TMDB, voor Nederlandse kaskrakers een eigen waarde (tools/nederland.mjs).
+const votes = (f) => f.b || f.v;
+const known = (f) => clamp((Math.log(votes(f) + 1) - 8) / 1.2, -4, 2.5);
 function tastes() {
   const rows = [];
   for (const id in S.d) { const k = S.d[id][0], f = films[at.get(+id)]; if (f && (k === 'seen' || k === 'no')) rows.push([1.5 * known(f), k === 'seen' ? 1 : 0, f.g]); }
@@ -400,20 +405,29 @@ function alike(a, b) {
     + .3 * Math.min(2, f.p.filter((x) => g.p.includes(x)).length) + (dec(f) === dec(g) ? .15 : 0);
 }
 const LOOKBACK = 16, TASTE = 1.4;
+// Nederlandse kaskrakers (b in films.json) raden buitenlandse films niet aan en zouden dus pas heel laat komen.
+// Daarom na de eerste DUTCH_FROM films ongeveer elke DUTCH_GAP films een, en minder vaak als je ze niet blijkt te kennen.
+const DUTCH_FROM = 25, DUTCH_GAP = 10;
 function best(n) {
   const r = [], fade = Math.max(0, 1 - Object.keys(S.d).length / START), boost = .7 * fade, vary = .7 + .9 * fade;
   // In het begin: goed gewaardeerd, een genre dat nog weinig langskwam, en niet meteen het volgende deel van een reeks.
   const genres = new Map(), colls = new Map();
   if (fade) for (const f of [...Object.keys(S.d).filter((id) => S.d[id][0]).map((id) => films[at.get(+id)]), ...deck.map((i) => films[i])]) if (f) { f.g.forEach((g) => add(genres, g)); if (f.c) add(colls, f.c); }
   const early = (f) => (f.q ? 2.2 : 0) + 1.5 * Math.max(0, ...f.g.map((g) => 1 / (1 + (genres.get(g) || 0) / 2))) - 1.2 * Math.min(3, colls.get(f.c) || 0);
-  films.forEach((f, i) => { if (free(f) && fits(f) && !deck.includes(i)) { const x = feats(i), p = prob(x); r.push([Math.log(p / (1 - p)) + boost * Math.log(f.v + 1) + fade * early(f) + TASTE * taste(f), i]); } });
-  const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), out = [];
+  films.forEach((f, i) => { if (free(f) && fits(f) && !deck.includes(i)) { const x = feats(i), p = prob(x); r.push([Math.log(p / (1 - p)) + boost * Math.log(votes(f) + 1) + fade * early(f) + TASTE * taste(f), i]); } });
+  const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), hits = r.filter(([, i]) => films[i].b), out = [];
   // Laatste films, nieuwste eerst. Wat daarop lijkt, schuift naar achteren, en steeds minder naarmate het langer geleden is.
-  const last = [...[...deck].reverse(), ...Object.entries(S.d).filter(([id, d]) => d[0] && at.has(+id)).sort((a, b) => b[1][1] - a[1][1]).slice(0, LOOKBACK).map(([id]) => at.get(+id))];
+  const last = [...[...deck].reverse(), ...Object.entries(S.d).filter(([id, d]) => d[0] && at.has(+id)).sort((a, b) => b[1][1] - a[1][1]).map(([id]) => at.get(+id))];
+  const gap = DUTCH_GAP / Math.exp(prof.nl);
+  let since = last.findIndex((i) => films[i].b);
+  if (since < 0) since = last.length;
   while (out.length < n && pool.length) {
+    const from = last.length >= DUTCH_FROM && since >= gap && hits.length ? hits : pool, recent = last.slice(0, LOOKBACK);
     let k = 0, top = -Infinity;
-    pool.forEach(([z, i], j) => { const v = z - vary * last.slice(0, LOOKBACK).reduce((t, o, m) => t + alike(i, o) * .9 ** m, 0); if (v > top) { top = v; k = j; } });
-    const [[, i]] = pool.splice(k, 1);
+    from.forEach(([z, i], j) => { const v = z - vary * recent.reduce((t, o, m) => t + alike(i, o) * .9 ** m, 0); if (v > top) { top = v; k = j; } });
+    const i = from[k][1];
+    for (const l of [pool, hits]) { const j = l.findIndex((x) => x[1] === i); if (j >= 0) l.splice(j, 1); }
+    since = films[i].b ? 0 : since + 1;
     out.push(i); last.unshift(i);
   }
   return out;
@@ -1021,7 +1035,7 @@ function filters() {
 function titles() {
   const words = $('#tq').value.trim().split(/\s+/).map(norm).filter(Boolean), all = words.join('');
   const rank = (f) => { const t = norm(f.t), o = norm(f.o); return t === all || o === all ? 0 : t.startsWith(all) || o.startsWith(all) ? 1 : 2; };
-  const hits = words.length ? films.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || b.v - a.v).slice(0, 8) : [];
+  const hits = words.length ? films.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || votes(b) - votes(a)).slice(0, 8) : [];
   $('#titles').replaceChildren(...hits.map((f) => {
     const li = el('li'), b = el('button', '', f.t), i = at.get(f.id), k = S.d[f.id]?.[0], had = L.s.includes(f.id) ? 'gezien' : k ? LABEL[k].toLowerCase() : L.w.includes(f.id) ? 'watchlist' : '';
     b.append(el('small', '', f.y + (had ? ', ' + had : '')));
@@ -1259,7 +1273,7 @@ function mine(a) {
   const extra = a === 'seen' ? L.s : a === 'watch' ? L.w.filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
   return [...sw, ...extra.filter((id) => !has.has(id) && at.has(id)).map((id) => films[at.get(id)])];
 }
-const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || b.v - a.v, pop: (a, b) => b.v - a.v };
+const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a) };
 const PAGE = 60;
 let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
