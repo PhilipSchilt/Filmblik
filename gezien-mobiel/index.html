@@ -66,7 +66,9 @@ input[type=search]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-se
 #fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
 .main{background:#000;color:#fff!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
-#welcome>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main{width:100%;margin:8px 0}
+#welcome>div,#mile>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main{width:100%;margin:8px 0}
+#legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid #bbb;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
+#lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
@@ -85,11 +87,28 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></main>
 <section id="welcome" class="sheet" hidden aria-label="Welkom"><div>
  <h2>Welke films heb je gezien?</h2>
- <p>Swipe door bekende films en zet ze daarna in één keer op Letterboxd. Lees eerst je eigen Letterboxd in, dan sla je over wat er al op staat.</p>
- <ol class="how"><li>Ga naar <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a>, log in en kies <b>Export your data</b>.</li><li>Kies hier het zipbestand dat je krijgt.</li></ol>
- <label class="main">Kies je export<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
- <button id="nolb">Begin zonder Letterboxd</button>
- <p class="imsg" role="status"></p>
+ <p>Swipe door bekende films en bouw je eigen filmlijst. Je hebt geen account nodig.</p>
+ <ul id="legend">
+  <li class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><span><b>Naar rechts</b>gezien</span></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg><span><b>Naar links</b>niet gezien</span></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg><span><b>Omhoog</b>wil ik nog zien</span></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span><b>Tik op de film</b>meer informatie</span></li>
+ </ul>
+ <button id="nolb" class="main">Beginnen</button>
+ <button id="haslb" aria-expanded="false" aria-controls="lbsteps">Ik gebruik Letterboxd al</button>
+ <div id="lbsteps" hidden>
+  <p>Lees je Letterboxd in, dan sla je over wat er al op staat.</p>
+  <ol class="how"><li>Ga naar <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a>, log in en kies <b>Export your data</b>.</li><li>Kies hier het zipbestand dat je krijgt.</li></ol>
+  <label class="main">Kies je export<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
+  <p class="imsg" role="status"></p>
+ </div>
+</div></section>
+<section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
+ <h2><span id="milen"></span> films gezien</h2>
+ <p>Je filmlijst groeit. Je vindt hem altijd terug onder <b>Mijn lijst</b>.</p>
+ <p>Wil je hem ergens bewaren? Zet hem dan op Letterboxd, een gratis site en app waarop je bijhoudt wat je hebt gezien. Dat kan ook later.</p>
+ <button id="mgo" class="main">Verder swipen</button>
+ <button id="mlist">Naar mijn lijst</button>
 </div></section>
 <section id="fsheet" class="sheet" hidden aria-label="Filter"><div>
  <div class="top"><h2>Filter</h2><button id="fclose">Sluiten</button></div>
@@ -103,11 +122,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
  <div class="top"><h2>Mijn lijst</h2><button id="close">Sluiten</button></div>
  <h3>Naar Letterboxd</h3>
- <ol class="how"><li>Bewaar het bestand hieronder.</li><li>Gezien: open <a href="https://letterboxd.com/import/" target="_blank" rel="noopener">letterboxd.com/import</a> in je browser en kies <b>gezien.csv</b>.</li><li>Watchlist: open je watchlist op letterboxd.com en kies daar voor importeren met <b>watchlist.csv</b>.</li></ol>
+ <p class="new">Letterboxd is een gratis site en app waarop je bijhoudt welke films je hebt gezien. Zo zet je je lijst erop:</p>
+ <ol class="how"><li class="new">Maak een gratis account op <a href="https://letterboxd.com/" target="_blank" rel="noopener">letterboxd.com</a>.</li><li>Bewaar het bestand hieronder.</li><li>Gezien: open <a href="https://letterboxd.com/import/" target="_blank" rel="noopener">letterboxd.com/import</a> in je browser en kies <b>gezien.csv</b>.</li><li>Watchlist: open je watchlist op letterboxd.com en kies daar voor importeren met <b>watchlist.csv</b>.</li></ol>
  <div class="two"><button data-x="seen"></button><button data-x="watch"></button></div>
  <p id="xmsg" role="status"></p>
  <button class="link" data-c="seen">Kopieer gezien</button><button class="link" data-c="watch">Kopieer watchlist</button>
- <h3>Jouw Letterboxd</h3>
+ <h3 id="lbh">Jouw Letterboxd</h3>
  <p id="lbinfo"></p>
  <label class="main">Export inlezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
  <p class="small" style="margin-top:10px">Haal je export op via <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a>. Lees hem opnieuw in nadat je films hebt geïmporteerd.</p>
@@ -332,6 +352,7 @@ function act(a) {
   if (a !== 'skip') learn(feats(i), a === 'seen' ? 1 : 0);
   put(f, a);
   deck.shift(); draw();
+  if (a === 'seen') setTimeout(milestone, 320);
 }
 function put(f, a) {
   S.d[f.id] = [a, Date.now()]; S.wt = Date.now();
@@ -477,6 +498,20 @@ document.querySelectorAll('[data-zip]').forEach((i) => (i.onchange = async () =>
   i.value = '';
 }));
 $('#nolb').onclick = () => { $('#welcome').hidden = true; };
+$('#haslb').onclick = (e) => { const s = $('#lbsteps'); s.hidden = !s.hidden; e.currentTarget.setAttribute('aria-expanded', !s.hidden); if (!s.hidden) s.scrollIntoView({ block: 'end' }); };
+// Wie zonder Letterboxd begint, krijgt één keer uitleg over wat je met de lijst kunt.
+const MILE = 30;
+function milestone() {
+  if (L.t || store('gezien-mijlpaal')) return;
+  const n = Object.values(S.d).filter((d) => d[0] === 'seen').length;
+  if (n < MILE) return;
+  store('gezien-mijlpaal', 1);
+  // Wie al veel verder is, heeft de uitleg niet meer nodig.
+  if (n > MILE) return;
+  $('#milen').textContent = n; $('#mile').hidden = false; $('#mgo').focus();
+}
+$('#mgo').onclick = () => { $('#mile').hidden = true; };
+$('#mlist').onclick = () => { $('#mile').hidden = true; $('#open').click(); };
 
 // ---------- Filter ----------
 const GENRES = [[28, 'Actie'], [16, 'Animatie'], [12, 'Avontuur'], [99, 'Documentaire'], [18, 'Drama'], [10751, 'Familie'], [14, 'Fantasy'], [36, 'Geschiedenis'], [27, 'Horror'], [35, 'Komedie'], [80, 'Misdaad'], [10402, 'Muziek'], [9648, 'Mysterie'], [10752, 'Oorlog'], [10749, 'Romantiek'], [878, 'Sciencefiction'], [53, 'Thriller'], [37, 'Western']];
@@ -526,7 +561,9 @@ function list() {
     b.textContent = `${a === 'seen' ? 'gezien' : 'watchlist'}.csv (${n})`;
     b.disabled = !n; $(`[data-c=${a}]`).disabled = !n;
   }
-  $('#lbinfo').textContent = L.t ? `${L.n} films ingelezen op ${new Date(L.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, waarvan ${L.s.length} in deze app voorkomen.` : 'Nog niet ingelezen. Je krijgt nu ook films te zien die al op je Letterboxd staan.';
+  $('#lbinfo').textContent = L.t ? `${L.n} films ingelezen op ${new Date(L.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, waarvan ${L.s.length} in deze app voorkomen.` : 'Lees je export in, dan sla je over wat er al op je Letterboxd staat.';
+  $('#lbh').textContent = L.t ? 'Jouw Letterboxd' : 'Gebruikte je Letterboxd al?';
+  document.querySelectorAll('.new').forEach((e) => (e.hidden = !!L.t));
   $('#where').textContent = doc ? 'Je swipes worden bij je Claude-account bewaard.' : 'Je swipes worden alleen in deze browser bewaard. Importeer ze op tijd.';
   document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tab));
   const all = of(tab);
@@ -571,6 +608,7 @@ document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.da
 addEventListener('keydown', (e) => {
   if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
   if (!$('#fsheet').hidden) { if (e.key === 'Escape') closeFilter(); return; }
+  if (!$('#mile').hidden) { if (e.key === 'Escape') $('#mgo').click(); return; }
   if (!$('#welcome').hidden) return;
   if (shown !== null && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) { if (e.key === 'Escape') closeInfo(); return; }
   if (e.repeat || e.ctrlKey || e.metaKey) return;

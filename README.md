@@ -46,6 +46,7 @@ Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
     node tests/info.js
+    node tests/nieuw.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

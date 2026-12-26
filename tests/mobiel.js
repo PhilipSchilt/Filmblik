@@ -24,6 +24,7 @@ const u=()=>'http://localhost:'+srv.address().port+'/';
   assert.match(await p.textContent('.empty'),/dit filter/);await p.click('#open');await p.waitForTimeout(1200);await p.screenshot({path:T+'/n4.png'});await p.click('[data-x=seen]');const csv=await p.evaluate(()=>_f.data);assert(csv.includes('Tarkov')===false&&csv.split('\n').length-2===k+3,csv.split('\n').length+' '+k);
   assert(p.sets.every(x=>x==='swipes/main'));console.log('eigenaar ok',c1,'|',c2,'| fouten',p.errs)};
  const guest=async()=>{const p=await mk('guest',{});assert(await p.locator('#welcome').isVisible());await p.screenshot({path:T+'/n5.png'});
+  assert(await p.locator('#welcome input').isHidden()||!(await p.locator('#lbsteps').isVisible()));await p.click('#haslb');
   await p.locator('#welcome input').setInputFiles({name:'x.txt',mimeType:'text/plain',buffer:Buffer.from('hallo')});await p.waitForTimeout(150);assert.match(await p.textContent('#welcome .imsg'),/geen films/);
   await p.locator('#welcome input').setInputFiles(ZIP);await p.waitForTimeout(500);assert(await p.locator('#welcome').isHidden());
   const L=await p.evaluate(()=>JSON.parse(localStorage.getItem('gezien-lb')));const miss=own.s.filter(i=>!L.s.includes(i));assert(miss.length<own.s.length*.02);console.log('gast: export',L.n,'herkend',L.s.length,'van',own.s.length,'wl',L.w.length,'gemist',miss.slice(0,6).map(i=>by.get(i).t+' '+by.get(i).y),'extra',L.s.filter(i=>!own.s.includes(i)).length);
