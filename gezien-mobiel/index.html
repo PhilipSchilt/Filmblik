@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<script>try{if(localStorage.getItem('gezien-stijl')==='lb')document.documentElement.className='lb'}catch{}</script>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
@@ -16,7 +17,7 @@ body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
-.pill{border:1.5px solid #000;border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:#000;color:#fff}#filter.on{background:var(--red);border-color:var(--red);color:#fff}
+.pill{border:1.5px solid var(--btn);border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:var(--on);color:var(--onink)}#filter.on{background:var(--red);border-color:var(--red);color:#fff}
 body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,body.test #lib{top:calc(54px + env(safe-area-inset-top));padding-top:4px}
 #testbar{position:fixed;z-index:9;left:0;right:0;top:calc(5px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
 h1{font-size:clamp(19px,5.7vw,23px);font-weight:500;line-height:1;margin:0}
@@ -29,16 +30,16 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .txt{position:absolute;inset:auto 0 0;padding:110px 18px 104px;background:linear-gradient(#0000,#000000b8 42%,#000000f0)}
 .txt h2{font-size:29px;font-weight:500;line-height:1.12;margin:0 0 5px;text-wrap:balance}.txt h2 span{font-weight:300}
 .txt p{margin:0;font-size:15px;line-height:1.4}
-.txt h2{padding-right:52px}.more{position:absolute;right:14px;bottom:112px;width:44px;height:44px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
+.txt h2,.txt p:last-of-type{padding-right:52px}.more{position:absolute;right:14px;bottom:112px;width:44px;height:44px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
 .more svg,#iclose svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Meer over de film: schuift over de kaart, de knoppen blijven staan */
-#info{position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
+#info{position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .hero{position:relative;height:39cqh;cursor:pointer}.hero>div{position:absolute;inset:0;overflow:hidden}.hero .pic{left:0;translate:none;width:100%;top:-4cqh}#info:not([hidden])~.card:not(.fly){visibility:hidden}
 #iclose{position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .about{padding:18px 18px 120px}.about h2{font-size:27px;font-weight:500;line-height:1.14;margin:0 60px 6px 0;text-wrap:balance}.about h2 span{font-weight:300}.about .meta{color:var(--dim);margin:0 0 14px}
 .about ul{list-style:none;margin:0;padding:0}.about li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.about li small{color:var(--dim);font-size:14px;text-align:right}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:#f0f0f0;border-radius:6px;padding:4px 12px;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:var(--soft);border-radius:6px;padding:4px 12px;font-size:14px}
 #info:not([hidden])~#acts{padding-top:28px;background:linear-gradient(#fff0,#fff 55%);border-radius:0 0 12px 12px}#info:not([hidden])~#acts button:not([data-a=seen]){box-shadow:inset 0 0 0 1px #bbb}
 .card.fly{transition:transform .28s ease-in;pointer-events:none;z-index:2}.card.home{transition:transform .2s ease-out}
 .stamp{position:absolute;top:28px;padding:7px 14px;border-radius:6px;font-size:25px;font-weight:500;line-height:1.1;opacity:0;background:#fff;color:#000}
@@ -57,33 +58,71 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .sheet{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .sheet>div{max-width:620px;margin:auto}.top{padding:6px 0;display:flex;align-items:center;justify-content:space-between}.sheet h2{font-size:23px;font-weight:500;margin:0}
 h3{font-size:19px;font-weight:500;margin:26px 0 8px}
-p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bottom:6px}a{color:var(--red)}b{font-weight:500}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.two button{background:#000;color:#fff;border-radius:8px;font-size:15px}
+p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bottom:6px}a{color:var(--link)}b{font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.two button{background:var(--btn);color:var(--btnink);border-radius:8px;font-size:15px}
 .link{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-right:18px}
-#tabs{display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:#000;border-color:#000}
+#tabs{display:flex;gap:clamp(10px,4vw,22px);border-bottom:1px solid var(--line)}#tabs button{color:var(--dim);border-bottom:2px solid #0000}#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--on)}
 #tabs button{white-space:nowrap;font-size:clamp(14px,4vw,16px);flex:none}#tabs button span{font-weight:300}
-.tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#000;font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:#e4e4e4 0 0/800% 800% no-repeat;overflow:hidden}#grid button:active{opacity:.7}
+.tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}#grid button:active{opacity:.7}
 #none{color:var(--dim);padding:24px 0;text-align:center}
-#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--red);font-size:14px;flex:none}
+#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:14px;flex:none}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}.top .pill+.pill{margin-left:0}.top>span{display:flex;gap:8px}
 #lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid #bbb;border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:#000;border-color:#000;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
-input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid #bbb;border-radius:8px;padding:0 14px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
+input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid var(--edge);border-radius:8px;padding:0 14px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
 #dirs{list-style:none;margin:4px 0 0;padding:0}#dirs button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}#dirs small{color:var(--dim);font-size:14px;flex:none}#dirs p{padding:12px 0;color:var(--dim)}
-#fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
-.main{background:#000;color:#fff!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
+#fsheet>div{padding-bottom:90px}.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:16px;justify-content:center}.bar button{padding:0 14px}
+.main{background:var(--btn);color:var(--btnink)!important;border-radius:8px;padding:0 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:400}.bar .main{flex:1;max-width:420px}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
 #welcome>div,#mile>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#mile h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#mile .main{width:100%;margin:8px 0}
-#legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid #bbb;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
+#legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid var(--edge);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
 #lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
-.alt{border:1.5px solid #000;border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
+.alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
+.bg,svg.l{display:none}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}#account .looks button{margin:0;padding:10px 10px 12px;border:1.5px solid var(--edge);border-radius:10px;font-size:15px}#account .looks [aria-pressed=true]{border:3px solid var(--red);padding:8.5px 8.5px 10.5px}
+.looks svg{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:6px}
+
+/* ---------- Letterboxd-stijl ---------- */
+.lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4}
+.lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
+.lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
+.lb h2 span{font:400 .7em "Hanken Grotesk",system-ui,sans-serif;color:#bcd;text-decoration:underline;text-decoration-color:#678;text-underline-offset:4px;text-decoration-thickness:1px}#x,.lb #mile h2 span{font:inherit;color:inherit;text-decoration:none}
+.lb h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.075em;color:#9ab;border-bottom:1px solid #456;padding-bottom:6px;margin-bottom:12px}
+.lb b{font-weight:600;color:#fff}.lb #note{color:#ff9010}
+.lb .pill{background:#2c3440;border:0;border-radius:4px;color:#cde;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:0 13px}.lb .pill:active,.lb #filter.on{background:#00e054;color:#14181c}
+.lb #testbar{background:#456}.lb #testbar button{background:#14181c}
+.lb .main,.lb .two button,.lb .alt,.lb .tools select,.lb input{border-radius:4px}.lb .main{font-weight:700}.lb .two button{background:#456;font-weight:600}.lb .alt{background:#2c3440;border-color:#456;font-weight:600;color:#fff}
+.lb .chips button,.lb .tags span{border-radius:4px;color:#cde}.lb .chips [aria-pressed=true]{color:#14181c;font-weight:600}
+.lb #grid button{border-radius:4px;box-shadow:inset 0 0 0 1px #def3}
+.lb #tabs button{font-weight:600}.lb #legend svg{border-color:#456;color:#9ab}.lb #legend .r svg{color:#14181c}
+/* Kaart: hele poster met lijstje op een vervaagde achtergrond, titel eronder, actieblok onderaan */
+.lb .card,.lb #info{height:min(100cqh,186cqw)}.lb .card{background:#14181c;border-radius:4px;color:#9ab}
+.lb .card .bg{display:block;position:absolute;left:-12%;top:-14cqh;width:124%;aspect-ratio:2/3;filter:blur(22px) brightness(.55) saturate(1.1)}.lb .card .bg .pic{left:0;translate:none;width:100%}
+.lb .card::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#14181c33,#14181c00 20%,#14181c 74%)}
+.lb .card>.pic{z-index:1;top:12px;width:auto;height:min(100cqh - 238px,141cqw);border-radius:4px;box-shadow:0 0 0 1px #def4,0 6px 24px #000a}
+.lb .txt{z-index:1;height:218px;padding:4px 14px 0;background:none;display:flex;flex-direction:column;justify-content:flex-start}
+.lb .txt h2{font-size:25px;line-height:1.1;margin-bottom:4px;padding-right:50px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:3px}.lb .txt p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .more{right:12px;top:4px;bottom:auto;border-radius:4px;background:#2c3440}
+.lb .stamp{z-index:2;border-radius:4px;background:#ff9010;color:#14181c;font-weight:800}.lb .stamp.seen{background:#00e054;color:#14181c}.lb .stamp.watch{background:#40bcf4}.lb .stamp.skip{background:#cde}
+.lb .saved{z-index:2;background:#14181cd9;color:#fff;font-weight:700}.lb .saved svg.l{fill:none;stroke:#40bcf4}
+.lb #acts{bottom:calc(max(0px,100cqh - 186cqw) + 10px);width:calc(min(100cqw,72cqh) - 20px);height:86px;padding:0 4px;gap:0;background:#456;border-radius:4px;justify-content:space-around;pointer-events:auto}
+.lb #acts button,.lb #acts button.big{width:auto;flex:1 1 0;height:86px;border-radius:0;background:none!important;box-shadow:none!important;align-content:center;gap:7px;color:#abc}
+.lb #acts button::after{content:attr(data-l);font-size:12.5px;line-height:1;color:#cde;white-space:nowrap}
+.lb #acts svg,.lb #acts .big svg{width:32px;height:32px}.lb #acts #undo svg,.lb #acts [data-a=skip] svg{width:25px;height:32px}
+.lb svg.l{display:block}.lb svg.t{display:none}
+.lb #acts [data-a=seen] svg{color:#00e054;fill:#00e054;stroke:none}.lb #acts [data-a=watch] svg{color:#40bcf4}.lb #acts [data-a=no] svg{color:#ff9010;stroke-width:2.6}
+.lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
+.lb #info:not([hidden])~#acts{padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
+@media(max-height:620px){.lb .txt h2{font-size:21px}}
 </style></head><body>
 <header><h1>Tinderboxd</h1><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
@@ -91,11 +130,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <main><div id="stage"><div class="empty">Films laden…</div>
  <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
-  <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
-  <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-  <button data-a="watch" aria-label="Op watchlist" title="Op watchlist"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button>
-  <button class="big" data-a="seen" aria-label="Gezien" title="Gezien"><svg viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button>
-  <button data-a="skip" aria-label="Weet niet" title="Weet niet"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.6 3.6 0 1 1 5.4 3.1c-1.3.8-1.9 1.4-1.9 2.9M12 19.2v.1"/></svg></button>
+  <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+  <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien" data-l="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <button data-a="watch" aria-label="Op watchlist" title="Op watchlist" data-l="Watchlist"><svg class="t" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg><svg class="l" viewBox="0 0 24 24"><path d="M20.300 13.200A8.700 8.700 0 1 0 13.200 20.300M11.700 6.500V12l-3.400 1.600M18.500 15.500v6M15.500 18.500h6"/></svg></button>
+  <button class="big" data-a="seen" aria-label="Gezien" title="Gezien" data-l="Gezien"><svg class="t" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><svg class="l" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4.6C6.6 4.6 2.5 8.6 .8 12c1.7 3.4 5.8 7.4 11.2 7.4S21.5 15.4 23.2 12C21.5 8.600 17.400 4.600 12 4.600zM12 16.600a4.600 4.600 0 1 1 0-9.200 4.600 4.600 0 0 1 0 9.200zM12 14.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z"/></svg></button>
+  <button data-a="skip" aria-label="Weet niet" title="Weet niet" data-l="Weet niet"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.6 3.6 0 1 1 5.4 3.1c-1.3.8-1.9 1.4-1.9 2.9M12 19.2v.1"/></svg></button>
  </div>
 </div></main>
 <section id="welcome" class="sheet" hidden aria-label="Welkom"><div>
@@ -136,7 +175,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
- <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill acc">Account</button><button id="close" class="pill">Sluiten</button></span></div>
+ <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill">Instellingen</button><button id="close" class="pill">Sluiten</button></span></div>
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
  <div id="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
@@ -189,7 +228,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <ul id="pals"></ul>
 </div></section>
 <section id="account" class="sheet" hidden aria-label="Account"><div>
- <div class="top"><h2>Account</h2><button id="aclose" class="pill">Terug</button></div>
+<div class="top"><h2 id="atitle">Instellingen</h2><button id="aclose" class="pill">Terug</button></div>
+ <div id="look"><h3>Uitstraling</h3>
+  <div class="looks">
+   <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
+   <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
+  </div></div>
+ <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
   <p id="awhy"></p>
   <label class="f"><span>Voornaam</span><input id="an" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
@@ -207,7 +252,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <p>Je lijst en je vrienden verdwijnen dan online. Op dit toestel blijft je lijst staan.</p>
   <form id="adel"><label class="f"><span>Wachtwoord</span><input id="adp" type="password" autocomplete="current-password" required></label>
   <button class="alt">Verwijder mijn account</button><p id="admsg" role="status"></p></form>
- </div>
+ </div></div>
 </div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
@@ -304,10 +349,10 @@ function poster(i) {
   return pic;
 }
 function card(i, back) {
-  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], pic = poster(i), txt = el('div', 'txt'), h = el('h2', '', f.t + ' ');
-  h.append(el('span', '', f.y));
+  const c = el('div', 'card' + (back ? ' back' : '')), f = films[i], pic = poster(i), bg = el('div', 'bg'), txt = el('div', 'txt'), h = el('h2', '', f.t + ' ');
+  h.append(el('span', '', f.y)); bg.append(poster(i));
   txt.append(h, el('p', '', f.d.join(' & ')), el('p', '', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')));
-  c.append(pic, txt);
+  c.append(bg, pic, txt);
   if (back) c.setAttribute('aria-hidden', 'true');
   else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, LABEL[a]));
     const m = el('button', 'more');
@@ -453,7 +498,7 @@ function act(a) {
     c.querySelectorAll('.stamp').forEach((s) => (s.style.opacity = 0));
     const v = el('div', 'saved');
     v.setAttribute('role', 'status');
-    v.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+    v.innerHTML = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg><svg class="l" viewBox="0 0 24 24"><path d="M20.300 13.200A8.700 8.700 0 1 0 13.200 20.300M11.700 6.500V12l-3.400 1.600M18.500 15.500v6M15.500 18.500h6"/></svg>';
     v.append(el('span', '', 'Op je watchlist'));
     c.append(v);
     setTimeout(leave, HOLD);
@@ -569,7 +614,7 @@ async function rpc(fn, args) {
 }
 function expired() {
   A = null; keepA(); localOnly();
-  note('Je bent uitgelogd. Log opnieuw in via Mijn lijst, dan wordt alles weer online bewaard.');
+  note('Je bent uitgelogd. Log opnieuw in via Mijn lijst > Instellingen, dan wordt alles weer online bewaard.');
 }
 // Wat vrienden zien, gaat steeds mee. In de testmodus niet, want dan staat er een andere lijst klaar.
 async function up(o) {
@@ -609,8 +654,19 @@ async function sync() {
 addEventListener('online', sync);
 const ERR = { name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
 const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
-function openAcc() {
+// Uitstraling: alleen op dit toestel. Alle verschillen staan in de CSS onder .lb.
+function look(k) {
+  document.documentElement.classList.toggle('lb', k === 'lb');
+  document.querySelector('[name=theme-color]').content = k ? '#14181c' : '#ffffff';
+  document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.look === k));
+  if (k && !$('#lbfont')) document.head.append(Object.assign(el('link'), { id: 'lbfont', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap' }));
+}
+look(document.documentElement.classList.contains('lb') ? 'lb' : '');
+document.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { look(b.dataset.look); try { localStorage.setItem('gezien-stijl', b.dataset.look); } catch {} }));
+function openAcc(login) {
   closeInfo();
+  login = login === true || !!code;
+  $('#look').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
   for (const x of ['#amsg', '#aomsg', '#admsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = '';
@@ -618,8 +674,8 @@ function openAcc() {
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
-$('#acc').onclick = openAcc;
-document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = openAcc));
+$('#acc').onclick = () => openAcc();
+document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
 $('#aclose').onclick = () => { $('#account').hidden = true; code = null; };
 async function enter(fn) {
   const say = (t) => ($('#amsg').textContent = t), bs = $('#ain').querySelectorAll('button');

@@ -23,6 +23,8 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. In Claude zijn er geen accounts.
 
+Onder Mijn lijst > Instellingen kies je de uitstraling: Tinder-stijl of Letterboxd-stijl. Alle verschillen staan in de CSS onder `.lb`.
+
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
@@ -53,6 +55,7 @@ Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en j
 Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
+    node tests/stijl.js
     node tests/info.js
     node tests/nieuw.js
     node tests/lijst.js
