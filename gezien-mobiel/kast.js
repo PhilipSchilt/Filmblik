@@ -12,18 +12,29 @@ const CSS = `
 #kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#17110cd9;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
 #kast .shade{position:absolute;inset:0;background:#0b0705;opacity:0;transition:opacity .35s;pointer-events:none}#kast.uit .shade{opacity:.78;pointer-events:auto}
 #kast .dv{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform;touch-action:none;cursor:grab}
-#kast .dv>*,#kast .lid>*{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-#kast .lid{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;overflow:visible!important;transform-style:preserve-3d;transform-origin:0 50%;inset:0}
-#kast .f{inset:0;border-radius:2px 5px 5px 2px;background:#111}#kast .f .pic{position:absolute!important;inset:0!important;left:0!important;width:100%!important;height:100%!important;translate:none!important;border-radius:0;box-shadow:none!important;filter:none!important}
-#kast .glans::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff3 0,#fff0 7%,#fff0 45%,#ffffff24 52%,#fff0 60%);box-shadow:inset 0 0 0 1px #fff2}
-#kast .tekst{padding:7% 8%;font-size:clamp(12px,3.5cqw,15px);line-height:1.4;background:#191512;color:#eadfce}#kast .tekst h2{font-size:1.35em;line-height:1.15;margin:0 0 6px;color:#fff;font-weight:600;overflow-wrap:anywhere}#kast .tekst p{margin:0 0 8px}
-#kast .bak{background:#0d0d0f}#kast .schijf{position:absolute;left:50%;top:50%;width:88%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden;background:#ccc;-webkit-mask:radial-gradient(circle,#0000 7.5%,#000 8%);mask:radial-gradient(circle,#0000 7.5%,#000 8%)}
-#kast .schijf .pic{inset:auto!important;left:0!important;top:-25%!important;width:100%!important;height:150%!important}
-#kast .schijf::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#dfe3e8 0 17%,#fff0 17.500%),conic-gradient(#fff0,#fff6 8%,#fff0 16% 48%,#cff6 56%,#fff0 64%);box-shadow:inset 0 0 0 3px #e8ecf0}
-#kast .open .schijf{animation:draai 2.6s .35s cubic-bezier(.3,.1,.3,1) infinite}@keyframes draai{to{rotate:360deg}}
+#kast .g3{position:absolute;inset:0;transform-style:preserve-3d}#kast .vl{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#kast .plastic{background:linear-gradient(100deg,#26262a,#121214 30%,#1b1b1e 70%,#0c0c0e);border-radius:1px 7px 7px 1px;box-shadow:inset 0 0 0 1px #ffffff14,inset -2px 0 3px #ffffff1c}#kast .plastic.r{border-radius:7px 1px 1px 7px}
+#kast .hoes{position:absolute;inset:1.1% 1.5% 1.1% 0;overflow:hidden;border-radius:0 3px 3px 0;background:#222}#kast .r .hoes{inset:1.1% 0 1.1% 1.5%;border-radius:3px 0 0 3px}#kast .hoes canvas{position:absolute;inset:0;width:100%;height:100%}
+#kast .folie{position:absolute;inset:0;background:linear-gradient(90deg,#0009 0,#fff4 1.2%,#fff0 3.2%,#0003 4.2%,#0000 6%),linear-gradient(108deg,#fff0 38%,#ffffff12 44%,#ffffff47 49%,#ffffff1c 52%,#fff0 58%) var(--sx,50%) 0/280% 100%;box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 1px 0 #ffffff59}#kast .r .folie{transform:scaleX(-1)}
+#kast .donker{position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+#kast .rand{background:linear-gradient(#303035,#17171a 45%,#0a0a0b)}#kast .rand.v{background:linear-gradient(90deg,#303035,#17171a 60%,#050506)}
+#kast .rand.v.h::after{content:"";position:absolute;left:0;right:0;top:44%;height:12%;background:#050506;border-radius:3px;box-shadow:inset 0 1px 1px #000,0 1px 0 #fff2}
+#kast .tekst{display:flex;flex-direction:column;padding:6% 7%;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.38;color:#eadfce}#kast .tekst h2{font-size:1.35em;line-height:1.15;margin:0 0 5px;color:#fff;font-weight:600;overflow-wrap:anywhere}#kast .tekst p{margin:0 0 8px}#kast .tekst .info{flex:0 1 auto;overflow:hidden}
+#kast .beeld{flex:0 0 24%;margin:-6% -8% 5%;overflow:hidden;position:relative}#kast .beeld canvas{width:100%;height:auto;top:-55%;bottom:auto}#kast .beeld::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,var(--c))}
+#kast .voet{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;font-size:11px;color:#cbbfae}#kast .code{width:64px;height:30px;border:3px solid #fff;background:repeating-linear-gradient(90deg,#000 0 1px,#fff 1px 3px,#000 3px 5px,#fff 5px 6px,#000 6px 7px,#fff 7px 10px)}
+#kast .boekje{position:absolute;inset:5% 7%;padding:7%;background:linear-gradient(90deg,#cfc4ae,#efe6d3 8%,#e7dcc6);color:#2b2117;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.4;box-shadow:0 2px 6px #000}#kast .boekje h2{font-size:1.2em;margin:0 0 6px;font-weight:600}#kast .boekje p{margin:0}
+#kast .klem{position:absolute;right:4%;width:9%;height:5%;border-radius:4px;background:linear-gradient(#34343a,#131315);box-shadow:0 1px 3px #000}
+#kast .bak{background:radial-gradient(circle at 50% 50%,#0a0a0b 0 46%,#1e1e22 60%);border-radius:1px 7px 7px 1px;box-shadow:inset 0 0 0 5px #1c1c20,inset 0 0 0 6px #333338,inset 0 0 26px #000}
+#kast .kom{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#0b0b0d;box-shadow:inset 0 4px 9px #000,0 1px 0 #ffffff24}
+#kast .naaf{position:absolute;left:50%;top:50%;width:11%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#0d0d0f 0 8deg,#3a3a40 8deg 45deg);box-shadow:0 1px 3px #000,inset 0 0 0 2px #222}
+#kast .schijf{position:absolute;left:50%;top:50%;width:89%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden;background:#ccc;-webkit-mask:radial-gradient(circle,#0000 7.5%,#000 8%);mask:radial-gradient(circle,#0000 7.5%,#000 8%)}#kast .schijf canvas{position:absolute;left:0;top:-25%;width:100%;height:150%}
+#kast .schijf::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#dfe3e8 0 12%,#9aa0a8 12.500% 13%,#e9edf1 13.500% 17%,#fff0 17.500%);box-shadow:inset 0 0 0 3px #e8ecf0}
+#kast .glim{position:absolute;left:50%;top:50%;width:89%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;mix-blend-mode:screen;background:conic-gradient(from 20deg,#0000,#fff7 6%,#0000 13% 46%,#8cf5 52%,#f8c4 56%,#fff6 59%,#0000 66%)}
+#kast .open .schijf{animation:draai 2.6s .45s cubic-bezier(.3,.1,.3,1) infinite}@keyframes draai{to{rotate:360deg}}
+#kast .slag{position:absolute;left:50%;top:50%;background:#000;filter:blur(26px);opacity:.75;border-radius:20px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, at, genres, poster, more, back }) {
+export async function open({ films, seen, at, genres, sheet, more, back }) {
   const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const img = new Image(); img.src = 'hout.webp'; await img.decode();
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -87,9 +98,9 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
 
   // ---------- Tekenen ----------
   const cut = new Map();
-  function title(d, max) { // titel inkorten tot hij op de rug past; één keer per film
+  function title(c, d, max) { // titel inkorten tot hij op de rug past; één keer per film
     let t = cut.get(d); if (t) return t;
-    t = d.f.t; const w = (x) => g.measureText(x).width; if (w(t) > max) { while (t.length > 3 && w(t + '…') > max) t = t.slice(0, -1); t = t.trimEnd() + '…'; }
+    t = d.f.t; const w = (x) => c.measureText(x).width; if (w(t) > max) { while (t.length > 3 && w(t + '…') > max) t = t.slice(0, -1); t = t.trimEnd() + '…'; }
     cut.set(d, t); return t;
   }
   function rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
@@ -141,6 +152,23 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
     for (const x of [-24, 8]) { g.fillStyle = '#d9b545'; g.beginPath(); g.ellipse(x, -208, 7, 6, 0, 0, 7); g.fill(); g.fillStyle = '#0a0705'; g.beginPath(); g.ellipse(x, -208, 2, 6, 0, 0, 7); g.fill(); } g.fillStyle = '#7a4d44'; g.beginPath(); g.ellipse(-8, -194, 4, 3, 0, 0, 7); g.fill();
     g.strokeStyle = '#0009'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-10, -2); g.quadraticCurveTo(-14, -40, -8, -74); g.stroke(); g.restore();
   }
+  // De rug van een hoes, op de plank en in je hand dezelfde.
+  function paint(c, d, x, y, w, h, s) {
+    const box = (k, ...r) => { c.fillStyle = k; c.fillRect(...r); };
+    const e = w > 6 ? w * .055 : 0, v = d.h % 4; if (e) box('#101012', x, y, w + .3, h);
+    box(d.a, x + e, y + e, w - e * 2 + (e ? 0 : .3), h - e * 2);
+    if (v === 0) { box(d.b, x + e, y + h * .045, w - e * 2, h * .035); box(d.b, x + e, y + h * .86, w - e * 2, h * .012); }
+    else if (v === 1) box(d.b, x + e, y + h * .87, w - e * 2, h * .13 - e);
+    else if (v === 2) { box(d.b, x + e, y + h * .075, w - e * 2, h * .006); box(d.b, x + e, y + h * .87, w - e * 2, h * .006); }
+    else box(d.b, x + e, y + e, w - e * 2, h * .08);
+    const ink = v === 1 ? (d.inkb ??= light(d.b) ? '#15100c' : '#fff') : d.ink;
+    if (w >= 9.5) {
+      c.save(); c.translate(x + w * .52, y + h * .11); c.rotate(Math.PI / 2); c.scale(s * 8 / 40, s * 8 / 40); c.font = `500 40px ${font}`; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = d.ink;
+      c.fillText(title(c, d, 690), 0, 2); c.restore();
+    }
+    if (w >= 16) { c.fillStyle = ink; c.font = `500 ${4.6 * s}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.f.y, x + w / 2, y + h * .905); c.strokeStyle = ink; c.lineWidth = .7 * s; c.beginPath(); c.arc(x + w / 2, y + h * .95, 2.6 * s, 0, 7); c.moveTo(x + w / 2 + .9 * s, y + h * .95); c.arc(x + w / 2, y + h * .95, .9 * s, 0, 7); c.stroke(); }
+    if (w > 1.6) c.drawImage(gloss, x, y, w + .3, h);
+  }
   function spine(d, now) {
     if (held?.d === d) return;
     const p = place(d), s = cam.s, age = calm ? 1 : clamp((now - t0 - 250 - d.n / items.length * 1500) / 420, 0, 1);
@@ -149,19 +177,7 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
     if (x > vw + h || x + w < -h || y > vh || y + h < 0) return;
     g.save(); g.globalAlpha = age;
     if (tilt) { g.translate(x, y + h); g.rotate(tilt); g.translate(-x, -y - h); }
-    const e = w > 6 ? w * .055 : 0, v = d.h % 4; if (e) rect('#101012', x, y, w + .3, h);
-    rect(d.a, x + e, y + e, w - e * 2 + (e ? 0 : .3), h - e * 2);
-    if (v === 0) { rect(d.b, x + e, y + h * .045, w - e * 2, h * .035); rect(d.b, x + e, y + h * .86, w - e * 2, h * .012); }
-    else if (v === 1) rect(d.b, x + e, y + h * .87, w - e * 2, h * .13 - e);
-    else if (v === 2) { rect(d.b, x + e, y + h * .075, w - e * 2, h * .006); rect(d.b, x + e, y + h * .87, w - e * 2, h * .006); }
-    else rect(d.b, x + e, y + e, w - e * 2, h * .08);
-    const ink = v === 1 ? (d.inkb ??= light(d.b) ? '#15100c' : '#fff') : d.ink;
-    if (w >= 9.5) {
-      g.save(); g.translate(x + w * .52, y + h * .11); g.rotate(Math.PI / 2); g.scale(s * 8 / 40, s * 8 / 40); g.font = `500 40px ${font}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = d.ink;
-      g.fillText(title(d, 690), 0, 2); g.restore();
-    }
-    if (w >= 16) { g.fillStyle = ink; g.font = `500 ${4.6 * s}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.f.y, x + w / 2, y + h * .905); g.strokeStyle = ink; g.lineWidth = .7 * s; g.beginPath(); g.arc(x + w / 2, y + h * .95, 2.6 * s, 0, 7); g.moveTo(x + w / 2 + .9 * s, y + h * .95); g.arc(x + w / 2, y + h * .95, .9 * s, 0, 7); g.stroke(); }
-    if (w > 1.6) g.drawImage(gloss, x, y, w + .3, h);
+    paint(g, d, x, y, w, h, s);
     if (d.back) rect(`rgba(0,0,0,${d.back * .09})`, x, y, w + .3, h);
     g.restore();
   }
@@ -201,45 +217,78 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
     lightUp(); for (const c of cards) card(...c); props();
   }
 
+  // ---------- Hoezen: klein (snel) en groot (scherp). Alleen het stukje van deze film blijft in het geheugen ----------
+  const small = new Map(), large = new Map(), busy = new Map(), near2 = Math.min(3, navigator.hardwareConcurrency || 2);
+  function pull(url, jobs) { // één vel halen en er stukjes uit knippen; een lopend vel krijgt er werk bij
+    const b = busy.get(url); if (b) { b.jobs.push(...jobs); return b.p; }
+    const o = { jobs: [...jobs] }, m = new Image(); m.src = url; busy.set(url, o);
+    o.p = m.decode().then(() => o.jobs.forEach((f) => f(m))).catch(() => {}).finally(() => busy.delete(url)); return o.p;
+  }
+  function keep(map, i, m, x, y, w, h, max) { if (map.has(i)) return; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(m, x * w, y * h, w, h, 0, 0, w, h); map.set(i, c); if (map.size > max) map.delete(map.keys().next().value); }
+  const getSmall = (i) => (small.has(i) ? Promise.resolve() : pull(`t/${Math.floor(i / 64)}.webp`, [(m) => keep(small, i, m, i % 8, Math.floor(i % 64 / 8), 150, 225, 160)]));
+  const getLarge = (i) => { if (large.has(i)) return Promise.resolve(); const [u, x, y, r] = sheet(i); return pull(u, [(m) => keep(large, i, m, x, y, m.naturalWidth / 3, m.naturalHeight / r, 12)]); };
+  let calmAt = 0, run = 0;
+  function ahead() { // staat het beeld stil en zijn de titels leesbaar, dan de hoezen in beeld alvast halen, het midden eerst
+    if (DVD.w * cam.s < 13 || navigator.connection?.saveData) return;
+    const me = ++run, l = []; for (const d of items) { const p = place(d), x = sx(p.x) - vw / 2, y = sy(p.y + 95) - vh / 2; if (Math.abs(x) < vw / 2 && Math.abs(y) < vh / 2) l.push([Math.hypot(x, y), d.i]); }
+    const q = l.sort((a, b) => a[0] - b[0]).slice(0, 48).map((x) => x[1]).filter((i) => !small.has(i)), next = () => { if (me === run && q.length && root.isConnected) return getSmall(q.shift()).then(next); };
+    for (let k = 0; k < near2; k++) next();
+  }
+  const under = (x, y) => { const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), bi = Math.floor((Y - TOP) / PITCH) * cols + c; if (c < 0 || c >= cols || !per[bi] || DVD.w * cam.s < 13) return null; return per[bi][Math.floor((X - bayAt(bi)[0] - 8) / DVD.w)] || null; };
+  const ready = (d) => { if (d) { getSmall(d.i); getLarge(d.i); } };
+
   // ---------- Een dvd in je hand ----------
   const POSE = ['x', 'y', 's', 'ry', 'rx', 'lid'];
   const slot = (d) => { const p = place(d), k = DVD.h * cam.s / held.H; return { x: sx(p.x + DVD.w / 2) - vw / 2, y: sy(p.y + DVD.h / 2) - vh / 2, s: k / 1.1, ry: 90, rx: 0, lid: 0 }; };
   function take(d) {
-    const Hh = Math.min(vh * .6, (vw * .74) * 1.46, 620), Ww = Hh * DVD.d / DVD.h, D = Hh * DVD.w / DVD.h, f = d.f, e = el('div', 'dv'), face = (c, w, h, t, ...k) => { const x = el('div', c); Object.assign(x.style, { width: w + 'px', height: h + 'px', left: (Ww - w) / 2 + 'px', top: (Hh - h) / 2 + 'px', transform: t }); x.append(...k); return x; };
+    const Hh = Math.min(vh * .6, (vw * .74) * 1.46, 620), Ww = Hh * DVD.d / DVD.h, D = Hh * DVD.w / DVD.h, f = d.f, e = el('div', 'dv'), hd = D / 2;
     Object.assign(e.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2}px 0 0 ${-Ww / 2}px` });
-    const rug = face('', D, Hh, `rotateY(-90deg) translateZ(${Ww / 2}px)`), rt = el('span', '', f.t); rug.style.background = d.a;
-    Object.assign(rt.style, { position: 'absolute', left: '50%', top: '11%', maxWidth: Hh * .73 + 'px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', transformOrigin: '0 0', transform: 'rotate(90deg) translateY(-50%)', font: `500 ${D * .57}px/1.2 ${font}`, color: d.ink }); rug.append(rt);
-    const edge = (w, h, t) => { const x = face('', w, h, t); x.style.background = '#1b1b1e'; return x; };
-    const info = el('p', '', ''), who = el('p', '', ''), txt = face('f tekst', Ww, Hh, `rotateY(180deg) translateZ(${D / 2}px)`, el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & '), f.m && f.m + ' min'].filter(Boolean).join(', ')), info);
-    txt.style.background = `linear-gradient(#0b0806a6,#0b0806d9),${d.a}`;
-    const disc = el('div', 'schijf'); disc.append(poster(d.i));
-    const tray = face('f bak', Ww, Hh, `translateZ(${D / 2 - 3}px)`, disc), lid = el('div', 'lid'), front = face('f glans', Ww, Hh, `translateZ(${D / 2}px)`, poster(d.i)), inner = face('f tekst', Ww, Hh, `rotateY(180deg) translateZ(${-D / 2 + 1}px)`, el('h2', '', 'Met'), who);
-    inner.style.background = `linear-gradient(#0b0806a6,#0b0806d9),${d.a}`; lid.append(front, inner); e.append(txt, rug, edge(D, Hh, `rotateY(90deg) translateZ(${Ww / 2}px)`), edge(Ww, D, `rotateX(90deg) translateZ(${Hh / 2}px)`), edge(Ww, D, `rotateX(-90deg) translateZ(${Hh / 2}px)`), tray, lid);
-    held = { d, e, lid, H: Hh, W: Ww, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0 };
+    const face = (c, w, h, t, ...k) => { const x = el('div', 'vl ' + c); Object.assign(x.style, { width: w + 'px', height: h + 'px', left: (Ww - w) / 2 + 'px', top: (Hh - h) / 2 + 'px', transform: t }); x.append(...k); return x; };
+    const group = (z, ...k) => { const x = el('div', 'g3'); x.style.transformOrigin = `0 50% ${z}px`; x.append(...k); return x; }, dark = () => el('div', 'donker');
+    // Halve doos: rand rechts, boven en onder. De naad zit in het midden.
+    const rim = (z, up) => [face('rand v h', hd, Hh, `translateZ(${z}px) rotateY(90deg) translateZ(${Ww / 2}px)${up ? '' : ' scaleX(-1)'}`, dark()), face('rand', Ww, hd, `translateZ(${z}px) rotateX(90deg) translateZ(${Hh / 2}px)`), face('rand', Ww, hd, `translateZ(${z}px) rotateX(-90deg) translateZ(${Hh / 2}px)`)];
+    // Elke afbeelding is een eigen doekje: eerst klein, en zodra het kan scherp.
+    const pics = [], cover = () => { const c = el('canvas'); c.width = 460; c.height = 690; pics.push(c); return c; };
+    const show = () => { const m = large.get(d.i) || small.get(d.i); if (!m) return false; for (const c of pics) { const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(m, 0, 0, 460, 690); } return true; };
+    const sleeve = (...k) => { const x = el('div', 'hoes'); x.append(...k, el('div', 'folie'), dark()); return x; };
+    const info = el('p', 'info'), who = el('p'), txt = el('div', 'tekst'), art = el('div', 'beeld'), foot = el('div', 'voet'), tint = `color-mix(in srgb,${d.a} 38%,#0d0a08)`; art.append(cover()); txt.style.cssText = `position:absolute;inset:0;background:${tint};--c:${tint}`;
+    foot.append(el('span', '', [f.m && f.m + ' min', 'DVD'].filter(Boolean).join('  ·  ')), el('span', 'code')); txt.append(art, el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')), info, foot);
+    const rug = el('canvas'), q = rug.getContext('2d'), z = Math.max(2, 44 / D); rug.width = D * z; rug.height = Hh * z; paint(q, d, 0, 0, rug.width, rug.height, rug.width / DVD.w); rug.style.cssText = 'width:100%;height:100%;display:block';
+    const disc = el('div', 'schijf'), paper = el('div', 'boekje'); disc.append(cover()); paper.append(el('h2', '', 'Met'), who);
+    const clip = (t) => { const x = el('div', 'klem'); x.style.top = t; return x; };
+    const lid = group(hd, face('plastic', Ww, Hh, `translateZ(${hd}px)`, sleeve(cover())), face('plastic r', Ww, Hh, 'rotateY(180deg) translateZ(-.6px)', paper, clip('22%'), clip('73%')), ...rim(hd / 2, true));
+    const hinge = group(-hd, face('', D, Hh, `rotateY(-90deg) translateZ(${Ww / 2}px)`, rug, dark()), face('rand v', D, Hh, `rotateY(90deg) translateZ(${-Ww / 2 + .6}px)`), lid);
+    e.append(face('plastic r', Ww, Hh, `rotateY(180deg) translateZ(${hd}px)`, sleeve(txt)), face('bak', Ww, Hh, 'translateZ(-.6px)', el('div', 'kom'), disc, el('div', 'glim'), el('div', 'naaf')), ...rim(-hd / 2, false), hinge);
+    const shadow = el('div', 'slag'); Object.assign(shadow.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2 + 22}px 0 0 ${-Ww / 2}px` });
+    held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() };
+    const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || mine.pic; });
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
-    root.classList.add('uit'); shade.after(e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = true; acts.replaceChildren();
+    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = true; acts.replaceChildren();
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
     const flip = b('Omdraaien', () => { if (held.open) toggle(); held.back = !held.back; held.turn += 180; pose(); }), lidb = b('Openen', () => toggle()), away = b('Zet terug', putBack);
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
     held.flip = () => (held.open ? toggle() : flip.click()); away.focus({ preventScroll: true });
-    more().then((I) => { const x = I?.[d.i]; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
+    more().then((I) => { const x = I?.[d.i]; if ((x?.[0] || '').length > 330) art.style.flexBasis = '9%'; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
     if (calm) { held.phase = 1; pose(); Object.assign(held.p, held.to); }
     need = true;
   }
-  function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02)) : 1; held.to = { x: o ? held.W * k / 2 : 0, y: -34, s: k, ry: held.turn + (held.back || o ? 0 : -16), rx: o ? 0 : 4, lid: o ? -172 : 0 }; need = true; }
+  function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
   function putBack() {
     if (!held || held.phase === 2) return;
     held.phase = 2; held.e.classList.remove('open'); held.e.style.pointerEvents = 'none'; acts.hidden = true; root.classList.remove('uit');
-    held.turn = Math.round((held.p.ry - 90) / 360) * 360; held.t = performance.now(); if (calm) done(); need = true;
+    held.turn = Math.round((held.p.ry - 90) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm) done(); need = true;
   }
-  function done() { held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
+  function done() { held.shadow.remove(); held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
   function hand(now, dt) {
     const h = held, p = h.p, v = h.v;
-    if (h.phase === 0 && now - h.t > 230) { h.phase = 1; pose(); }
+    if (h.phase === 0 && now - h.t > (h.pic ? 160 : 2500)) { h.phase = 1; pose(); } // eerst de hoes, dan pas draaien
     if (h.phase === 2) { const t = slot(h.d); h.to = { ...t, ry: h.turn + 90 }; }
     const K = h.phase === 2 ? 130 : 95, C = h.phase === 2 ? 22 : 14;
     if (!h.drag) for (let m = 0; m < 2; m++) for (const k of POSE) { v[k] += ((h.to[k] - p[k]) * K - v[k] * C) * dt / 2; p[k] += v[k] * dt / 2; }
-    h.e.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.s}) perspective(1400px) rotateX(${p.rx}deg) rotateY(${p.ry}deg)`; h.lid.style.transform = `rotateY(${Math.min(0, p.lid)}deg)`;
+    h.e.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.s}) perspective(1400px) rotateX(${p.rx}deg) rotateY(${p.ry}deg)`; const a = `rotateY(${Math.min(0, p.lid) / 2}deg)`; h.hinge.style.transform = a; h.lid.style.transform = a;
+    // Licht: de glans schuift mee met het draaien, en wat van de lamp af staat wordt donkerder.
+    const c = Math.cos(p.ry * Math.PI / 180), n = Math.sin(p.ry * Math.PI / 180); h.e.style.setProperty('--sx', `${50 + n * 95 - p.rx}%`); h.e.style.setProperty('--sh', (clamp(.5 - Math.abs(c) * .6, 0, .45)).toFixed(2));
+    h.shadow.style.transform = `translate(${p.x + 14}px,${p.y}px) scale(${p.s * (Math.abs(c) * .95 + .1)},${p.s})`;
     if (h.phase === 2 && now - h.t > 260 && (now - h.t > 1100 || (Math.abs(p.x - h.to.x) < 1.5 && Math.abs(p.y - h.to.y) < 1.5 && Math.abs(p.ry - h.to.ry) < 3))) return done();
     return true;
   }
@@ -255,15 +304,17 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
     if (intro && now - t0 > 2500) { intro = false; go(close(), 1300); }
     if (held) { hand(now, dt); }
     if (lean(dt)) need = true;
-    if (need || (!calm && now - t0 < 2400)) { need = false; const a = performance.now(); draw(now); slow = Math.max(slow, performance.now() - a); }
+    if (calmAt && now > calmAt && !need && !fly) { calmAt = 0; ahead(); }
+    if (need || (!calm && now - t0 < 2400)) { need = false; calmAt = now + 220; const a = performance.now(); draw(now); slow = Math.max(slow, performance.now() - a); }
   }
 
   // ---------- Aanraken ----------
   const ptr = new Map();
+  let hover = null, hoverT;
   let moved = 0, lastT = 0, start = 0;
-  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; start = e.timeStamp; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; vx = vy = 0; fly = null; lastT = e.timeStamp; });
+  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; start = e.timeStamp; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; if (ptr.size === 1 && !fly) ready(under(e.clientX, e.clientY)); vx = vy = 0; fly = null; lastT = e.timeStamp; });
   on(cv, 'pointermove', (e) => {
-    const p = ptr.get(e.pointerId); if (!p) return;
+    const p = ptr.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') { const d = under(e.clientX, e.clientY); if (d !== hover) { hover = d; clearTimeout(hoverT); if (d) hoverT = setTimeout(ready, 90, d); } } return; }
     const x = e.clientX, y = e.clientY, dx = x - p[0], dy = y - p[1];
     if (ptr.size === 1) { moved += Math.hypot(dx, dy); if (moved > 7) { const dt = Math.max(8, e.timeStamp - lastT) / 1000; cam.x -= dx / cam.s; cam.y -= dy / cam.s; vx = vx * .6 + dx / dt * .4; vy = vy * .6 + dy / dt * .4; bound(cam); need = true; } }
     else { const o = [...ptr].find(([id]) => id !== e.pointerId)[1], a = Math.hypot(p[0] - o[0], p[1] - o[1]), b = Math.hypot(x - o[0], y - o[1]); cam.x -= dx / 2 / cam.s; cam.y -= dy / 2 / cam.s; zoom(b / Math.max(20, a), (x + o[0]) / 2, (y + o[1]) / 2); }
@@ -303,5 +354,5 @@ export async function open({ films, seen, at, genres, poster, more, back }) {
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + DVD.w / 2), sy(p.y + DVD.h / 2)]; };
-  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, back: !!held?.back, fly: !!fly, bays: bays.length, intro });
+  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: bays.length, intro });
 }
