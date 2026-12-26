@@ -25,6 +25,10 @@ Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan 
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
+Onderaan Instellingen opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`).
+
+Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of Escape om een scherm te sluiten.
+
 Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
@@ -40,6 +44,7 @@ Na een paar minuten staat de app op https://philipschilt.github.io/Tinderboxd/. 
 
     TMDB_TOKEN=... node tools/films.mjs pad/naar/export.zip 4500
     python3 tools/posters.py
+    python3 tools/kleuren.py
 
 Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `watch`, beide lijsten van TMDB-nummers):
 
@@ -47,6 +52,7 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
     TMDB_TOKEN=... node tools/toevoegen.mjs 961 3083      # losse films op TMDB-nummer
     node tools/nederland.mjs                               # welke Nederlandse films voorrang krijgen
     python3 tools/posters.py
+    python3 tools/kleuren.py
 
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
@@ -63,6 +69,8 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/mobiel.js
     node tests/start.js
     node tests/profiel.js
+    node tests/kast.js
+    node tests/toetsen.js
     node tests/nederlands.js
     node tests/titels.js
     node tests/zoeken.js

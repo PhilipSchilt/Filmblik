@@ -51,8 +51,8 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 #acts .big[data-a=seen]{background:var(--red);color:#fff}
 #acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#acts .big svg{width:30px;height:30px}
 /* Watchlist: kaart blijft even liggen met een duidelijke bevestiging */
-.saved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:60px;background:#000000a6;font-size:27px;font-weight:500;animation:in .18s ease-out}
-.saved svg{width:112px;height:112px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pop .34s cubic-bezier(.2,1.5,.5,1)}
+.saved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:60px;background:#000000a6;font-size:27px;font-weight:500;animation:in .1s ease-out}
+.saved svg{width:112px;height:112px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pop .24s cubic-bezier(.2,1.5,.5,1)}
 @keyframes in{from{opacity:0}}@keyframes pop{from{transform:scale(.4)}}
 .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--dim)}
 .sheet{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
@@ -68,6 +68,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
+#account #kastknop{display:block;margin:34px auto 6px;width:auto;padding:6px 14px;opacity:.75}#kastknop svg{width:120px;display:block;margin:auto}#kastknop:active{opacity:1}#kastmsg{font-size:14px;color:var(--dim)}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
@@ -139,7 +140,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <main><div id="stage"><div class="empty">Films laden…</div>
  <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
-  <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+  <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken (Backspace)" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
   <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien" data-l="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
   <button data-a="watch" aria-label="Op watchlist" title="Op watchlist" data-l="Watchlist"><svg class="t" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg><svg class="l" viewBox="0 0 24 24"><path d="M20.300 13.200A8.700 8.700 0 1 0 13.200 20.300M11.700 6.500V12l-3.400 1.600M18.500 15.500v6M15.500 18.500h6"/></svg></button>
   <button class="big" data-a="seen" aria-label="Gezien" title="Gezien" data-l="Gezien"><svg class="t" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><svg class="l" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4.6C6.6 4.6 2.5 8.6 .8 12c1.7 3.4 5.8 7.4 11.2 7.4S21.5 15.4 23.2 12C21.5 8.600 17.400 4.600 12 4.600zM12 16.600a4.600 4.600 0 1 1 0-9.200 4.600 4.600 0 0 1 0 9.200zM12 14.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z"/></svg></button>
@@ -301,6 +302,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <form id="adel"><label class="f"><span>Wachtwoord</span><input id="adp" type="password" autocomplete="current-password" required></label>
   <button class="alt">Verwijder mijn account</button><p id="admsg" role="status"></p></form>
  </div></div>
+ <button id="kastknop" aria-label="Open je filmkast"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span id="kastmsg" role="status"></span></button>
 </div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
@@ -583,7 +585,7 @@ async function info(i, own = false) {
 }
 
 let holding = false;
-const HOLD = 1000;
+const HOLD = 450;
 function act(a) {
   const i = deck[0];
   if (i == null || holding) return;
@@ -832,6 +834,13 @@ function openAcc(login) {
 }
 $('#acc').onclick = () => openAcc();
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
+// Verborgen extraatje: al je films in een boekenkast.
+$('#kastknop').onclick = async () => {
+  const b = $('#kastknop'), say = (t) => ($('#kastmsg').textContent = t);
+  b.disabled = true; say('');
+  try { await (await import('./kast.js')).open({ films, seen: mine('seen'), at, genres: GENRES, poster, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  b.disabled = false;
+};
 $('#aclose').onclick = () => { $('#account').hidden = true; };
 async function enter(fn) {
   const say = (t) => ($('#amsg').textContent = t), bs = $('#ain').querySelectorAll('button');
@@ -1402,23 +1411,27 @@ $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').fo
 $('#undo').onclick = undo;
 document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
-  if (!$('#invite').hidden) { if (e.key === 'Escape') $('#ino').click(); return; }
-  if (!$('#lbask').hidden) { if (e.key === 'Escape') $('#lbno').click(); return; }
-  if (!$('#account').hidden) { if (e.key === 'Escape') $('#aclose').click(); return; }
-  if (lib != null) { if (e.key === 'Escape') closeInfo(); return; }
-  if (!$('#buddy').hidden) { if (e.key === 'Escape') $('#bclose').click(); return; }
-  if (!$('#people').hidden) { if (e.key === 'Escape') $('#oclose').click(); return; }
-  if (!$('#friends').hidden) { if (e.key === 'Escape') $('#pclose').click(); return; }
-  if (!$('#export').hidden) { if (e.key === 'Escape') $('#xclose').click(); return; }
-  if (!$('#list').hidden) { if (e.key === 'Escape') $('#close').click(); return; }
-  if (!$('#fsheet').hidden) { if (e.key === 'Escape') closeFilter(); return; }
-  if (!$('#ask').hidden) { if (e.key === 'Escape') $('#askno').click(); return; }
-  if (!$('#mile').hidden) { if (e.key === 'Escape') $('#mgo').click(); return; }
+  // Backspace is 'terug': sluit wat open staat, of haalt je laatste swipe terug. Niet terwijl je typt.
+  const back = e.key === 'Backspace' && !e.target.closest?.('input,textarea');
+  if (back) { e.preventDefault(); if (e.repeat) return; }
+  const esc = e.key === 'Escape' || back;
+  if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
+  if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
+  if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
+  if (lib != null) { if (esc) closeInfo(); return; }
+  if (!$('#buddy').hidden) { if (esc) $('#bclose').click(); return; }
+  if (!$('#people').hidden) { if (esc) $('#oclose').click(); return; }
+  if (!$('#friends').hidden) { if (esc) $('#pclose').click(); return; }
+  if (!$('#export').hidden) { if (esc) $('#xclose').click(); return; }
+  if (!$('#list').hidden) { if (esc) $('#close').click(); return; }
+  if (!$('#fsheet').hidden) { if (esc) closeFilter(); return; }
+  if (!$('#ask').hidden) { if (esc) $('#askno').click(); return; }
+  if (!$('#mile').hidden) { if (esc) $('#mgo').click(); return; }
   if (!$('#welcome').hidden) return;
-  if (shown !== null && ['Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) { if (e.key === 'Escape') closeInfo(); return; }
+  if (shown !== null && (esc || ['ArrowUp', 'ArrowDown'].includes(e.key))) { if (esc) closeInfo(); return; }
   if (e.repeat || e.ctrlKey || e.metaKey) return;
   const a = { ArrowRight: 'seen', ArrowLeft: 'no', ArrowUp: 'watch', ArrowDown: 'skip' }[e.key];
-  if (a) { e.preventDefault(); act(a); } else if (e.key.toLowerCase() === 'z') undo();
+  if (a) { e.preventDefault(); act(a); } else if (back || e.key.toLowerCase() === 'z') undo();
 });
 
 try {
