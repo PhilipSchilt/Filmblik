@@ -25,6 +25,8 @@ Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan 
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Tinder-stijl of Letterboxd-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
+Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
+
 In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
@@ -56,6 +58,7 @@ Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
     node tests/start.js
+    node tests/profiel.js
     node tests/zoeken.js
     node tests/swipen.js
     node tests/stijl.js

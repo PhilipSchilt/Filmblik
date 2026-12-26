@@ -11,5 +11,6 @@ const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'
   const w=(k)=>Math.max(...seq.map((_,i)=>new Set(seq.slice(i,i+10)).size&&k(seq.slice(i,i+10)))),same=l=>Math.max(...l.map(f=>f.c?l.filter(g=>g.c===f.c).length:1));
   const r={helden20:seq.slice(0,20).filter(f=>HERO.test(f.t)).length,helden60:seq.filter(f=>HERO.test(f.t)).length,reeksPer10:w(same),heldenPer10:w(l=>l.filter(f=>HERO.test(f.t)).length),middenRang20:seq.slice(0,20).map(f=>pop.get(f.id)).sort((a,b)=>a-b)[10],middenRang60:seq.map(f=>pop.get(f.id)).sort((a,b)=>a-b)[30]};
   console.log(n,JSON.stringify(r));if(n==='alles')console.log(seq.slice(0,30).map(f=>f.t).join(' | '));
-  if(!process.env.APP){assert(r.helden20<=5&&r.heldenPer10<=5,n+': te veel superhelden');assert(r.reeksPer10<=2,n+': te veel van één reeks');assert(r.middenRang20<=60,n+': start te onbekend')}}));
+  const top=seq.slice(0,40).filter(f=>f.q).length,gen=new Set(seq.slice(0,40).flatMap(f=>f.g)).size;console.log(n,'top 250 in eerste 40:',top,'| genres:',gen);
+  if(!process.env.APP){assert(top>=20&&gen>=13,n+': te weinig top 250 of genres');assert(r.helden20<=5&&r.heldenPer10<=5,n+': te veel superhelden');assert(r.reeksPer10<=2,n+': te veel van één reeks');assert(r.middenRang20<=60,n+': start te onbekend')}}));
  process.exit(0)})().catch(e=>{console.log('FOUT',e.message.slice(0,400));process.exit(1)})
