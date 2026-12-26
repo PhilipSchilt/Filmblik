@@ -1,4 +1,4 @@
-# Letterboxd-filmlijst
+# Tinderboxd
 
 Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er zijn twee versies die niets van elkaars swipes weten.
 
@@ -24,7 +24,7 @@ In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe
 1. Maak de repository openbaar (bij een gratis account): Settings > General > Change repository visibility.
 2. Ga naar Settings > Pages, kies bij Source **Deploy from a branch**, dan **main** en **/ (root)**, en klik op Save.
 
-Na een paar minuten staat de app op https://philipschilt.github.io/letterboxd-filmlijst-met-vibecoding/. Elke push naar `main` werkt de website bij.
+Na een paar minuten staat de app op https://philipschilt.github.io/Tinderboxd/. Elke push naar `main` werkt de website bij.
 
 ## Films bijwerken
 
