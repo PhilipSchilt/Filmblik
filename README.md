@@ -47,6 +47,8 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
     TMDB_TOKEN=... node tools/toevoegen.mjs 961 3083      # losse films op TMDB-nummer
     python3 tools/posters.py
 
+De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
+
 Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
 
     TMDB_TOKEN=... node tools/info.mjs
