@@ -2,6 +2,8 @@
 //   TMDB_TOKEN=... node tools/uitbreiden.mjs smaak.json [aantal]     Draai daarna posters.py.
 // smaak.json: {"seen":[TMDB-nummers],"watch":[TMDB-nummers]}. Bestaande films houden hun plek.
 import fs from 'fs';import {Tmdb} from '../gezien-swiper/data.js';
+// Nederlandstalige films krijgen hun Nederlandse titel als t, met de Engelse als o.
+const titel=r=>{const o=r.original_title===r.title?'':r.original_title;return o&&r.original_language==='nl'?{t:o,o:r.title}:{t:r.title,o}};
 const dir=new URL('.',import.meta.url).pathname,CACHE=dir+'.cache/',FILMS=dir+'../gezien-mobiel/films.json';
 const {seen,watch}=JSON.parse(fs.readFileSync(process.argv[2])),t=new Tmdb(process.env.TMDB_TOKEN||'');
 const OLD=JSON.parse(fs.readFileSync(FILMS)),had=new Set(OLD.map(f=>f.id)),liked=new Set([...seen,...watch]);
@@ -38,7 +40,7 @@ const ix=new Map(ids.map((x,i)=>[x,i])),pc={},nl=new Intl.DisplayNames('nl',{typ
 const ppl=r=>[...new Set([...dirs(r),...r.credits.cast.slice(0,5)].map(c=>c.id))];
 ids.forEach(i=>ppl(R[i]).forEach(x=>pc[x]=(pc[x]||0)+1));
 const link=r=>({p:ppl(r).filter(x=>pc[x]>1),r:r.recommendations.results.map(x=>ix.get(x.id)).filter(x=>x!=null)});
-const out=[...OLD.map(f=>({...f,...link(R[f.id])})),...ids.slice(OLD.length).map(id=>{const r=R[id];return{id,t:r.title,o:r.original_title===r.title?'':r.original_title,y:+r.release_date.slice(0,4),v:r.vote_count,g:r.genres.map(x=>x.id).filter(g=>g!==10770),n:r.original_language,
+const out=[...OLD.map(f=>({...f,...link(R[f.id])})),...ids.slice(OLD.length).map(id=>{const r=R[id];return{id,...titel(r),y:+r.release_date.slice(0,4),v:r.vote_count,g:r.genres.map(x=>x.id).filter(g=>g!==10770),n:r.original_language,
  d:[...new Set(dirs(r).map(c=>c.name))].slice(0,3),l:(r.origin_country?.length?r.origin_country:r.production_countries.map(c=>c.iso_3166_1)).slice(0,2).map(c=>nl.of(c)).join(', '),m:r.runtime,c:r.belongs_to_collection?.id||0,...link(r)}})];
 fs.mkdirSync(CACHE,{recursive:true});fs.writeFileSync(FILMS,'[\n'+out.map(f=>JSON.stringify(f)).join(',\n')+'\n]');
 fs.writeFileSync(CACHE+'posters.json',JSON.stringify(ids.map(i=>[i,C.get(i)?.img||R[i].poster_path])));

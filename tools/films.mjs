@@ -2,6 +2,8 @@
 //   TMDB_TOKEN=... node tools/films.mjs pad/naar/letterboxd-export.zip [maximum]
 // Bestaande films houden hun plek: het posterblad van een film volgt uit zijn regelnummer.
 import fs from 'fs';import {Tmdb,readExport} from '../gezien-swiper/data.js';import {norm} from '../gezien-swiper/model.js';
+// Nederlandstalige films krijgen hun Nederlandse titel als t, met de Engelse als o.
+const titel=r=>{const o=r.original_title===r.title?'':r.original_title;return o&&r.original_language==='nl'?{t:o,o:r.title}:{t:r.title,o}};
 const dir=new URL('.',import.meta.url).pathname,CACHE=dir+'.cache/',FILMS=dir+'../gezien-mobiel/films.json',MAX=3996+Math.ceil(Math.max(0,(+process.argv[3]||3996)-3996)/18)*18;
 const t=new Tmdb(process.env.TMDB_TOKEN||''),{watched,watchlist}=await readExport(new Uint8Array(fs.readFileSync(process.argv[2])));
 const F={},add=l=>l.forEach(f=>{if(f.y&&!F[f.id])F[f.id]=f});const all=async(a,fn)=>{const q=[...a];await Promise.all(Array.from({length:20},async()=>{while(q.length)await fn(q.shift()).catch(e=>console.log('fout',e.message))}))};
@@ -27,7 +29,7 @@ await all(ids,async id=>{const r=await t.get('/movie/'+id,{append_to_response:'c
 const ix=new Map(ids.map((x,i)=>[x,i])),pc={};
 const ppl=r=>[...new Set([...r.credits.crew.filter(c=>c.job==='Director'),...r.credits.cast.slice(0,5)].map(c=>c.id))];
 ids.forEach(i=>ppl(R[i]).forEach(x=>pc[x]=(pc[x]||0)+1));
-const out=ids.map(id=>{const r=R[id];return{id,t:r.title,o:r.original_title===r.title?'':r.original_title,y:+(r.release_date||'').slice(0,4),v:r.vote_count,g:r.genres.map(x=>x.id),n:r.original_language,
+const out=ids.map(id=>{const r=R[id];return{id,...titel(r),y:+(r.release_date||'').slice(0,4),v:r.vote_count,g:r.genres.map(x=>x.id),n:r.original_language,
  d:[...new Set(r.credits.crew.filter(c=>c.job==='Director').map(c=>c.name))].slice(0,3),l:(r.origin_country?.length?r.origin_country:r.production_countries.map(c=>c.iso_3166_1)).slice(0,2).map(c=>nl.of(c)).join(', '),m:r.runtime||0,
  c:r.belongs_to_collection?.id||0,p:ppl(r).filter(x=>pc[x]>1),r:r.recommendations.results.map(x=>ix.get(x.id)).filter(x=>x!=null)}});
 out.forEach(f=>f.g=f.g.filter(g=>g!==10770)); // geen 'tv-film'

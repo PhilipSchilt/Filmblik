@@ -21,7 +21,7 @@ Vrienden werken zonder server: een persoonlijke link bevat de naam, geziene film
 
 Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
 
-Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). In Claude zijn er geen accounts.
+Op de website kun je een account maken (naam en wachtwoord). De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
 Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
@@ -44,6 +44,7 @@ Na een paar minuten staat de app op https://philipschilt.github.io/Tinderboxd/. 
 Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `watch`, beide lijsten van TMDB-nummers):
 
     TMDB_TOKEN=... node tools/uitbreiden.mjs smaak.json 900
+    TMDB_TOKEN=... node tools/toevoegen.mjs 961 3083      # losse films op TMDB-nummer
     python3 tools/posters.py
 
 Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
@@ -59,6 +60,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/mobiel.js
     node tests/start.js
     node tests/profiel.js
+    node tests/titels.js
     node tests/zoeken.js
     node tests/swipen.js
     node tests/stijl.js
@@ -67,7 +69,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/overzetten.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met beide bestanden uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql en zoeken.sql uit database/
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
