@@ -43,7 +43,7 @@ export async function begin(x) {
   const { el } = x;
   const list = await fetch('series.json' + x.vers()).then((r) => { if (!r.ok) throw new Error('series'); return r.json(); });
   const at = new Map(list.map((f, i) => [f.id, i]));
-  let S = {}, Q, deck = [], hist = [], tab = 'swipe', part = 'busy', holding = false, shown = null, after = null, info = null, kast = null;
+  let S = {}, Q, deck = [], hist = [], part = 'busy', holding = false, shown = null, after = null, info = null, kast = null;
   const rec = (f) => S[f.id], pick = (f) => rec(f)?.[0] || '';
 
   // ---------- Bewaren: op dit toestel, en bij een account of in Claude ook online ----------
@@ -82,7 +82,7 @@ export async function begin(x) {
     } else if (x.account()) push().catch(() => {});
   }
   addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !x.inTest()) { try { if (merge(JSON.parse(e.newValue))) refresh(); } catch {} } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden ? dirty : !$('#series').hidden) push().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden ? dirty : !$('#series').hidden || x.inList()) push().catch(() => {}); });
   function put(f, o) {
     const r = rec(f) || ['', 0, 0, 0, 0, 0], n = { k: r[0], s: r[2], e: r[3], n: r[4], h: r[5], ...o };
     S[f.id] = [n.k, Math.max(Date.now(), r[1] + 1), n.s, n.e, n.n, n.h ? 1 : 0]; save();
@@ -153,7 +153,7 @@ export async function begin(x) {
     stage.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
     if (i == null) {
       const fil = filtered(), e = el('div', 'empty', fil ? 'Geen series meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle series gehad.');
-      if (!fil) { const b = el('button', 'main', 'Bekijk mijn series'); b.style.marginTop = '18px'; b.onclick = () => show('mine'); e.append(b); }
+      if (!fil) { const b = el('button', 'main', 'Bekijk mijn series'); b.style.marginTop = '18px'; b.onclick = () => x.openList('series'); e.append(b); }
       const seen = list.filter((f) => pick(f) === 'seen'), rest = seen.filter((f) => toRate(f) && fits(f)).length;
       if (seen.length) { const k = el('button', 'kastje'), m = el('p'); m.setAttribute('role', 'status'); k.append($('#skastknop svg').cloneNode(true), el('span', '', 'Bekijk je seriekast')); k.onclick = () => ownKast(k, m); e.append(k, m); }
       if (redo) e.firstChild.textContent = rest ? `Je hebt alle series gehad. ${rest === 1 ? '1 serie heeft' : rest + ' series hebben'} nog geen sterren, omdat je ze oversloeg.` : fil ? 'Al je geziene series met dit filter hebben sterren.' : seen.length ? 'Al je geziene series hebben sterren.' : e.firstChild.textContent;
@@ -258,12 +258,12 @@ export async function begin(x) {
     askAt = performance.now(); $('#sprog').hidden = false; $('#sprog>div').scrollTop = 0; $('#sprog>div').focus({ preventScroll: true });
   }
   let askAt = 0;
-  function closeAsk() { $('#sprog').hidden = true; const t = after; after = null; if (t) t(); else if (tab === 'mine') mine(); else if (redo) draw(); }
+  function closeAsk() { $('#sprog').hidden = true; const t = after; after = null; if (t) t(); else if (x.inList()) mine(); else if (redo) draw(); }
   $('#sgo').onclick = closeAsk;
   // Wie twee keer snel op Gezien tikt, kiest niet per ongeluk iets.
   $('#sprog').addEventListener('click', (e) => { if (performance.now() - askAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#sprog')) closeAsk(); }, true);
 
-  // ---------- Mijn series ----------
+  // ---------- Series in de Videotheek ----------
   // Volgorde, dezelfde keuzes als bij de films. of: de keuze bij een serie, van jezelf of van een vriend. Zonder: laat staan.
   const byName = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true });
   const orders = (of) => ({ title: byName, year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a), stars: (a, b) => (of(b)?.[4] || 0) - (of(a)?.[4] || 0) || (of(b)?.[5] || 0) - (of(a)?.[5] || 0), fav: (a, b) => (of(b)?.[5] || 0) - (of(a)?.[5] || 0) || (of(b)?.[4] || 0) - (of(a)?.[4] || 0) });
@@ -298,22 +298,22 @@ export async function begin(x) {
   // wm: op je watchlist alleen wat op jouw diensten staat, net als bij de films.
   let wm = false;
   function mine() {
-    const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#smine').scrollTop;
+    const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#list').scrollTop;
     document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !find && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
     const hits = find ? list.filter(find).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !find && part === 'busy';
     const kies = !find && part === 'watch', vol = hits.length, m = kies && x.alleenMijn(wm);
-    if (kies && (vol || wm)) x.waarKnop($('#swaar'), wm, x.metWaar((v) => { wm = v; $('#smine').scrollTop = 0; mine(); })); else $('#swaar').replaceChildren();
+    if (kies && (vol || wm)) x.waarKnop($('#swaar'), wm, x.metWaar((v) => { wm = v; $('#list').scrollTop = 0; mine(); })); else $('#swaar').replaceChildren();
     if (m) hits.splice(0, vol, ...hits.filter(x.bijMij));
     if (by) hits.sort(by);
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map((f) => tile(f, !!find))));
     $('#snone').hidden = hits.length > 0;
     $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : m && vol ? 'Niets van je watchlist staat nu op jouw diensten.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
-    $('#smine').scrollTop = y;
+    $('#list').scrollTop = y;
   }
-  document.querySelectorAll('[data-sp]').forEach((b) => (b.onclick = () => { part = b.dataset.sp; $('#sq').value = ''; $('#smine').scrollTop = 0; mine(); }));
-  $('#ssort').onchange = $('#sq').oninput = () => { $('#smine').scrollTop = 0; mine(); };
+  document.querySelectorAll('[data-sp]').forEach((b) => (b.onclick = () => { part = b.dataset.sp; $('#sq').value = ''; $('#list').scrollTop = 0; mine(); }));
+  $('#ssort').onchange = $('#sq').oninput = () => { $('#list').scrollTop = 0; mine(); };
   // ---------- Sterren geven aan geziene series, net als bij de films ----------
   // Een serie die je net sterren gaf, blijft staan tot je van tabblad wisselt, zodat de lijst niet verspringt.
   let rate = 'todo', rated = [];
@@ -331,7 +331,7 @@ export async function begin(x) {
     box.scrollTop = y;
   }
   $('#sraten').onclick = () => { rate = 'todo'; $('#srq').value = ''; $('#srater').hidden = false; rater(true); $('#srclose').focus(); };
-  $('#srclose').onclick = () => { $('#srater').hidden = true; mine(); ($('#sraten').hidden ? $('#sclose') : $('#sraten')).focus({ preventScroll: true }); };
+  $('#srclose').onclick = () => { $('#srater').hidden = true; mine(); ($('#sraten').hidden ? $('#close') : $('#sraten')).focus({ preventScroll: true }); };
   document.querySelectorAll('[data-sr]').forEach((b) => (b.onclick = () => { rate = b.dataset.sr; $('#srq').value = ''; rater(true); }));
   $('#srq').oninput = () => rater(true);
   // ---------- Seriekast: een boxset per gezien seizoen ----------
@@ -437,15 +437,8 @@ export async function begin(x) {
   $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
 
   // ---------- Scherm ----------
-  // Bij het swipen staan bovenin dezelfde knoppen als bij de films, bij Mijn series staat daar Sluiten.
-  const home = () => (tab === 'swipe' ? $('#sfilter') : $('#sclose'));
-  function show(t) {
-    $('#srmode').hidden = $('#sfilter').hidden = t !== 'swipe'; $('#sclose').hidden = t === 'swipe';
-    tab = t; $('#sswipe').hidden = t !== 'swipe'; $('#smine').hidden = t !== 'mine';
-    document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.st === t));
-    if (t === 'swipe') draw(); else mine();
-  }
-  document.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { if (b.dataset.st === 'mine') { $('#sq').value = ''; $('#swaar').open = false; } show(b.dataset.st); }));
+  // Swipen staat onder de knop Series, je eigen lijst in de Videotheek.
+  const home = () => (x.inList() ? $('#close') : $('#sfilter'));
   const SERIES = {
     key: FILTER, q: () => Q, set(q) { Q = q; }, list: () => list, genres: Object.entries(GENRES).map(([k, t]) => [+k, t]).filter(([k]) => list.some((f) => f.g.includes(k))).sort((a, b) => a[1].localeCompare(b[1])), wie: (f) => f.c, free, again: toRate,
     now: (f) => LABEL[pick(f)], info: (f) => detail(at.get(f.id)),
@@ -455,17 +448,19 @@ export async function begin(x) {
   };
   $('#sfilter').onclick = () => { if (!holding) x.filter(SERIES); };
   // Wat er van een ander toestel binnenkomt, verandert niets aan een venster dat openstaat.
-  function refresh() { if (!($('#buddy').hidden && $('#samen').hidden) && $('#sdetail').hidden) x.buddy(); if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
+  function refresh() { if (!($('#buddy').hidden && $('#samen').hidden) && $('#sdetail').hidden) x.buddy(); if (!$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (!$('#series').hidden) draw(); else if (x.inList()) mine(); }
   read();
   if (Q.m) await Promise.race([x.loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
   return {
     // Je koos andere diensten.
     diensten() { if (Q.m) { deck = []; if ($('#fsheet').hidden) refresh(); } },
-    open() { kast?.close(); shown = null; show(tab); sync(); home().focus({ preventScroll: true }); },
+    open() { kast?.close(); shown = null; draw(); sync(); home().focus({ preventScroll: true }); },
+    // Je lijst, op het tabblad Series van de Videotheek.
+    shelf() { kast?.close(); shown = null; $('#sq').value = ''; $('#swaar').open = false; mine(); sync(); },
     // De ratingmodus ging aan of uit.
     mode() { later.clear(); if (!x.rmode()) hist = hist.filter((h) => !h.redo); refresh(); },
     // Testmodus aan of uit: andere lijst.
-    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; wm = false; },
+    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; wm = false; },
     refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
@@ -480,8 +475,8 @@ export async function begin(x) {
       }
       if (!$('#sdetail').hidden) { if (esc) $('#sdclose').click(); return true; }
       if (!$('#srater').hidden) { if (esc) $('#srclose').click(); return true; }
-      if (tab === 'mine') { if (esc) show('swipe'); return true; }
-      if (back && hist.length) undo(); else if (esc) $('#sclose').click();
+      if (x.inList()) { if (esc) $('#close').click(); return true; }
+      if (back && hist.length) undo(); else if (esc && !back) x.leave();
       if (esc || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return true;
       const a = { ArrowRight: 'seen', ArrowLeft: 'no', ArrowUp: 'watch', ArrowDown: 'skip' }[e.key];
       if (a) { e.preventDefault(); act(a); } else if (e.key.toLowerCase() === 'z') undo();
