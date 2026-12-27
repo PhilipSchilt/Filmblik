@@ -9,21 +9,21 @@ MAAT, NAAST = 192, 8
 # groep: [sleutel, naam, TMDB-nummer van de film, links, boven, breedte], in honderdsten van de posterbreedte.
 FIGUREN = {
     'Animatie': [
-        ('shrek', 'Shrek', 809, 12, 28, 48), ('kat', 'De Gelaarsde Kat', 315162, 25, 15, 58), ('minion', 'Minion Kevin', 211672, 30, 60, 42), ('sulley', 'Sulley', 585, 45, 42, 46),
-        ('mike', 'Mike', 585, 37, 94, 48), ('woody', 'Woody', 862, 2, 56, 42), ('buzz', 'Buzz Lightyear', 862, 40, 21, 35), ('remy', 'Remy', 2062, 35, 17, 38),
-        ('stitch', 'Stitch', 11544, 40, 79, 42), ('tandloos', 'Tandloos', 10191, 0, 75, 54), ('po', 'Po', 9502, 20, 38, 44), ('simba', 'Simba', 8587, 23, 3, 52),
-        ('sonic', 'Sonic', 454626, 33, 48, 38), ('geest', 'De Geest', 812, 8, 52, 40), ('chihiro', 'Chihiro', 129, 46, 85, 46), ('olaf', 'Olaf', 109445, 35, 27, 33)],
+        ('shrek', 'Shrek', 809, 15.1, 34, 40.8), ('kat', 'De Gelaarsde Kat', 315162, 24.4, 17.9, 58), ('minion', 'Minion Kevin', 211672, 29.6, 62.1, 42), ('sulley', 'Sulley', 585, 42.7, 43.4, 46),
+        ('mike', 'Mike', 585, 32.7, 93, 48), ('woody', 'Woody', 862, 1.4, 55.8, 39.9), ('buzz', 'Buzz Lightyear', 862, 43.9, 21.7, 31.5), ('remy', 'Remy', 2062, 33.1, 15.5, 38),
+        ('stitch', 'Stitch', 11544, 41.1, 76.3, 35.7), ('tandloos', 'Tandloos', 10191, 0, 75.3, 40.5), ('po', 'Po', 9502, 20.7, 40.9, 41.8), ('simba', 'Simba', 8587, 29.2, 3, 52),
+        ('sonic', 'Sonic', 454626, 33, 49.9, 38), ('geest', 'De Geest', 812, 7.8, 51.8, 34), ('chihiro', 'Chihiro', 129, 46, 83.6, 41.4), ('olaf', 'Olaf', 109445, 39, 28.7, 33)],
     'Superhelden': [
-        ('deadpool', 'Deadpool', 293660, 30, 27, 46), ('spiderman', 'Spider-Man', 315635, 4, 46, 42), ('batman', 'Batman', 414906, 29, 6, 42), ('ironman', 'Iron Man', 1726, 16, 0, 46),
-        ('wonderwoman', 'Wonder Woman', 297762, 33, 3, 40), ('blackpanther', 'Black Panther', 284054, 31, 5, 38), ('harley', 'Harley Quinn', 495764, 21, 19, 60), ('incredible', 'Mr. Incredible', 9806, 29, 29, 36)],
+        ('deadpool', 'Deadpool', 293660, 28.4, 24.7, 46), ('spiderman', 'Spider-Man', 315635, 2.7, 47.3, 37.8), ('batman', 'Batman', 414906, 29, 5.2, 42), ('ironman', 'Iron Man', 1726, 11.4, 0, 46),
+        ('wonderwoman', 'Wonder Woman', 297762, 36.2, 5, 36), ('blackpanther', 'Black Panther', 284054, 33.9, 3.3, 32.3), ('harley', 'Harley Quinn', 495764, 18.6, 22, 60), ('incredible', 'Mr. Incredible', 9806, 32.6, 31.9, 32.4)],
     'Griezels': [
-        ('pennywise', 'Pennywise', 474350, 42, 38, 50), ('orlok', 'Graaf Orlok', 653, 41, 17, 56), ('kong', 'King Kong', 254, 31, 14, 46), ('stripe', 'Stripe', 927, 33, 4, 42),
-        ('emily', 'Emily', 3933, 56, 21, 34), ('beetlejuice', 'Beetlejuice', 4011, 37, 31, 30), ('terminator', 'The Terminator', 218, 27, 6, 54), ('mask', 'The Mask', 854, 43, 43, 55)],
+        ('pennywise', 'Pennywise', 474350, 37, 35.5, 55), ('orlok', 'Graaf Orlok', 653, 38, 36, 62), ('kong', 'King Kong', 254, 37.2, 11.9, 39.1), ('stripe', 'Stripe', 927, 34.3, 0.6, 42),
+        ('emily', 'Emily', 3933, 59.4, 20.3, 27.2), ('beetlejuice', 'Beetlejuice', 4011, 41.5, 31.6, 24), ('terminator', 'The Terminator', 218, 27, 6, 54), ('mask', 'The Mask', 854, 64, 49, 36)],
     'Filmhelden': [
-        ('harry', 'Harry Potter', 671, 31, 42, 46), ('jack', 'Jack Sparrow', 22, 37, 23, 40), ('neo', 'Neo', 603, 40, 8, 30), ('maximus', 'Maximus', 98, 35, 33, 32),
-        ('mia', 'Mia Wallace', 680, 17, 48, 42), ('bruid', 'De Bruid', 24, 56, 6, 34), ('amelie', 'Amélie', 194, 25, 16, 62), ('holly', 'Holly Golightly', 164, 13, 0, 38),
-        ('kevin', 'Kevin', 771, 26, 39, 52), ('paddington', 'Paddington', 116149, 20, 41, 62), ('matilda', 'Matilda', 10830, 42, 35, 58), ('furiosa', 'Furiosa', 76341, 30, 71, 42),
-        ('blondie', 'Blondie', 429, 27, 0, 42), ('aragorn', 'Aragorn', 122, 21, 29, 48), ('cruella', 'Cruella', 337404, 33, 0, 32), ('bella', 'Bella Baxter', 792307, 33, 35, 40)],
+        ('harry', 'Harry Potter', 671, 28.7, 43.4, 46), ('jack', 'Jack Sparrow', 22, 38.4, 20.4, 34), ('neo', 'Neo', 603, 42.5, 8.8, 25.5), ('maximus', 'Maximus', 98, 37.4, 33.8, 30.4),
+        ('mia', 'Mia Wallace', 680, 14.9, 48, 42), ('bruid', 'De Bruid', 24, 58.9, 5.8, 28.9), ('amelie', 'Amélie', 194, 23.1, 14.8, 62), ('holly', 'Holly Golightly', 164, 15.5, 1.7, 32.3),
+        ('kevin', 'Kevin', 771, 26, 38, 52), ('paddington', 'Paddington', 116149, 18.8, 42.9, 62), ('matilda', 'Matilda', 10830, 51.9, 39.6, 46.4), ('furiosa', 'Furiosa', 76341, 24.5, 73.9, 46.2),
+        ('blondie', 'Blondie', 429, 28.1, 0.2, 39.9), ('aragorn', 'Aragorn', 122, 16.4, 28.8, 45.6), ('cruella', 'Cruella', 337404, 32.4, 1.6, 32), ('bella', 'Bella Baxter', 792307, 31.4, 34.2, 40)],
 }
 
 
