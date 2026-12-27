@@ -1,7 +1,7 @@
 // Series: een eigen onderdeel naast de films, met een eigen lijst (series.json) en eigen keuzes ('gezien-series').
 // index.html geeft in begin() mee wat gedeeld is. TMDB-nummers van series en films overlappen, dus de keuzes blijven gescheiden.
 //
-// series.json, per serie: id (TMDB), i (IMDb), t, o, y (eerste jaar), e (laatste jaar, 0 = loopt nog), v (stemmen), g, n, l (land),
+// series.json, per serie: id (TMDB), i (IMDb), t, o, y (eerste jaar), e (laatste jaar, 0 = loopt nog), v (stemmen), b (Nederlandse series: stemmen waarmee de app rekent), g, n, l (land),
 //   c (makers), s (uitgezonden afleveringen per seizoen), m (minuten), r (lijkt op, plekken in series.json).
 //   De posters staan op volgorde in s/: alleen achteraan toevoegen.
 // Keuzes: { id: [keuze, tijd, seizoen, aflevering, sterren, hartje] }. Seizoen en aflevering: tot en met daar gezien. Seizoen 0 = onbekend.
@@ -10,6 +10,7 @@ const LABEL = { seen: 'Gezien', watch: 'Watchlist', no: 'Niet gezien', skip: 'We
 const GENRES = { 10759: 'Actie en avontuur', 16: 'Animatie', 35: 'Komedie', 80: 'Misdaad', 99: 'Documentaire', 18: 'Drama', 10751: 'Familie', 10762: 'Kinderen', 9648: 'Mysterie', 10764: 'Reality', 10765: 'Sciencefiction en fantasy', 10766: 'Soap', 10768: 'Oorlog en politiek', 37: 'Western' };
 const MONTH = 30 * 864e5;
 const count = (n) => n + (n === 1 ? ' aflevering' : ' afleveringen');
+const votes = (f) => f.b || f.v;
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
 
 // ---------- Hoe ver ben je? ----------
@@ -92,7 +93,7 @@ export async function begin(x) {
     const like = new Map(), taste = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
     for (const f of list) { const k = pick(f), w = k === 'seen' || k === 'watch' ? 1 : k === 'no' ? -.4 : 0; if (w) { f.r.forEach((i) => add(like, i, w)); f.g.forEach((g) => add(taste, g, w)); } }
     const last = [...deck, ...hist.slice(-3).map((h) => h.i)].map((i) => list[i]);
-    const score = (f, i) => Math.log(f.v + 1) + .5 * Math.max(-2, Math.min(3, like.get(i) || 0)) + .6 * Math.tanh(f.g.reduce((s, g) => s + (taste.get(g) || 0), 0) / 10)
+    const score = (f, i) => Math.log(votes(f) + 1) + .5 * Math.max(-2, Math.min(3, like.get(i) || 0)) + .6 * Math.tanh(f.g.reduce((s, g) => s + (taste.get(g) || 0), 0) / 10)
       - .25 * last.reduce((s, o) => s + o.g.filter((g) => f.g.includes(g)).length / (f.g.length || 1), 0);
     return list.map((f, i) => [f, i]).filter(([f, i]) => free(f) && !deck.includes(i)).map(([f, i]) => [score(f, i), i]).sort((a, b) => b[0] - a[0]).slice(0, n).map((a) => a[1]);
   }
@@ -234,7 +235,7 @@ export async function begin(x) {
   // ---------- Mijn series ----------
   // Volgorde, dezelfde keuzes als bij de films. of: de keuze bij een serie, van jezelf of van een vriend. Zonder: laat staan.
   const byName = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true });
-  const orders = (of) => ({ title: byName, year: (a, b) => b.y - a.y || b.v - a.v, pop: (a, b) => b.v - a.v, stars: (a, b) => (of(b)?.[4] || 0) - (of(a)?.[4] || 0) || (of(b)?.[5] || 0) - (of(a)?.[5] || 0), fav: (a, b) => (of(b)?.[5] || 0) - (of(a)?.[5] || 0) || (of(b)?.[4] || 0) - (of(a)?.[4] || 0) });
+  const orders = (of) => ({ title: byName, year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a), stars: (a, b) => (of(b)?.[4] || 0) - (of(a)?.[4] || 0) || (of(b)?.[5] || 0) - (of(a)?.[5] || 0), fav: (a, b) => (of(b)?.[5] || 0) - (of(a)?.[5] || 0) || (of(b)?.[4] || 0) - (of(a)?.[4] || 0) });
   const matches = (q) => { const words = q.trim().split(/\s+/).map(norm).filter(Boolean); return words.length ? (f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); } : null; };
   const PARTS = { busy: 'Bezig', done: 'Klaar', watch: 'Watchlist', no: 'Niet gezien' };
   const parts = () => {
@@ -265,7 +266,7 @@ export async function begin(x) {
     const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#smine').scrollTop;
     document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !find && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
-    const hits = find ? list.filter(find).sort((a, b) => b.v - a.v) : p[part], asRows = !find && part === 'busy';
+    const hits = find ? list.filter(find).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !find && part === 'busy';
     if (by) hits.sort(by);
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map(tile)));
@@ -322,7 +323,7 @@ export async function begin(x) {
   }
   function friend(box, p, top) {
     if (top) { kast?.close(); sync(); palFind = ''; }
-    const r = (f) => p.r[f.id], l = [...list].sort((a, b) => b.v - a.v), seen = l.filter((f) => r(f)?.[0] === 'seen');
+    const r = (f) => p.r[f.id], l = [...list].sort((a, b) => votes(b) - votes(a)), seen = l.filter((f) => r(f)?.[0] === 'seen');
     const sets = { busy: seen.filter((f) => !done(f, r(f))), done: seen.filter((f) => done(f, r(f))), watch: l.filter((f) => r(f)?.[0] === 'watch') };
     if (top) palPart = Object.keys(sets).find((k) => sets[k].length) || 'busy';
     const knop = el('button', 'kastje'), msg = el('p'), tabs = el('div', 'tabs'), rows = el('ul', 'srows'), tools = el('div', 'tools'), q = el('input'), by = el('select');

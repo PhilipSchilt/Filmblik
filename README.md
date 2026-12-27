@@ -73,6 +73,8 @@ Series ophalen of verversen (nieuwe seizoenen). Bestaande series houden hun plek
     TMDB_TOKEN=... node tools/series.mjs 256
     python3 tools/seriesposters.py
 
+Daarbovenop staan er altijd 30 Nederlandse series in (`NL` in `series.mjs`). TMDB-stemmen onderschatten die, dus ze hebben een `b`: het aantal stemmen waarmee de app rekent, net als bij Nederlandse films. Zo komen ze bij het swipen tussen de bekende series door in plaats van helemaal achteraan.
+
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
 Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
