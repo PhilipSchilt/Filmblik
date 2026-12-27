@@ -55,7 +55,7 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .saved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:60px;background:#000000a6;font-size:27px;font-weight:500;animation:in .1s ease-out}
 .saved svg{width:112px;height:112px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pop .24s cubic-bezier(.2,1.5,.5,1)}
 @keyframes in{from{opacity:0}}@keyframes pop{from{transform:scale(.4)}}
-.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--dim)}
+.empty{position:absolute;inset:0;bottom:96px;overflow:auto;display:grid;place-content:safe center;text-align:center;padding:24px;color:var(--dim)}
 .sheet{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 /* Balk onderin. Schermen uit de balk (.page) laten hem staan; de rest, en alles boven het welkomstscherm (.vol), bedekt hem. */
 #nav{flex:none;height:var(--nav);display:flex;justify-content:center;border-top:1px solid var(--line)}
@@ -74,7 +74,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
-.kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
+.kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
@@ -98,6 +98,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 /* Sterren en hartjes */
 #rmode{flex:none;width:44px;padding:0;display:grid;place-items:center}#rmode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#rmode[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onink)}#rmode[aria-pressed=true] svg{fill:currentColor}
+/* Geen kaart: alleen Terug, onderaan */
+#stage:has(.empty) #acts{bottom:0!important}#stage:has(.empty) #acts [data-a]{display:none}
+/* Opnieuw langs geziene films: alleen Terug, Overslaan en Sterren */
+#acts svg.r{display:none}.redo #acts svg.r{display:block}.redo #acts button:has(.r) svg:not(.r),.redo #acts [data-a=watch],.redo #acts [data-a=skip]{display:none}.redo #acts [data-a=seen] svg{fill:currentColor}
 #rtip{position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
 .stars{display:flex}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
 .heart{width:44px}.heart svg{width:25px;height:25px}.heart[aria-pressed=true] svg{fill:var(--heart)}.give{display:flex;align-items:center;margin:0 0 16px -4px}
@@ -173,9 +177,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
   <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken (Backspace)" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
-  <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien" data-l="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <button class="big" data-a="no" aria-label="Niet gezien" title="Niet gezien" data-l="Niet gezien"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg><svg class="r" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M19 5l-7 7 7 7"/></svg></button>
   <button data-a="watch" aria-label="Op watchlist" title="Op watchlist" data-l="Watchlist"><svg class="t" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg><svg class="l" viewBox="0 0 24 24"><path d="M20.300 13.200A8.700 8.700 0 1 0 13.200 20.300M11.700 6.500V12l-3.400 1.600M18.500 15.500v6M15.500 18.500h6"/></svg></button>
-  <button class="big" data-a="seen" aria-label="Gezien" title="Gezien" data-l="Gezien"><svg class="t" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><svg class="l" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4.6C6.6 4.6 2.5 8.6 .8 12c1.7 3.4 5.8 7.4 11.2 7.4S21.5 15.4 23.2 12C21.5 8.600 17.400 4.600 12 4.600zM12 16.600a4.600 4.600 0 1 1 0-9.200 4.600 4.600 0 0 1 0 9.200zM12 14.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z"/></svg></button>
+  <button class="big" data-a="seen" aria-label="Gezien" title="Gezien" data-l="Gezien"><svg class="t" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg><svg class="l" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 4.6C6.6 4.6 2.5 8.6 .8 12c1.7 3.4 5.8 7.4 11.2 7.4S21.5 15.4 23.2 12C21.5 8.600 17.400 4.600 12 4.600zM12 16.600a4.600 4.600 0 1 1 0-9.200 4.600 4.600 0 0 1 0 9.200zM12 14.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z"/></svg><svg class="r" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button>
   <button data-a="skip" aria-label="Weet niet" title="Weet niet" data-l="Weet niet"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.6 3.6 0 1 1 5.4 3.1c-1.3.8-1.9 1.4-1.9 2.9M12 19.2v.1"/></svg></button>
  </div>
 </div></main>
@@ -549,16 +553,30 @@ function card(i, back) {
   txt.append(h, el('p', '', f.d.join(' & ')), el('p', '', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')));
   c.append(bg, pic, txt);
   if (back) c.setAttribute('aria-hidden', 'true');
-  else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, LABEL[a]));
+  else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, redo && REDO[a]?.[0] || LABEL[a]));
     const m = el('button', 'more');
     m.setAttribute('aria-label', 'Meer over ' + f.t); m.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
     txt.append(m); drag(c, i);
   }
   return c;
 }
+// Alles gehad en de ratingmodus staat aan: dan swipe je opnieuw door je geziene films zonder sterren, bekendste eerst.
+// Rechts opent de sterren, links slaat even over. later: wat je oversloeg, tot je de app opnieuw opent of de modus aanzet.
+let redo = false;
+const later = new Set(), REDO = { seen: ['Sterren', 'Sterren geven'], no: ['Overslaan', 'Even overslaan'] };
+const toRate = (f) => now(f.id) === 'seen' && !rated(f.id)[0];
+const reswipe = (n) => films.map((f, i) => [f, i]).filter(([f, i]) => toRate(f) && !later.has(f.id) && fits(f) && !deck.includes(i)).sort(([a], [b]) => votes(b) - votes(a)).slice(0, n).map(([, i]) => i);
+function setRedo() {
+  const was = redo;
+  redo = rmode && !deck.some((i) => free(films[i])) && !films.some((f) => free(f) && fits(f));
+  if (was === redo) return;
+  document.body.classList.toggle('redo', redo);
+  for (const a in REDO) { const b = $(`#acts [data-a=${a}]`); b.dataset.l = redo ? REDO[a][0] : LABEL[a]; b.title = redo ? REDO[a][1] : LABEL[a]; b.setAttribute('aria-label', b.title); }
+}
 function draw() {
-  deck = deck.filter((i) => free(films[i]));
-  const next = best(6);
+  const was = redo; setRedo();
+  deck = deck.filter((i) => (redo ? toRate(films[i]) && !later.has(films[i].id) : free(films[i])));
+  const next = redo ? reswipe(6) : best(6);
   while (deck.length < 2 && next.length) deck.push(next.shift());
   const st = $('#stage'), [i, n] = deck;
   if (shown !== null && lib == null && shown !== i) closeInfo();
@@ -569,8 +587,13 @@ function draw() {
     // Klaar met swipen: de filmkast staat dan meteen op het startscherm.
     const all = mine('seen');
     if (all.length) { const k = el('button', 'kastje'), m = el('p'); m.setAttribute('role', 'status'); k.append($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk je filmkast')); k.onclick = () => openKast(k, (t) => (m.textContent = t), all); e.append(k, m); }
+    // Met de ratingmodus kun je nog een keer langs je geziene films.
+    const rest = films.filter((f) => toRate(f) && fits(f)).length;
+    if (redo) e.firstChild.textContent = rest ? `Je hebt alle films gehad. ${rest === 1 ? '1 film heeft' : rest + ' films hebben'} nog geen sterren, omdat je ze oversloeg.` : filtered ? 'Al je geziene films met dit filter hebben sterren.' : all.length ? 'Al je geziene films hebben sterren.' : e.firstChild.textContent;
+    if (rest) { const b = el('button', filtered ? 'main' : 'alt', redo ? 'Nog een keer langs deze films' : 'Swipe opnieuw en geef sterren'); b.id = 'redo'; b.style.marginTop = '10px'; b.onclick = () => { later.clear(); if (rmode) draw(); else $('#rmode').click(); }; (e.querySelector('.main') || e.firstChild).after(b); }
     st.append(e);
   } else {
+    if (redo && !was) tip('Alles gehad. Nu langs je geziene films: rechts is sterren geven, links is even overslaan.', 6000);
     const fly = st.querySelector('.fly'), top = card(i);
     fly ? fly.before(top) : st.append(top);
     if (n != null) top.before(card(n, true));
@@ -582,7 +605,7 @@ function draw() {
   $('#filter').textContent = n2 ? `Filter (${n2})` : 'Filter'; $('#filter').classList.toggle('on', n2 > 0);
 }
 // Schuin omlaag telt als zijwaarts: alleen (bijna) recht omlaag is 'weet niet'.
-const dirOf = (x, y) => (Math.abs(x) * (y > 0 ? 2.2 : 1) > Math.abs(y) ? (x > 0 ? 'seen' : 'no') : y < 0 ? 'watch' : 'skip');
+const dirOf = (x, y) => (Math.abs(x) * (y > 0 ? 2.2 : 1) > Math.abs(y) ? (x > 0 ? 'seen' : 'no') : redo ? '' : y < 0 ? 'watch' : 'skip');
 function drag(c, i) {
   let x, y, dx, dy, t0, pid = null, tap = false;
   // Tikken opent de informatie. Via 'click', zodat dezelfde tik niet meteen iets op het nieuwe scherm raakt.
@@ -604,7 +627,8 @@ function drag(c, i) {
     if (e.pointerId !== pid) return;
     pid = null;
     const n = Math.max(Math.abs(dx), Math.abs(dy));
-    if (e.type === 'pointerup' && (n > 85 || (n > 35 && n / (e.timeStamp - t0) > .5))) return act(dirOf(dx, dy));
+    const a = dirOf(dx, dy);
+    if (a && e.type === 'pointerup' && (n > 85 || (n > 35 && n / (e.timeStamp - t0) > .5))) return act(a);
     tap = e.type === 'pointerup' && n < 8;
     c.classList.add('home'); c.classList.remove('drag'); c.style.transform = '';
     c.querySelectorAll('.stamp').forEach((s) => (s.style.opacity = 0));
@@ -688,7 +712,7 @@ let holding = false;
 const HOLD = 450;
 function act(a) {
   const i = deck[0];
-  if (i == null || holding) return;
+  if (i == null || holding || (redo && !REDO[a])) return;
   closeInfo();
   const f = films[i], c = $('#stage .card:not(.back):not(.fly)'), [x, y] = { seen: [1, 0], no: [-1, 0], watch: [0, -1], skip: [0, 1] }[a];
   c.classList.remove('home'); c.classList.add('fly'); void c.offsetWidth;
@@ -708,6 +732,12 @@ function act(a) {
     c.append(v);
     setTimeout(leave, HOLD);
   } else { c.querySelector('.' + a).style.opacity = 1; leave(); }
+  if (redo) {
+    hist.push({ i, r: rated(f.id) }); later.add(f.id);
+    deck.shift(); draw();
+    if (a === 'seen') askRate(i);
+    return;
+  }
   hist.push({ i, w: S.w });
   if (a !== 'skip') learn(feats(i), a === 'seen' ? 1 : 0);
   put(f, a);
@@ -745,25 +775,28 @@ function giver(f, done) {
   paint();
   return { row, heart };
 }
-// Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. De keuze geldt op dit toestel.
+// Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. Heb je alles gehad, zie setRedo. De keuze geldt op dit toestel.
 let rmode = !!store('gezien-raten'), rateDone = null, rateAt = 0, tipT;
 const paintMode = () => $('#rmode').setAttribute('aria-pressed', rmode);
 paintMode();
 $('#rmode').onclick = () => {
   rmode = !rmode; try { rmode ? localStorage.setItem('gezien-raten', 1) : localStorage.removeItem('gezien-raten'); } catch {}
-  paintMode();
-  const t = $('#rtip'); t.textContent = rmode ? 'Ratingmodus aan: geef sterren na elke geziene film' : 'Ratingmodus uit'; t.hidden = false;
-  clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), 2600);
+  paintMode(); closeInfo();
+  tip(rmode ? 'Ratingmodus aan: geef sterren na elke geziene film' : 'Ratingmodus uit', 2600);
+  later.clear(); if (!rmode) hist = hist.filter((h) => !h.r);
+  draw();
 };
+function tip(text, ms) { const t = $('#rtip'); t.textContent = text; t.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), ms); }
 function askRate(i, done) {
   const f = films[i], t = el('div'), label = () => { const [n, h] = rated(f.id); $('#rgo').textContent = n || h ? 'Verder' : 'Overslaan'; }, g = giver(f, label);
   $('#rtip').hidden = true;
   t.append(el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')));
   g.heart.append(el('span', '', 'Favoriet')); label();
   $('#rwhat').replaceChildren(poster(i), t); $('#rstars').replaceChildren(g.row); $('#rbtns').replaceChildren(g.heart, $('#rgo'));
+  if (redo) later.add(f.id);
   rateDone = done; rateAt = performance.now(); $('#rate').hidden = false; $('#rate>div').focus({ preventScroll: true });
 }
-function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (done) setTimeout(done, 120); }
+function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (redo) draw(); if (done) setTimeout(done, 120); }
 $('#rgo').onclick = closeRate;
 // Wie twee keer snel op Gezien tikt, geeft niet per ongeluk een ster.
 $('#rate').addEventListener('click', (e) => { if (performance.now() - rateAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#rate')) closeRate(); }, true);
@@ -771,7 +804,7 @@ function undo() {
   if (holding) return;
   const h = hist.pop();
   if (!h) return;
-  S.w = h.w; put(films[h.i], '');
+  if (h.r) { later.delete(films[h.i].id); rate(films[h.i], ...h.r); } else { S.w = h.w; put(films[h.i], ''); }
   deck = [h.i, ...deck.filter((i) => i !== h.i)].slice(0, 2);
   draw();
 }
@@ -833,7 +866,7 @@ function startTest() {
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
   S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] };
-  deck = []; hist = [];
+  deck = []; hist = []; later.clear();
   $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false; document.body.classList.add('test');
   $('#lbsteps').hidden = true; $('#haslb').setAttribute('aria-expanded', false); $('#welcome').scrollTop = 0; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = ''));
   rebuild(); draw(); $('#nolb').focus();
@@ -842,7 +875,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear();
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -868,7 +901,8 @@ const TOUR = [
 ];
 let tourDue = false, tourAt = -1, tourBack = 0, tourT;
 const tourSkip = () => { try { return !!localStorage.getItem('gezien-tour'); } catch { return false; } }, tourSeen = () => { try { return !!sessionStorage.getItem('gezien-tour'); } catch { return false; } };
-const tourStops = () => TOUR.filter(([q, , , l]) => l ? q !== '#raten' || mine('seen').length : $(q).offsetParent);
+// Zonder kaart, of als je opnieuw langs geziene films swipet, klopt de uitleg over swipen niet.
+const tourStops = () => TOUR.filter(([q, , , l]) => l ? q !== '#raten' || mine('seen').length : q !== '#acts' || ($('.card') && !redo));
 // Staat er iets anders open, zoals het startscherm of een vriendenlink, dan wacht de rondleiding.
 const tourWaits = () => !films.length || holding || document.hidden || $('#kast') || $('.card.drag') || !$('#rate').hidden || !$('#info').hidden || !$('#lib').hidden || [...document.querySelectorAll('.sheet')].some((e) => !e.hidden && !(tourAt >= 0 && e.id === 'list'));
 function watchTour() {
@@ -1320,7 +1354,7 @@ function filters() {
     li.append(b); return li;
   }));
   if (!hits.length) { const li = el('li'); li.append(el('p', '', 'Geen regisseur gevonden in deze selectie van films.')); $('#dirs').append(li); }
-  const n = films.filter((f) => free(f) && fits(f)).length;
+  const n = films.filter((f) => free(f) && fits(f)).length || (rmode ? films.filter((f) => toRate(f) && fits(f)).length : 0);
   $('#fgo').textContent = n ? `Toon ${n} ${n === 1 ? 'film' : 'films'}` : 'Geen films over'; $('#fgo').disabled = !n;
 }
 // Zoeken op titel, los van het filter. Een nieuwe film komt bovenop om te swipen, een film die je al had opent met je keuze.
@@ -1631,7 +1665,7 @@ function rater(top) {
 document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { R.tab = b.dataset.r; rater(true); }));
 $('#rq').oninput = () => rater(true);
 $('#raten').onclick = () => { R.tab = 'todo'; $('#rq').value = ''; $('#rater').hidden = false; rater(true); $('#rclose').focus(); };
-$('#rclose').onclick = () => { $('#rater').hidden = true; list(); ($('#raten').hidden ? $('#close') : $('#raten')).focus(); };
+$('#rclose').onclick = () => { $('#rater').hidden = true; list(); draw(); ($('#raten').hidden ? $('#close') : $('#raten')).focus(); };
 // ---------- Vrienden zoeken ----------
 let everyone = null, adding = new Set();
 async function openPeople() {
