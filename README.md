@@ -31,7 +31,7 @@ Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html
 
 Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.js`): kies een of meer vrienden en zie welke films of series jullie allemaal op de watchlist hebben, en daaronder wat sommigen willen zien en niemand van jullie nog heeft gezien.
 
-Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in Mijn films en Mijn series gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in Mijn films en Mijn series gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard), Filmhuis-stijl of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb` en `.fh`. De Filmhuis-stijl haalt scherpe posters en filmbeelden rechtstreeks van image.tmdb.org; welke dat zijn staat in `beeld.json` (`tools/beeld.mjs`, op volgorde van `films.json` en `series.json`). Laden ze niet, dan zie je de posterbladen.
 
 De website is te installeren als app (`manifest.json`): op Android via een knop onder Instellingen, op een iPhone via Deel > Zet op beginscherm. De app opent dan zonder adresbalk en heeft het icoon uit `icon-192.png` en `icon-512.png`. Op een iPhone heeft de app een eigen opslag, los van Safari, dus daar log je opnieuw in. De terugknop van Android sluit eerst wat open staat (`CloseWatcher` in `index.html`). Komt er een nieuw soort scherm bij dat geen `.sheet` is, zet het dan in `LAGEN`.
 
@@ -83,9 +83,10 @@ Hetzelfde geldt voor oude comedy's en klassiekers. Die staan met de hand in `BEK
 
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
-Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
+Werk daarna altijd de beschrijvingen en beelden bij, want die staan in dezelfde volgorde:
 
     TMDB_TOKEN=... node tools/info.mjs
+    TMDB_TOKEN=... node tools/beeld.mjs
 
 Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en je export nooit in de repository.
 

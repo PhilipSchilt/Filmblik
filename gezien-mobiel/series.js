@@ -121,7 +121,7 @@ export async function begin(x) {
   }
   function small(e, i) {
     const k = Math.floor(i / 256), n = rows(k);
-    Object.assign(e.style, { backgroundImage: `url(${klein(k)})`, backgroundSize: `1600% ${n * 100}%`, backgroundPosition: `${(i % 16) * 100 / 15}% ${n > 1 ? Math.floor(i % 256 / 16) * 100 / (n - 1) : 0}%` });
+    x.scherp(e, i, `url(${klein(k)})`, `1600% ${n * 100}%`, 's'); Object.assign(e.style, { backgroundPosition: `${(i % 16) * 100 / 15}% ${n > 1 ? Math.floor(i % 256 / 16) * 100 / (n - 1) : 0}%` });
     return e;
   }
   const years = (f) => (f.e === f.y ? String(f.y) : `${f.y}–${f.e || 'nu'}`);
@@ -137,7 +137,7 @@ export async function begin(x) {
     const f = list[i], c = el('div', 'card' + (back ? ' back' : '')), bg = el('div', 'bg'), t = el('div', 'txt'), h = el('h2', '', f.t + ' ');
     h.append(el('span', '', years(f))); bg.append(poster(i));
     t.append(h, el('p', '', f.c.join(' & ') || f.l), el('p', '', `${seasons(f)}, ${count(total(f))}`));
-    c.append(bg, poster(i), t);
+    c.append(bg, x.still(i, 's'), poster(i), t);
     if (back) { c.setAttribute('aria-hidden', 'true'); return c; }
     for (const a in LABEL) c.append(el('div', 'stamp ' + a, redo && REDO[a]?.[0] || LABEL[a]));
     const m = el('button', 'more');
@@ -290,7 +290,7 @@ export async function begin(x) {
   // label: zet er ook op wat je had gekozen.
   function tile(f, label) {
     const i = at.get(f.id), b = small(el('button'), i), r = rec(f);
-    b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? `, ${x.num(r[4])} sterren` : '') + (r[5] ? ', favoriet' : '') : '')); b.onclick = () => open(i);
+    b.dataset.i = i; b.dataset.t = f.t; b.dataset.o = `${years(f)}, ${seasons(f)}`; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? `, ${x.num(r[4])} sterren` : '') + (r[5] ? ', favoriet' : '') : '')); b.onclick = () => open(i);
     if (r?.[0] === 'seen' && (r[4] || r[5])) { const s = el('span', 'badge'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); b.append(s); }
     else if (label && LABEL[r?.[0]]) { b.append(el('span', 'badge', LABEL[r[0]])); b.setAttribute('aria-label', `${b.title}, ${LABEL[r[0]].toLowerCase()}`); }
     return b;
@@ -410,7 +410,7 @@ export async function begin(x) {
     shown = i; outside = out;
     let pals = known(f);
     x.palsReady().then(() => { if (shown === i && pals.isConnected) { const n = known(f); pals.replaceWith(n); pals = n; } });
-    h.append(el('span', '', years(f))); art.append(poster(i)); hero.append(art, $('#sdclose')); hero.onclick = (e) => { if (!e.target.closest('button')) $('#sdclose').click(); };
+    h.append(el('span', '', years(f))); art.append(poster(i), x.still(i, 's')); hero.append(art, $('#sdclose')); hero.onclick = (e) => { if (!e.target.closest('button')) $('#sdclose').click(); };
     tags.append(...f.g.filter((g) => GENRES[g]).map((g) => el('span', '', GENRES[g])));
     const paint = () => {
       const k = pick(f);

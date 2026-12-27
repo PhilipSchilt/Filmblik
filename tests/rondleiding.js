@@ -31,7 +31,7 @@ const lijst={d:Object.fromEntries(V.slice(0,20).map((f,i)=>[f.id,['seen',i+1]]))
  // alles gehad: geen uitleg over swipen, wel de rest
  (async()=>{const p=await open({'gezien-v1':{d:Object.fromEntries(V.map((f,i)=>[f.id,[i<20?'seen':'no',i+1]]))}},undefined,'.empty button');await p.click('#jno');await aan(p);assert.equal(await kop(p),ALLES[1]);assert.equal(await p.textContent('#tn'),'1 van 3');await past(p,'alles gehad')})(),
  // elke stap past, in beide stijlen en op elk formaat
- ...[['lb',390,760],['',390,760],['lb',320,568],['',320,568],['lb',834,1194],['lb',1200,800],['',1200,800]].map(async([st,w,h])=>{const n=`${st||'tinder'}-${w}`,p=await open({'gezien-v1':lijst,'gezien-stijl':st},{viewport:{width:w,height:h},deviceScaleFactor:OUT?2:1});await p.click('#jno');await aan(p);
+ ...[['lb',390,760],['',390,760],['lb',320,568],['',320,568],['lb',834,1194],['lb',1200,800],['',1200,800],['fh',390,760],['fh',320,568],['fh',1200,800]].map(async([st,w,h])=>{const n=`${st||'tinder'}-${w}`,p=await open({'gezien-v1':lijst,'gezien-stijl':st},{viewport:{width:w,height:h},deviceScaleFactor:OUT?2:1});await p.click('#jno');await aan(p);
   for(const [i,t] of ALLES.entries()){assert.equal(await kop(p),t);await past(p,n+' '+t);if(OUT)await p.screenshot({path:`${OUT}/r-${n}-${i+1}.png`});if(i<3)await p.click('#tnext')}
   await p.click('#tprev');assert.equal(await kop(p),ALLES[2])}),
  ]);
