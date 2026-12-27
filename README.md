@@ -25,6 +25,8 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
+De vriendenlijst toont per vriend een banner met diens favoriete films: eerst hartjes, dan de hoogste sterren, aangevuld met bekende films die diegene heeft gezien. Iedereen kiest een profielfoto uit bekende filmpersonages. Die staan in `gezichten.webp` en `gezichten.json`, uit de posters gesneden door `tools/profielfotos.py`; daar voeg je ook nieuwe toe. Bij een account staat de keuze online (`database/profielfoto.sql`, draaien na `sterren.sql`), anders gaat hij mee in de vriendenlink. Wie niets kiest, krijgt een vast plaatje bij zijn naam. De beelden zijn van de filmstudio's: vervang ze of regel toestemming voordat je met de app geld verdient.
+
 Na het startscherm volgt een rondleiding langs de knoppen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
 
 Onderin staat een balk met Swipen, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
@@ -95,8 +97,9 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/vrienden.js
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql en sterren.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql en profielfoto.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
+    PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     node tests/rondleiding.js
     node tests/extensie.js
 
