@@ -36,7 +36,7 @@ export function step(f, r, by) {
   return [s, e];
 }
 
-/** x: { el, store, giver, vers, inTest, rpc, account, doc }. Geeft { open, close, key, refresh, list, take, flush }. */
+/** x: { el, store, giver, vers, inTest, rpc, account, doc }. pals() geeft per vriend [id, vriend, keuzes]. Geeft { open, friend, key, refresh, list, take, flush }. */
 export async function begin(x) {
   const { el } = x;
   const list = await fetch('series.json' + x.vers()).then((r) => { if (!r.ok) throw new Error('series'); return r.json(); });
@@ -232,6 +232,10 @@ export async function begin(x) {
   $('#sprog').addEventListener('click', (e) => { if (performance.now() - askAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#sprog')) closeAsk(); }, true);
 
   // ---------- Mijn series ----------
+  // Volgorde, dezelfde keuzes als bij de films. of: de keuze bij een serie, van jezelf of van een vriend. Zonder: laat staan.
+  const byName = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true });
+  const orders = (of) => ({ title: byName, year: (a, b) => b.y - a.y || b.v - a.v, pop: (a, b) => b.v - a.v, stars: (a, b) => (of(b)?.[4] || 0) - (of(a)?.[4] || 0) || (of(b)?.[5] || 0) - (of(a)?.[5] || 0), fav: (a, b) => (of(b)?.[5] || 0) - (of(a)?.[5] || 0) || (of(b)?.[4] || 0) - (of(a)?.[4] || 0) });
+  const matches = (q) => { const words = q.trim().split(/\s+/).map(norm).filter(Boolean); return words.length ? (f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); } : null; };
   const PARTS = { busy: 'Bezig', done: 'Klaar', watch: 'Watchlist', no: 'Niet gezien' };
   const parts = () => {
     const by = (k) => list.filter((f) => pick(f) === k).sort((a, b) => rec(b)[1] - rec(a)[1]), seen = by('seen');
@@ -240,8 +244,8 @@ export async function begin(x) {
   function open(i) { detail(i); }
   function row(f) {
     const i = at.get(f.id), li = el('li'), b = el('button', 'open'), t = el('span'), bar = el('span', 'balk'), fill = el('i'), plus = el('button', 'plus', rec(f)[2] ? '+1' : 'Kies'), txt = el('small');
-    const paint = () => { const r = rec(f); txt.textContent = where(f, r); fill.style.width = `${watched(f, r) / total(f) * 100}%`; b.setAttribute('aria-label', `${f.t}, ${where(f, r)}`); };
-    b.dataset.i = i; bar.append(fill); t.append(el('b', '', f.t), txt, bar); b.append(small(el('span', 'pic'), i), t); b.onclick = () => open(i);
+    const paint = () => { const r = rec(f); txt.textContent = where(f, r); fill.style.width = `${watched(f, r) / total(f) * 100}%`; b.setAttribute('aria-label', `${f.t}, ${where(f, r)}${r[4] ? `, ${x.num(r[4])} sterren` : ''}${r[5] ? ', favoriet' : ''}`); };
+    b.dataset.i = i; bar.append(fill); t.append(el('b', '', f.t), txt, ...(rec(f)[4] || rec(f)[5] ? [mark(rec(f))] : []), bar); b.append(small(el('span', 'pic'), i), t); b.onclick = () => open(i);
     plus.setAttribute('aria-label', rec(f)[2] ? `Een aflevering verder bij ${f.t}` : `Kies hoe ver je bent bij ${f.t}`);
     plus.onclick = () => {
       if (!rec(f)[2]) return ask(i);
@@ -253,61 +257,136 @@ export async function begin(x) {
   }
   function tile(f) {
     const i = at.get(f.id), b = small(el('button'), i), r = rec(f);
-    b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title); b.onclick = () => open(i);
-    if (r?.[0] === 'seen' && (r[4] || r[5])) { const s = el('span', 'badge'); if (r[4]) s.append(el('i', '', '★ '), String(r[4]).replace('.', ',') + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); b.append(s); }
+    b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? `, ${x.num(r[4])} sterren` : '') + (r[5] ? ', favoriet' : '') : '')); b.onclick = () => open(i);
+    if (r?.[0] === 'seen' && (r[4] || r[5])) { const s = el('span', 'badge'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); b.append(s); }
     return b;
   }
   function mine() {
-    const p = parts(), words = $('#sq').value.trim().split(/\s+/).map(norm).filter(Boolean), y = $('#smine').scrollTop;
-    document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !words.length && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
+    const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#smine').scrollTop;
+    document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !find && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
-    const hits = words.length ? list.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => b.v - a.v) : p[part], asRows = !words.length && part === 'busy';
-    $('#skastknop').hidden = !!words.length || !(p.busy.length + p.done.length);
+    const hits = find ? list.filter(find).sort((a, b) => b.v - a.v) : p[part], asRows = !find && part === 'busy';
+    if (by) hits.sort(by);
+    $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map(tile)));
     $('#snone').hidden = hits.length > 0;
-    $('#snone').textContent = words.length ? 'Deze serie staat niet in de app.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
+    $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
     $('#smine').scrollTop = y;
   }
   document.querySelectorAll('[data-sp]').forEach((b) => (b.onclick = () => { part = b.dataset.sp; $('#sq').value = ''; $('#smine').scrollTop = 0; mine(); }));
-  $('#sq').oninput = () => { $('#smine').scrollTop = 0; mine(); };
+  $('#ssort').onchange = $('#sq').oninput = () => { $('#smine').scrollTop = 0; mine(); };
+  // ---------- Sterren geven aan geziene series, net als bij de films ----------
+  // Een serie die je net sterren gaf, blijft staan tot je van tabblad wisselt, zodat de lijst niet verspringt.
+  let rate = 'todo', rated = [];
+  const rsets = () => { const l = list.filter((f) => pick(f) === 'seen').sort((a, b) => rec(b)[1] - rec(a)[1]), by = orders(rec).stars; return { todo: l.filter((f) => !rec(f)[4]), done: l.filter((f) => rec(f)[4]).sort(by), fav: l.filter((f) => rec(f)[5]).sort(by) }; };
+  function rcount() { const s = rsets(); document.querySelectorAll('[data-sr]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.sr === rate); b.replaceChildren({ todo: 'Zonder sterren', done: 'Met sterren', fav: 'Favorieten' }[b.dataset.sr] + ' ', el('span', '', s[b.dataset.sr].length)); }); return s; }
+  function rater(top) {
+    const box = $('#srater'), y = top ? 0 : box.scrollTop, s = rcount(), find = matches($('#srq').value);
+    rated = top ? s[rate].filter(find || (() => true)) : rated.filter((f) => pick(f) === 'seen');
+    $('#slist').replaceChildren(...rated.map((f) => {
+      const li = el('li'), i = at.get(f.id), p = small(el('div', 'pic'), i), d = el('div'), o = el('button', 'open', f.t + ' ');
+      o.append(el('small', '', years(f))); o.dataset.i = i; o.onclick = p.onclick = () => detail(i); d.append(o, stars(f, rcount)); li.append(p, d); return li;
+    }));
+    $('#srnone').hidden = rated.length > 0; $('#srhalf').hidden = !rated.length; $('#srhalf').textContent = x.half;
+    $('#srnone').textContent = find ? 'Geen serie gevonden in deze lijst.' : { todo: s.done.length ? 'Al je geziene series hebben sterren.' : 'Je hebt nog geen series gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een serie.' }[rate];
+    box.scrollTop = y;
+  }
+  $('#sraten').onclick = () => { rate = 'todo'; $('#srq').value = ''; $('#srater').hidden = false; rater(true); $('#srclose').focus(); };
+  $('#srclose').onclick = () => { $('#srater').hidden = true; mine(); ($('#sraten').hidden ? $('#sclose') : $('#sraten')).focus({ preventScroll: true }); };
+  document.querySelectorAll('[data-sr]').forEach((b) => (b.onclick = () => { rate = b.dataset.sr; rater(true); }));
+  $('#srq').oninput = () => rater(true);
   // ---------- Seriekast: een boxset per gezien seizoen ----------
-  $('#skastknop').onclick = async (e) => {
-    const b = e.currentTarget, say = (t) => ($('#skastmsg').textContent = t);
+  // o: eigen kast of die van een vriend. Bij een vriend (who) kun je niets vrijspelen.
+  async function openKast(b, say, { from: r, out, ...o }) {
     b.disabled = true; say('');
     try {
       const m = await import('./seriekast.js' + x.vers());
-      kast = await m.open({ el, poster, rows, sprite: 's/klein.webp' + x.vers(), rec, at: (f) => at.get(f.id), watched: (f) => watched(f, rec(f)), seen: (f, s) => put(f, { s, e: f.s[s - 1] }), detail(i) { kast.hide(); detail(i); }, back() { kast = null; mine(); $('#skastknop').focus({ preventScroll: true }); },
-        series() { const seen = list.filter((f) => pick(f) === 'seen'), l = seen.filter((f) => watched(f, rec(f))); return { list: l, open: seen.length - l.length }; } });
-    } catch { document.querySelector('#skast')?.remove(); kast = null; say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+      kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, friends: chips, sprite: 's/klein.webp' + x.vers(), rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
+        series() { const seen = list.filter((f) => r(f)?.[0] === 'seen'), l = seen.filter((f) => watched(f, r(f))); return { list: l, open: seen.length - l.length }; } });
+    } catch { document.querySelector('#kast')?.remove(); kast = null; say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
     b.disabled = false;
-  };
+  }
+  $('#skastknop').onclick = (e) => openKast(e.currentTarget, (t) => ($('#skastmsg').textContent = t), { from: rec, seen: (f, s) => put(f, { s, e: f.s[s - 1] }), back() { kast = null; mine(); $('#skastknop').focus({ preventScroll: true }); } });
   $('#simp').onclick = (e) => x.importing(e.currentTarget);
+
+  // ---------- Series van een vriend, op diens pagina ----------
+  let palPart = 'busy', palFind = '', palSort = 'pop';
+  const seenBy = (f, r) => (r[2] ? where(f, r) : 'Gezien');
+  const mark = (r) => { const s = el('small', 'r'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); return s; };
+  function palRow(f, r) {
+    const i = at.get(f.id), li = el('li'), b = el('button', 'open'), t = el('span'), m = rec(f), k = m?.[0];
+    const me = k === 'seen' ? 'Jij: ' + (m[2] ? where(f, m) : 'gezien').toLowerCase() : k === 'watch' ? 'Jij: op je watchlist' : k === 'no' ? 'Jij: niet gezien' : 'Jij: nog niets gekozen';
+    t.append(el('b', '', f.t));
+    if (r[0] === 'seen') { const bar = el('span', 'balk'), fill = el('i'); fill.style.width = `${watched(f, r) / total(f) * 100}%`; bar.append(fill); t.append(el('small', '', seenBy(f, r)), ...(r[4] || r[5] ? [mark(r)] : []), bar); }
+    t.append(el('small', 'jij', me)); b.dataset.i = i; b.append(small(el('span', 'pic'), i), t); b.onclick = () => detail(i, true); li.append(b); return li;
+  }
+  function friend(box, p, top) {
+    if (top) { kast?.close(); sync(); palFind = ''; }
+    const r = (f) => p.r[f.id], l = [...list].sort((a, b) => b.v - a.v), seen = l.filter((f) => r(f)?.[0] === 'seen');
+    const sets = { busy: seen.filter((f) => !done(f, r(f))), done: seen.filter((f) => done(f, r(f))), watch: l.filter((f) => r(f)?.[0] === 'watch') };
+    if (top) palPart = Object.keys(sets).find((k) => sets[k].length) || 'busy';
+    const knop = el('button', 'kastje'), msg = el('p'), tabs = el('div', 'tabs'), rows = el('ul', 'srows'), tools = el('div', 'tools'), q = el('input'), by = el('select');
+    Object.assign(q, { type: 'search', placeholder: 'Zoek een serie', autocomplete: 'off', spellcheck: false, value: palFind }); q.setAttribute('aria-label', 'Zoek een serie in deze lijst'); by.setAttribute('aria-label', 'Volgorde');
+    const rates = seen.some((f) => r(f)[4] || r(f)[5]); for (const [v, t] of [['pop', 'Bekendheid'], ['title', 'Titel'], ['year', 'Jaar'], ...(rates ? [['stars', 'Hoogste rating'], ['fav', 'Favorieten eerst']] : [])]) by.append(new Option(t, v));
+    by.value = palSort; if (!by.value) by.value = palSort = 'pop'; tools.append(q, by); q.oninput = () => { palFind = q.value; paint(); }; by.onchange = () => { palSort = by.value; paint(); };
+    knop.append($('#skastknop svg').cloneNode(true), el('span', '', 'Bekijk de seriekast van ' + p.n)); knop.hidden = !seen.length; msg.setAttribute('role', 'status'); msg.style.margin = 0;
+    knop.onclick = () => openKast(knop, (t) => (msg.textContent = t), { from: r, out: true, who: p.n, back() { kast = null; (knop.isConnected ? knop : $('#bseries .kastje'))?.focus({ preventScroll: true }); } });
+    const paint = () => {
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.bp === palPart));
+      const find = matches(palFind), l = sets[palPart].filter(find || (() => true)).sort(orders(r)[palSort]);
+      rows.replaceChildren(...l.map((f) => palRow(f, r(f)))); none.hidden = l.length > 0;
+      none.textContent = find ? 'Geen serie gevonden in deze lijst.' : !seen.length && !sets.watch.length ? `${p.n} heeft nog geen series gekozen.` : { busy: `${p.n} is nu met geen enkele serie bezig.`, done: `${p.n} heeft nog geen serie helemaal gezien.`, watch: `De watchlist met series van ${p.n} is leeg.` }[palPart];
+    }, none = el('p', 'meta');
+    for (const k in sets) { const b = el('button', '', PARTS[k] + ' '); b.dataset.bp = k; b.append(el('span', '', sets[k].length)); b.onclick = () => { palPart = k; paint(); }; tabs.append(b); }
+    const now = document.activeElement, had = box.contains(now) && (now.matches('input') ? { sel: 'input' } : now.matches('select') ? { sel: 'select' } : now.dataset), y = $('#buddy').scrollTop;
+    paint(); box.replaceChildren(knop, msg, tabs, tools, rows, none);
+    if (had) (had.sel ? box.querySelector(had.sel) : had.i ? box.querySelector(`[data-i="${had.i}"]`) : had.bp ? box.querySelector(`[data-bp="${had.bp}"]`) : knop)?.focus({ preventScroll: true });
+    $('#buddy').scrollTop = top ? 0 : y;
+  }
+  // Wie van je vrienden deze serie kent, en hoe ver die is.
+  const chips = (i) => {
+    const f = list[i], l = x.pals().filter((p) => p[2]?.[f.id]).map(([, p, s]) => ({ p, r: s[f.id] })), rank = ({ r }) => (r[0] === 'seen' ? 1 + r[4] * 2 + r[5] + watched(f, r) / 1e5 : 0);
+    return x.oordeel(l.sort((a, b) => rank(b) - rank(a)).map(({ p, r }) => {
+      const seen = r[0] === 'seen', say = seen ? seenBy(f, r) : 'wil hem zien';
+      return { p, n: r[4], h: r[5], say: say.toLowerCase(), txt: !seen ? 'wil zien' : !r[2] ? 'gezien' : done(f, r) ? (f.e ? 'alles gezien' : 'helemaal bij') : `S${r[2]}, afl. ${Math.min(r[3], f.s[r[2] - 1])}` };
+    }));
+  };
+  function known(f) {
+    const v = el('div', 'vonden');
+    if (x.pals().length) v.append(el('h3', '', 'Je vrienden'), chips(at.get(f.id)) || el('p', 'meta', x.palsBad() ? 'De series van je vrienden laden niet. Controleer je verbinding.' : 'Nog niemand heeft deze serie gezien of op de watchlist.'));
+    return v;
+  }
 
   // ---------- Meer over een serie ----------
   const loadInfo = () => (info ??= fetch('seriesinfo.json' + x.vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { info = null; return null; }));
-  async function detail(i) {
+  // out: geopend vanaf de pagina van een vriend, dus daar ga je ook weer naar terug.
+  let outside = false;
+  async function detail(i, out = false) {
     if (holding) return;
-    const f = list[i], box = $('#sinfo'), head = el('div', 'skop'), t = el('div'), chips = el('div', 'chips'), own = el('div'), text = el('p', '', 'Laden…'), rest = el('div'), tags = el('div', 'tags');
-    shown = i;
-    t.append(el('h2', '', f.t), el('p', 'meta', [years(f), seasons(f), f.l, f.m && f.m + ' min'].filter(Boolean).join(', '))); head.append(poster(i), t);
+    const f = list[i], box = $('#sinfo'), hero = el('div', 'hero'), art = el('div'), a = el('div', 'about'), h = el('h2', '', f.t + ' '), meta = el('p', 'meta', [seasons(f), f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')), pickers = el('div', 'chips'), own = el('div'), text = el('p', '', 'Laden…'), rest = el('div'), tags = el('div', 'tags');
+    shown = i; outside = out;
+    let pals = known(f);
+    x.palsReady().then(() => { if (shown === i && pals.isConnected) { const n = known(f); pals.replaceWith(n); pals = n; } });
+    h.append(el('span', '', years(f))); art.append(poster(i)); hero.append(art, $('#sdclose')); hero.onclick = (e) => { if (!e.target.closest('button')) $('#sdclose').click(); };
     tags.append(...f.g.filter((g) => GENRES[g]).map((g) => el('span', '', GENRES[g])));
     const paint = () => {
       const k = pick(f);
-      chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+      pickers.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
       own.replaceChildren(...(k === 'seen' ? [el('h3', '', 'Hoe ver ben je?'), progress(f), stars(f)] : []));
     };
-    for (const [k, l] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) { const b = el('button', '', l); b.dataset.k = k; b.onclick = () => { put(f, { k }); hist = hist.filter((h) => h.i !== i); paint(); }; chips.append(b); }
-    paint(); box.replaceChildren(head, chips, own, tags, text, rest);
-    $('#sdetail').hidden = false; $('#sdetail').scrollTop = 0; $('#sdclose').focus({ preventScroll: true });
+    for (const [k, l] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) { const b = el('button', '', l); b.dataset.k = k; b.onclick = () => { put(f, { k }); hist = hist.filter((h) => h.i !== i); paint(); }; pickers.append(b); }
+    paint(); a.append(h, meta, tags, pals, pickers, own, text, rest); box.replaceChildren(hero, a);
+    $('#sdetail').hidden = false; box.scrollTop = 0; $('#sdclose').focus({ preventScroll: true });
     const d = (await loadInfo())?.[i];
     if (shown !== i) return;
     text.textContent = d ? d[0] || 'Van deze serie is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
     if (d?.[3]) text.lang = 'en';
+    if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
     const group = (title, items) => { if (!items.length) return; const ul = el('ul'); for (const [l, r] of items) { const li = el('li'); li.append(l); if (r) li.append(el('small', '', r)); ul.append(li); } rest.append(el('h3', '', title), ul); };
     group('Met', d?.[2] || []); group('Bedacht door', f.c.map((n) => [n]));
     group('Seizoenen', f.s.map((n, k) => [`Seizoen ${k + 1}`, count(n)]));
   }
-  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); refresh(); ($(`#smine [data-i="${i}"]`) || $('#sclose')).focus({ preventScroll: true }); };
+  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`#bseries [data-i="${i}"]`) || $('#bclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); ($(`#smine [data-i="${i}"]`) || $('#sclose')).focus({ preventScroll: true }); };
 
   // ---------- Scherm ----------
   function show(t) {
@@ -317,18 +396,18 @@ export async function begin(x) {
   }
   document.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { if (b.dataset.st === 'mine') $('#sq').value = ''; show(b.dataset.st); }));
   // Wat er van een ander toestel binnenkomt, verandert niets aan een venster dat openstaat.
-  function refresh() { if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
+  function refresh() { if (!$('#buddy').hidden && $('#sdetail').hidden) x.buddy(); if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
   read();
   return {
     open() { kast?.close(); shown = null; show(tab); sync(); $('#sclose').focus({ preventScroll: true }); },
     // Testmodus aan of uit: andere lijst.
     reload() { kast?.close(); read(); deck = []; hist = []; after = null; tab = 'swipe'; },
-    refresh, flush: () => push(),
+    refresh, friend, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
       if (!$('#sprog').hidden) { if (esc) closeAsk(); return true; }
       if (!$('#sdetail').hidden) { if (esc) $('#sdclose').click(); return true; }
-      if (kast) { if (esc) kast.esc(); return true; }
+      if (!$('#srater').hidden) { if (esc) $('#srclose').click(); return true; }
       if (tab === 'mine') { if (esc) show('swipe'); return true; }
       if (back && hist.length) undo(); else if (esc) $('#sclose').click();
       if (esc || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return true;

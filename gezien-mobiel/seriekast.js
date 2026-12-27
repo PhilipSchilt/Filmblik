@@ -1,117 +1,130 @@
-// Seriekast: van elke serie een boxset per seizoen. Wat je nog moet zien staat er doorzichtig bij, met een slotje. Meer afleveringen = een dikkere doos.
-// Losse, lichte variant van de filmkast (kast.js): gewone planken die je naar beneden schuift, zonder 3D tot je een doos pakt.
-const HIGH = 200, GAP = 14, PLANK = 252;
-// Dikte in pixels: van een miniserie tot een seizoen van meer dan vijftig afleveringen.
+// Seriekast: dezelfde boekenkast als de filmkast (kast.js), met per seizoen een boxset. Meer afleveringen = een dikkere doos.
+// Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje, zoals een personage dat je nog moet vrijspelen.
+// Dikte in millimeters, zoals alle maten in kast.js: van een miniserie tot een seizoen van meer dan veertig afleveringen.
 export const thick = (n) => Math.round(Math.max(26, Math.min(130, 6 + 3 * n)));
-const CSS = `
-#skast{position:fixed;inset:0;z-index:9;background:#17110c;color:#f3e6d2;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-#skast .st{flex:none;display:flex;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}#skast .st select{margin-left:auto;min-height:44px;max-width:60%;padding:0 10px;border:0;border-radius:6px;background:#3a2618;color:#f3e6d2;font:500 15px/1.2 inherit;font-family:inherit}
-#skast button{color:#f3e6d2}#skast .knop{min-height:44px;padding:0 16px;border-radius:6px;background:#3a2618;font-weight:500;font-size:15px}#skast .knop:active{background:#5a3b24}
-#skast .rol{flex:1;overflow:hidden auto;overscroll-behavior:contain;outline-offset:-3px}#skast .kast{width:min(100%,960px);margin:0 auto;border:solid #0000;border-width:0 12px;background:url(hout.webp) 0 0/900px;box-shadow:inset 0 0 0 100vmax #1a0d0466;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-#skast .plaat{width:min(290px,86%);margin:0 auto;padding:12px 10px 11px;border-radius:3px;text-align:center;color:#3a2609;background:linear-gradient(90deg,#8f6a2c,#e8c878 28%,#c9a04e 45%,#f0d68e 70%,#8a6528);box-shadow:0 2px 5px #0009,inset 0 1px #fff8;line-height:1.25}#skast .plaat b{display:block;font-size:22px;font-weight:600;color:#3a2609}#skast .plaat span{font-size:14px}#skast .kroon{padding:18px 0}
-#skast .plank{position:relative;height:${PLANK}px;content-visibility:auto;contain-intrinsic-size:auto ${PLANK}px;background:linear-gradient(#0d0502d9,#0d050299 30%,#0d050280)}#skast .plank::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#ffe6bf70,#ffe6bf1c 12%,#0000 50%,#0009),url(hout.webp) 0 40px/700px;box-shadow:0 -3px 6px #0007}
-#skast .doos{position:absolute;bottom:26px;height:${HIGH}px;min-height:0;padding:0;border-radius:2px;overflow:hidden;background-color:#444;color:#fff;box-shadow:0 0 0 .5px #000a}#skast .doos:focus-visible{outline-offset:-3px;outline-color:#fff}
-#skast .doos::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000b,#fff4 7%,#fff0 18%,#0000 80%,#000a),linear-gradient(#fff4,#0000 2%,#0000 60%,#0009)}
-#skast .rug{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:var(--t);text-shadow:0 1px 3px #000}#skast .rug b{flex:none;width:100%;padding:7px 0 6px;font-size:17px;line-height:1;font-weight:600;color:#fff;background:#0007}#skast .rug span{flex:1;min-height:0;writing-mode:vertical-rl;padding:9px 0;font-size:14px;line-height:1.15;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#skast .rug small{flex:none;width:100%;padding:5px 0;font-size:12px;line-height:1;background:#0007}
-#skast .rug .lint{position:absolute;right:0;top:0;width:100%;height:5px;background:#000a}#skast .rug .lint i{display:block;height:100%;background:#00e054}
-/* Nog niet gezien: een doorzichtig silhouet, zoals een personage dat je nog moet vrijspelen */
-#skast .dicht{background:none!important;box-shadow:inset 0 0 0 1.5px #f3e6d280;border-radius:3px}#skast .dicht::before{background:linear-gradient(100deg,#ffffff30,#ffffff0a 30%,#ffffff1c 55%,#ffffff06)}#skast .dicht .rug{background:none;color:#f3e6d2;opacity:.72}#skast .dicht .rug b,#skast .dicht .rug small{background:none;color:inherit}#skast .slot{flex:none;width:18px;height:18px;margin:2px 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#skast .set.dicht{background:none!important;box-shadow:none}#skast .set.dicht::before{content:none}#skast .set.dicht .voor{background:#d8c8ae1f;box-shadow:inset 0 0 0 2px #f3e6d280}#skast .set.dicht .pic{opacity:.3;filter:grayscale(1) brightness(.6)}#skast .set.dicht .zij{background:#d8c8ae14!important;box-shadow:inset 0 0 0 1.5px #f3e6d280}#skast .voor .slot{position:absolute;left:50%;top:40%;width:72px;height:72px;margin:-36px;stroke-width:1.5}
-#skast .bord{position:absolute;bottom:3px;z-index:1;padding:2px 7px;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2a1a10;color:#f0dcae;box-shadow:0 1px 2px #0009,inset 0 1px #e8c87855}
-#skast .leeg{padding:28px 20px 40px;text-align:center;background:#0d0502b0;margin:0}#skast .rest{margin:14px 14px 0;padding:10px 12px;border-radius:6px;background:#17110cd9;font-size:14px;text-align:center}
-#skast .hand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px;background:#0b0705d9;perspective:1300px}
-#skast .set{position:relative;height:min(52vh,400px);aspect-ratio:2/3;transform-style:preserve-3d;transform:rotateY(24deg) rotateX(4deg);animation:pak .55s cubic-bezier(.2,.8,.3,1)}@keyframes pak{from{transform:translateY(60px) scale(.6) rotateY(88deg)}}
-#skast .set>div{position:absolute;top:0;bottom:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}#skast .voor{left:0;right:0;border-radius:2px;overflow:hidden;transform:translateZ(calc(var(--d)/2));background:#222}#skast .voor .pic{left:0;translate:none;width:100%;height:100%;aspect-ratio:auto}#skast .voor p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:34px 14px 12px;background:linear-gradient(#0000,#000d 55%);font-size:21px;font-weight:600;line-height:1.2}#skast .voor p small{display:block;font-size:14px;font-weight:400}#skast .voor::after{content:"";position:absolute;inset:0;background:linear-gradient(108deg,#fff0 38%,#ffffff24 49%,#fff0 58%);box-shadow:inset 0 0 0 1px #fff3}
-#skast .zij{left:calc(50% - var(--d)/2);width:var(--d);transform:rotateY(-90deg) translateZ(var(--h));overflow:hidden}
-#skast .over{text-align:center;max-width:440px;overflow-wrap:anywhere}#skast .over p{margin:0 0 12px}#skast .over div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){#skast .set{animation:none}}`;
+const CREAM = '#f3e6d2', LOCK = '<svg class="slot" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CSS = `#kast[hidden]{display:none}#kast .kb>div:last-child{flex-wrap:wrap}#kast .kb>div:last-child button{flex:0 1 auto;padding:0 14px}
+#kast .nr{position:absolute;left:0;right:0;bottom:0;padding:26% 8% 7%;background:linear-gradient(#0000,#000d 60%);color:#fff;font-size:clamp(16px,5cqw,24px);line-height:1.15;font-weight:600;text-align:center}#kast .nr small{display:block;font-size:14px;font-weight:400;margin-top:3px}
+#kast .afl{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px;padding:0;list-style:none}#kast .afl li{width:22px;height:20px;border-radius:3px;background:#2b211722;font-size:12px;line-height:20px;text-align:center}#kast .afl .ja{background:#2f7a45;color:#fff}#kast .boekje{overflow:hidden}#kast .schijf.x{animation:none!important;box-shadow:0 0 0 1px #0008}
+#kast .slot{position:absolute;left:50%;top:38%;width:34%;translate:-50% -50%;fill:none;stroke:${CREAM};stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#kast .dicht .plastic,#kast .dicht .rand,#kast .dicht .rand.v{background:#d8c8ae12;box-shadow:inset 0 0 0 1.5px #f3e6d270}#kast .dicht .rand.v.h::after,#kast .dicht .folie,#kast .dicht .bak{display:none}#kast .dicht .hoes{background:#d8c8ae14}#kast .dicht .hoes>canvas{opacity:.26;filter:grayscale(1)}#kast .dicht .nr{background:none;color:${CREAM}}#kast .dicht .tekst{background:#17110c99!important}#kast .dicht .beeld{opacity:.2;filter:grayscale(1)}#kast.uit:has(.dicht) .slag{opacity:.2}`;
 
-/** x: { el, list, rec, watched, poster, small, detail, back }. list: series met minstens een gezien seizoen of aflevering. Geeft { close, esc, show, hide }. */
+/** x: { el, vers, genres, rows, sprite, series, rec, watched, at, seen, who, info, friends, detail, back }. series(): { list: met minstens een geziene aflevering, open: aantal zonder keuze }.
+ *  who: naam van een vriend, dan zonder seen. Geeft { close, hide, show }. */
 export async function open(x) {
-  const { el } = x, root = el('section'), bar = el('div', 'st'), bye = el('button', 'knop', 'Terug'), sort = el('select'), roll = el('div', 'rol'), kast = el('div', 'kast'), stop = new AbortController();
-  root.id = 'skast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Seriekast');
-  for (const [v, t] of [['title', 'Op titel'], ['new', 'Laatst bijgewerkt'], ['big', 'Meeste seizoenen'], ['stars', 'Hoogste rating'], ['fav', 'Favorieten eerst']]) sort.append(new Option(t, v));
-  sort.setAttribute('aria-label', 'Volgorde in de kast'); roll.tabIndex = -1;
-  bar.append(bye, sort); roll.append(kast); root.append(el('style', '', CSS), bar, roll); document.body.append(root);
-  // Een tint per serie, uit de kleine poster. Lukt dat niet, dan blijft de rug donker.
-  let tint = () => '#0006';
-  try {
-    const m = new Image(); m.src = x.sprite; await m.decode();
-    const c = document.createElement('canvas'), w = 16, h = Math.max(1, x.rows); c.width = w; c.height = h;
-    const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(m, 0, 0, w, h);
-    const d = q.getImageData(0, 0, w, h).data; tint = (i) => `rgb(${[0, 1, 2].map((k) => Math.round(d[i * 4 + k] * .55)).join(' ')} / .62)`;
-  } catch {}
-  // Gezien per seizoen: alles voor het seizoen waar je bent, en dat seizoen zelf tot en met je aflevering.
-  const boxes = (f) => { let left = x.watched(f); return f.s.map((n, k) => { const got = Math.min(n, left); left -= got; return { f, k: k + 1, n, got, w: thick(n) }; }); }, own = (f) => boxes(f).filter((b) => b.got).length;
-  const lock = () => { const t = el('template'); t.innerHTML = '<svg class="slot" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; return t.content.firstChild; };
-  const ORDER = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), new: (a, b) => x.rec(b)[1] - x.rec(a)[1], big: (a, b) => own(b) - own(a) || ORDER.title(a, b), stars: (a, b) => x.rec(b)[4] - x.rec(a)[4] || x.rec(b)[5] - x.rec(a)[5] || ORDER.title(a, b), fav: (a, b) => x.rec(b)[5] - x.rec(a)[5] || x.rec(b)[4] - x.rec(a)[4] || ORDER.title(a, b) };
+  const { el } = x, { open: shelf } = await import('./kast.js' + x.vers());
+  const img = new Image(), name = (f) => f.t, rate = (f) => { const r = x.rec(f); return [r?.[4] || 0, r?.[5] || 0]; };
+  let S, boxes;
+  // Per seizoen een doos. got: aantal geziene afleveringen, alles voor het seizoen waar je bent en dat seizoen zelf tot en met je aflevering.
+  function read() {
+    S = x.series(); boxes = [];
+    for (const f of S.list) { let left = x.watched(f); const i = x.at(f); f.s.forEach((n, j) => { const got = Math.min(n, left); left -= got; boxes.push({ id: i * 100 + j + 1, i, f, k: j + 1, n, got, dicht: !got, w: thick(n), t: f.t, y: f.y, c: f.id, g: f.g, d: [], m: f.m }); }); }
+    return boxes;
+  }
+  const told = (b) => (!b.got ? `Nog niet gezien, ${b.n} ${b.n === 1 ? 'aflevering' : 'afleveringen'}` : b.got < b.n ? `${b.got} van ${b.n} afleveringen gezien` : b.n === 1 ? '1 aflevering' : `${b.n} afleveringen`);
 
-  function spine(b) {
-    const r = el('div', 'rug'); r.style.setProperty('--t', tint(x.at(b.f)));
-    r.append(el('b', '', b.k), el('span', '', b.f.t), el('small', '', b.w > 44 ? b.n + ' afl.' : b.n));
-    if (!b.got) r.querySelector('b').after(lock());
-    else if (b.got < b.n) { const l = el('div', 'lint'), i = el('i'); i.style.width = `${b.got / b.n * 100}%`; l.append(i); r.prepend(l); }
-    return r;
+  // ---------- Indeling: per genre een kolom, met de seizoenen van een serie naast elkaar ----------
+  const title = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), stars = (a, b) => rate(b)[0] - rate(a)[0] || rate(b)[1] - rate(a)[1] || title(a, b);
+  const kind = (f) => [16, 99].find((g) => f.g.includes(g)) ?? f.g.find((g) => x.genres[g]);
+  function groups(mode) {
+    const tag = new Map(), per = new Map(); for (const b of boxes) { if (!per.has(b.f)) per.set(b.f, []); per.get(b.f).push(b); }
+    const pile = (n, l) => ({ name: n, l: l.flatMap((f) => per.get(f)), n: l.reduce((s, f) => s + per.get(f).filter((b) => b.got).length, 0) }), size = (f) => per.get(f).filter((b) => b.got).length;
+    for (const [f, l] of per) { const t = { name: name(f), short: name(f).split(/[:–(]/)[0].trim(), key: f.id }; for (const b of l) tag.set(b, t); }
+    const all = [...S.list]; let out;
+    if (mode === 'title') out = [pile('Van A tot Z', all.sort(title))];
+    else if (mode === 'new') out = [pile('Laatst bijgewerkt', all.sort((a, b) => x.rec(b)[1] - x.rec(a)[1]))];
+    else if (mode === 'fav') out = [pile('Favorieten', all.filter((f) => rate(f)[1]).sort(stars)), pile('Andere series', all.filter((f) => !rate(f)[1]).sort(stars))].filter((s, i) => !i || s.l.length);
+    else if (mode === 'stars') { const m = new Map(); for (const f of all.sort(stars)) { const n = rate(f)[0]; m.set(n, [...(m.get(n) || []), f]); } out = [...m].map(([n, l]) => pile(n ? `${Math.floor(n) || ''}${n % 1 ? '½' : ''} ${n > 1 ? 'sterren' : 'ster'}` : 'Zonder sterren', l)); }
+    else { const by = new Map(Object.keys(x.genres).map((g) => [+g, []])), rest = []; for (const f of all) (by.get(kind(f)) || rest).push(f); out = [...by].map(([g, l]) => pile(x.genres[g], l.sort((a, b) => size(b) - size(a) || title(a, b)))); if (rest.length) out.push(pile('Overig', rest)); }
+    return { groups: out, tag };
   }
-  // De dozen van een serie vormen samen één afbeelding, zoals bij een echte boxset.
-  function art(e, i, off, wide) {
-    const z = Math.max(HIGH / 225, wide / 150);
-    Object.assign(e.style, { backgroundImage: `url(${x.sprite})`, backgroundSize: `${2400 * z}px ${x.rows * 225 * z}px`, backgroundPosition: `${-(i % 16) * 150 * z - off - (150 * z - wide) / 2}px ${-Math.floor(i / 16) * 225 * z - (225 * z - HIGH) * .25}px` });
-  }
-  let wide = 0;
-  function build() {
-    const { list, open } = x.series(), W = kast.clientWidth || 300, shelves = []; wide = W;
-    let row = null, at = 0;
-    const fresh = () => { row = []; at = 10; shelves.push(row); };
-    for (const f of [...list].sort(ORDER[sort.value])) {
-      const l = boxes(f), all = l.reduce((s, b) => s + b.w, 0);
-      // Past een serie niet meer op deze plank, dan begint hij op de volgende. Alleen heel lange series lopen door.
-      if (!row || (at + all > W - 10 && at > 10)) fresh();
-      let part = null;
-      for (const b of l) { if (at + b.w > W - 10) { fresh(); part = null; } if (!part) row.push(part = { f, x: at, w: 0, l: [], more: b.k > l[0].k }); part.l.push({ ...b, x: part.w }); part.w += b.w; at += b.w; }
-      at += GAP;
+  // Hoeveel dozen passen er vanaf k op een plank? Past een serie niet meer, dan begint hij op de volgende. Alleen heel lange series lopen door.
+  function fit(l, k, room) {
+    let w = 0, n = 0;
+    while (k + n < l.length) {
+      const c = l[k + n].c; let m = 0, r = 0; while (l[k + n + m]?.c === c) r += l[k + n + m++].w;
+      if (w + r <= room) { w += r + 8; n += m; continue; }
+      if (!n || r > room) { let a = 0; while (a < m && w + l[k + n + a].w <= room) w += l[k + n + a++].w; if (!n || a > 1) n += a; }
+      break;
     }
-    const total = list.reduce((n, f) => n + own(f), 0), plate = el('div', 'plaat'), crown = el('div', 'kroon');
-    plate.append(el('b', '', `${total} ${total === 1 ? 'seizoen' : 'seizoenen'}`), el('span', '', `van ${list.length} ${list.length === 1 ? 'serie' : 'series'}`)); crown.append(plate);
-    kast.replaceChildren(crown, ...shelves.map((parts) => {
-      const s = el('div', 'plank');
-      parts.forEach((p, n) => {
-        const i = x.at(p.f), sign = el('div', 'bord', p.f.t + (p.more ? ', vervolg' : ''));
-        for (const b of p.l) {
-          const e = el('button', 'doos' + (b.got ? '' : ' dicht')); e.style.left = p.x + b.x + 'px'; e.style.width = b.w + 'px'; if (b.got) art(e, i, b.x, p.w); e.append(spine(b));
-          e.setAttribute('aria-label', `${p.f.t}, seizoen ${b.k}, ${told(b)}`); e.onclick = () => take(b, e); s.append(e);
-        }
-        // Het bordje mag doorlopen tot de volgende serie.
-        sign.style.left = p.x + 'px'; sign.style.maxWidth = (parts[n + 1] ? parts[n + 1].x - 6 : W - 8) - p.x + 'px'; sign.setAttribute('aria-hidden', 'true'); s.append(sign);
-      });
-      return s;
-    }));
-    sort.hidden = !list.length;
-    if (!list.length) kast.append(el('p', 'leeg', 'Je kast is nog leeg. Kies bij een serie tot waar je hebt gekeken, dan komt die hier te staan.'));
-    if (open) kast.append(el('p', 'rest', open === 1 ? 'Van 1 serie heb je nog niet gekozen hoe ver je bent. Die staat er daarom nog niet in.' : `Van ${open} series heb je nog niet gekozen hoe ver je bent. Die staan er daarom nog niet in.`));
+    return n;
   }
-  const told = (b) => (!b.got ? `nog niet gezien, ${b.n} ${b.n === 1 ? 'aflevering' : 'afleveringen'}` : b.got < b.n ? `${b.got} van ${b.n} afleveringen gezien` : b.n === 1 ? '1 aflevering' : `${b.n} afleveringen`);
 
-  // ---------- Een boxset in je hand ----------
-  let hand = null, from = null;
-  function take(b, e) {
-    drop(); from = e; hand = el('div', 'hand');
-    const set = el('div', 'set' + (b.got ? '' : ' dicht')), front = el('div', 'voor'), side = el('div', 'zij'), t = el('p', '', `Seizoen ${b.k}`), over = el('div', 'over'), k = el('div'), away = el('button', 'knop', 'Zet terug'), more = el('button', 'knop', 'Meer over deze serie');
-    const high = Math.min(innerHeight * .52, 400), d = b.w * high / HIGH;
-    set.style.setProperty('--d', d + 'px'); set.style.setProperty('--h', high / 3 + 'px');
-    t.append(el('small', '', told(b))); front.append(x.poster(x.at(b.f)), ...(b.got ? [] : [lock()]), t);
-    const s = spine(b); s.style.cssText += `;width:${b.w}px;height:${HIGH}px;inset:auto;left:0;top:0;transform-origin:0 0;transform:scale(${high / HIGH})`; if (b.got) side.style.background = '#222'; side.append(s);
-    set.append(front, side); k.append(away);
-    // Een seizoen vrijspelen: dan geldt alles tot en met dit seizoen als gezien.
-    if (b.got < b.n) { const all = el('button', 'knop', 'Dit seizoen gezien'); all.onclick = () => { x.seen(b.f, b.k); drop(); const y = roll.scrollTop; build(); roll.scrollTop = y; roll.focus({ preventScroll: true }); }; k.append(all); }
-    k.append(more); over.append(el('p', '', `${b.f.t}, seizoen ${b.k} van ${b.f.s.length}`), k); hand.append(set, over); root.append(hand);
-    away.onclick = drop; more.onclick = () => { drop(); x.detail(x.at(b.f)); }; hand.onclick = (e) => { if (e.target === hand) drop(); };
-    bar.inert = roll.inert = true; away.focus({ preventScroll: true });
+  // ---------- Kleuren en plaatje per serie, uit het blad met kleine posters ----------
+  const cell = (i, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: w < 40 }); q.imageSmoothingQuality = 'high'; q.drawImage(img, i % 16 * 150, Math.floor(i / 16) * 225, 150, 225, 0, 0, w, h); return c; };
+  const pics = new Map(), pic = (i) => { let c = pics.get(i); if (!c) pics.set(i, (c = cell(i, 100, 150))); return c; }, hues = new Map();
+  // De twee kleuren die de poster het meest bepalen: a voor de doos, b voor de band onderop.
+  function color(b) {
+    let v = hues.get(b.i); if (v) return v;
+    const d = cell(b.i, 20, 30).getContext('2d').getImageData(0, 0, 20, 30).data, m = new Map();
+    for (let j = 0; j < d.length; j += 4) { const k = (d[j] >> 5) << 6 | (d[j + 1] >> 5) << 3 | d[j + 2] >> 5, o = m.get(k) || [0, 0, 0, 0]; for (let c = 0; c < 3; c++) o[c] += d[j + c]; o[3]++; m.set(k, o); }
+    const l = [...m.values()].map(([r, g, u, n]) => [r / n, g / n, u / n, n]), sat = (p) => (Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2])) / 255, best = (fn) => l.reduce((p, q) => (fn(q) > fn(p) ? q : p));
+    const a = best((p) => p[3] * (.35 + sat(p))), far = (p) => Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]), z = best((p) => Math.sqrt(p[3]) * far(p) * (.4 + sat(p)));
+    v = [a, z].map((p) => p.slice(0, 3).map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')).join(''); hues.set(b.i, v); return v;
   }
-  function drop() { if (!hand) return; hand.remove(); hand = null; bar.inert = roll.inert = false; (from?.isConnected ? from : roll).focus({ preventScroll: true }); }
-  function close() { stop.abort(); root.remove(); x.back(); }
-  bye.onclick = close; sort.onchange = () => { build(); roll.scrollTop = 0; };
-  addEventListener('resize', () => { if (!root.hidden && kast.clientWidth !== wide) { drop(); build(); } }, { signal: stop.signal });
-  build(); bye.focus({ preventScroll: true });
-  return { close, esc: () => (hand ? drop() : close()), hide() { root.hidden = true; }, show() { root.hidden = false; const y = roll.scrollTop; build(); roll.scrollTop = y; roll.focus({ preventScroll: true }); } };
+
+  // ---------- Rug en voorkant ----------
+  function lock(c, x0, y0, z) { c.save(); c.translate(x0 - z / 2, y0 - z / 2); c.scale(z / 24, z / 24); c.strokeStyle = CREAM; c.lineWidth = 1.7; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.roundRect(5, 11, 14, 9.5, 2); c.moveTo(8, 11); c.lineTo(8, 8); c.arc(12, 8, 4, Math.PI, 0); c.lineTo(16, 11); c.stroke(); c.restore(); }
+  const cuts = new Map();
+  // x, y, w, h in pixels, s: pixels per millimeter.
+  function paint(c, d, X, Y, w, h, s, A, B, { gloss, font, light }) {
+    const b = d.f, mm = b.w, box = (k, ...r) => { c.fillStyle = k; c.fillRect(...r); }, no = b.dicht, foot = 33 * s, head = Math.min(mm * 1.25, 62) * s, ink = no ? CREAM : light(A) ? '#15100c' : '#fff', inkb = no ? CREAM : light(B) ? '#15100c' : '#fff';
+    c.save(); c.beginPath(); c.rect(X, Y, w + .3, h); c.clip();
+    if (no) {
+      const q = c.createLinearGradient(X, Y, X + w, Y + h * .4); q.addColorStop(0, '#f3e6d23d'); q.addColorStop(.35, '#f3e6d212'); q.addColorStop(.6, '#f3e6d226'); q.addColorStop(1, '#f3e6d20d'); box(q, X, Y, w, h);
+      const e = Math.max(.8, .7 * s); c.strokeStyle = '#f3e6d2a0'; c.lineWidth = e; c.setLineDash([]); c.strokeRect(X + e, Y + e, w - e * 2, h - e * 2); c.globalAlpha = .8;
+      if (w > 5) lock(c, X + w / 2, Y + head * .5, Math.min(w * .62, 22 * s));
+    } else {
+      // Plaatje van de serie bovenop, dan de titel, onderop het seizoen.
+      const p = pic(b.i), k = Math.max(w / 100, head / 150), sw = w / k, sh = head / k; box(A, X, Y, w + .3, h); c.drawImage(p, (100 - sw) / 2, (150 - sh) * .22, sw, sh, X, Y, w + .3, head);
+      box(B, X, Y + head, w + .3, 1.6 * s); box(B, X, Y + h - foot, w + .3, foot);
+      if (b.got < b.n) { box('#000c', X, Y + h - 3.5 * s, w, 3.5 * s); box('#00e054', X, Y + h - 3.5 * s, w * b.got / b.n, 3.5 * s); }
+    }
+    if (w >= 8) {
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = inkb; const z = Math.min(20, mm * .55); c.font = `700 ${z * s}px ${font}`; c.fillText(b.k, X + w / 2, Y + h - foot + 12.5 * s);
+      if (w >= 22) { c.font = `500 ${5.6 * s}px ${font}`; c.fillText(mm > 34 ? b.n + ' afl.' : b.n, X + w / 2, Y + h - foot + 25 * s); }
+      // De titel op de rug, van boven naar beneden, in twee regels als hij lang is en de doos breed genoeg.
+      const room = (h - foot - head) / s - 8; let t = cuts.get(b); c.font = `600 40px ${font}`;
+      if (!t) {
+        const wd = (q) => c.measureText(q).width / 40, one = Math.min(17, mm * .42, room / wd(b.t)), words = b.t.split(' '); t = { z: one, l: [b.t] };
+        if (one < 11 && words.length > 1) { let half = null; for (let j = 1; j < words.length; j++) { const l = [words.slice(0, j).join(' '), words.slice(j).join(' ')], m = Math.max(...l.map(wd)); if (!half || m < half.m) half = { m, l }; } const z2 = Math.min(13, mm * .3, room / half.m); if (z2 > one) t = { z: z2, l: half.l }; }
+        if (t.z < 7) { t.z = Math.min(7, mm * .3); t.l = t.l.map((q) => { if (wd(q) * t.z <= room) return q; while (q.length > 2 && wd(q + '…') * t.z > room) q = q.slice(0, -1); return q.trimEnd() + '…'; }); } cuts.set(b, t);
+      }
+      c.translate(X + w / 2, Y + head + (h - foot - head) / 2 + s); c.rotate(Math.PI / 2); c.scale(s * t.z / 40, s * t.z / 40); c.fillStyle = ink; t.l.forEach((q, j) => c.fillText(q, 0, 2 + (j - (t.l.length - 1) / 2) * 44));
+    }
+    c.restore(); if (!no && w > 1.6) c.drawImage(gloss, X, Y, w + .3, h);
+  }
+  function cover(c, d, X, Y, w, h, s, m, sheen, { font }) {
+    const b = d.f; m ||= pic(b.i);
+    if (b.dicht) { c.save(); c.globalAlpha = .3; c.drawImage(m, X, Y, w, h); c.globalAlpha = 1; c.strokeStyle = '#f3e6d2a0'; c.lineWidth = Math.max(.8, .8 * s); c.strokeRect(X + .5, Y + .5, w - 1, h - 1); lock(c, X + w / 2, Y + h * .4, w * .4); c.restore(); }
+    else { c.fillStyle = '#0007'; c.fillRect(X + 2 * s, Y + 3 * s, w, h - 3 * s); c.drawImage(m, X, Y, w, h); }
+    if (w > 30) { const y = Y + h - 25 * s; c.fillStyle = b.dicht ? '#17110cb0' : '#000b'; c.fillRect(X, y, w, 25 * s); c.fillStyle = b.dicht ? CREAM : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px ${font}`; c.fillText('Seizoen ' + b.k, X + w / 2, y + 13 * s); if (b.got && b.got < b.n) { c.fillStyle = '#00e054'; c.fillRect(X, Y + h - 3 * s, w * b.got / b.n, 3 * s); } }
+    if (!b.dicht) c.drawImage(sheen, X, Y, w, h);
+  }
+
+  // ---------- Een doos in je hand ----------
+  const discs = (b) => Math.min(3, Math.ceil(b.n / 4));
+  let kast;
+  const soort = {
+    css: CSS, sorts: [['title', 'Op titel'], ...(x.who ? [] : [['new', 'Laatst bijgewerkt']])], groups, fit, width: (b) => b.w, color, paint, cover,
+    load: () => { img.src = x.sprite; return img.decode(); },
+    renew() { read(); return { seen: boxes, rated }; },
+    count: () => ({ n: boxes.filter((b) => b.got).length, rank: `van ${S.list.length} ${S.list.length === 1 ? 'serie' : 'series'}` }),
+    empty: x.who ? `De kast van ${x.who} is nog leeg.` : 'Je kast is nog leeg. Kies bij een serie tot waar je hebt gekeken, dan komt die hier te staan.',
+    note: () => (!S.open ? '' : x.who ? ` Van ${S.open === 1 ? '1 serie' : S.open + ' series'} is niet bekend hoe ver ${x.who} is.` : ` Bij ${S.open === 1 ? '1 serie' : S.open + ' series'} heb je nog niet gekozen hoe ver je bent.`),
+    pic: (i) => [`s/${Math.floor(i / 32)}.webp`, i % 4, Math.floor(i % 32 / 4), 460, 690],
+    about: (b) => `Seizoen ${b.k} van ${b.f.s.length}. ${told(b)}.`, say: (b) => `${b.t}, seizoen ${b.k}. ${told(b)}.`,
+    label(b) { const n = el('div', 'nr', 'Seizoen ' + b.k), t = el('template'); n.append(el('small', '', b.n === 1 ? '1 aflevering' : b.n + ' afleveringen')); t.innerHTML = LOCK; return b.dicht ? [t.content.firstChild, n] : [n]; },
+    inside(b) { const u = el('ul', 'afl'); if (b.n <= 40) for (let j = 1; j <= b.n; j++) u.append(el('li', j <= b.got ? 'ja' : '', j)); return [el('h2', '', b.n <= 40 ? 'Afleveringen' : told(b)), u]; },
+    discs: (b, e, art) => Array.from({ length: discs(b) - 1 }, (_, j) => { const n = e('div', 'schijf x'); n.style.top = j ? '69%' : '31%'; n.append(art()); return n; }),
+    buttons(b, add, { again }) {
+      // Een seizoen vrijspelen: dan geldt alles tot en met dit seizoen als gezien.
+      if (x.seen && b.got < b.n) add('Dit seizoen gezien', () => { x.seen(b.f, b.k); again(); });
+      add('Meer informatie', () => { kast.hide(); x.detail(b.i); });
+    },
+  };
+  const rated = (b) => rate(b.f);
+  read();
+  kast = await shelf({ films: [], seen: boxes, who: x.who, rated, verdicts: x.friends, at: new Map(), genres: [], sheet: (i) => [`s/${Math.floor(i / 32)}.webp`, i % 4, Math.floor(i % 32 / 4), 8, 4], more: x.info, back: x.back, soort });
+  return kast;
 }

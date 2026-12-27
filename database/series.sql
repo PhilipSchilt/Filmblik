@@ -1,5 +1,5 @@
 -- Series bij een account. Draaien na profielfoto.sql. Voegt alleen toe: bestaande lijsten blijven zoals ze zijn.
--- series: {serieId: [keuze, tijd, seizoen, aflevering, sterren, hartje]}, zie gezien-mobiel/series.js. Alleen voor jezelf, vrienden zien dit niet.
+-- series: {serieId: [keuze, tijd, seizoen, aflevering, sterren, hartje]}, zie gezien-mobiel/series.js. Wat vrienden ervan zien: vriendenseries.sql.
 alter table app.list add column series jsonb not null default '{}';
 
 -- Stuurt je hele lijst en krijgt de samengevoegde lijst terug. Per serie wint de nieuwste keuze.
