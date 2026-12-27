@@ -105,7 +105,7 @@ export async function lees(files, films, moved = {}) {
     } else parts.push([name, decode(b)]);
   }
   const find = matcher(films, moved), s = new Set(), w = new Set(), r = new Map(), f = new Set(), all = new Set(), lost = new Set(), sites = new Set();
-  const lb = { s: null, w: null, n: 0 }; let profile = '';
+  const lb = { s: null, w: null, n: 0, r: false, f: false }; let profile = '';
   for (const [path, text, zipped] of parts) {
     const name = path.split('/').pop();
     if (/^profile\.csv$/i.test(name)) { profile = text; continue; }
@@ -128,11 +128,14 @@ export async function lees(files, films, moved = {}) {
       if (x.r) r.set(hit.id, Math.min(10, Math.max(1, Math.round(x.r / scale * 10))));
     }
     if (isLb) {
-      if (/watchlist/i.test(name)) lb.w = [...mine];
-      else if (!like && !/^(ratings|diary|reviews)/i.test(name)) { lb.s = [...mine]; lb.n = p.rows.length; }
+      if (like) lb.f = true;
+      else if (/^ratings/i.test(name)) lb.r = true;
+      else if (/watchlist/i.test(name)) lb.w = [...mine];
+      else if (!/^(diary|reviews)/i.test(name)) { lb.s = [...mine]; lb.n = p.rows.length; }
     }
   }
   if (!all.size) throw new Error('Hier staan geen films in. Kies het bestand dat je bij je export hebt gekregen.');
+  if (sites.has('Letterboxd') && sites.size > 1) throw new Error('Kies je bestanden van Letterboxd apart van die van een andere site.');
   for (const id of s) w.delete(id);
   return { site: sites.size === 1 ? [...sites][0] : '', lb: sites.has('Letterboxd') ? lb : null, s, w, r, f, n: all.size, found: all.size - lost.size, missed: lost.size, profile };
 }

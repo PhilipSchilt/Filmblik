@@ -29,6 +29,8 @@ Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standa
 
 In Mijn lijst, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
 
+Met de ster bovenin zet je de ratingmodus aan: na elke film die je op gezien zet, geef je sterren en eventueel een hartje. In Mijn lijst staat Geef sterren, voor films die je al had gezien. In de filmkast kies je bovenin de volgorde: per genre, favorieten eerst of hoogste rating. Sterren en hartjes staan in `r` bij je lijst en bij een account ook online (`database/sterren.sql`, draaien na `wachtwoord.sql`). Uit de Letterboxd-export komen `ratings.csv` en je likes mee, met halve sterren; wat je hier zelf gaf, gaat voor. Het bestand voor Letterboxd krijgt een kolom Rating. Hartjes kan Letterboxd niet importeren.
+
 Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of Escape om een scherm te sluiten.
 
 Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
@@ -90,7 +92,8 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/vrienden.js
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql en wachtwoord.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql en sterren.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

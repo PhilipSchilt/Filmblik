@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl" class="lb"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
+<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
 <meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
 <script>/* Letterboxd-stijl is standaard; '' = Tinder-stijl gekozen */try{if(localStorage.getItem('gezien-stijl')==='')document.documentElement.className=''}catch{}</script>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff;--heart:#d9573f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
@@ -90,14 +90,28 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
+/* Sterren en hartjes */
+#rmode{flex:none;width:44px;padding:0;display:grid;place-items:center}#rmode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#rmode[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onink)}#rmode[aria-pressed=true] svg{fill:currentColor}
+#rtip{position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
+.stars{display:flex}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
+.heart{width:44px}.heart svg{width:25px;height:25px}.heart[aria-pressed=true] svg{fill:var(--heart)}.give{display:flex;align-items:center;margin:0 0 16px -4px}
+#rate{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0009;animation:in .12s ease-out}
+#rate>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;outline:0;animation:up .18s ease-out}
+#rwhat{display:flex;align-items:center;gap:14px}#rwhat .pic,#rlist .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#rwhat h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;overflow-wrap:anywhere}#rwhat p{margin:2px 0 0;color:var(--dim);font-size:14px}
+#rate .stars{justify-content:center;margin:12px 0}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
+#rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rate .heart{width:auto;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--edge);border-radius:8px}#rate .heart[aria-pressed=true]{border-color:var(--heart)}
+#raten{min-height:46px}#raten svg{width:96px}#raten path{fill:var(--red)}
+#rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
+#rnone{color:var(--dim);padding:24px 0;text-align:center}
+#grid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
 @media(max-height:560px){.txt h2{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info{animation:none}}
+@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}}
 .bg,svg.l{display:none}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}#account .looks button{margin:0;padding:10px 10px 12px;border:1.5px solid var(--edge);border-radius:10px;font-size:15px}#account .looks [aria-pressed=true]{border:3px solid var(--red);padding:8.5px 8.5px 10.5px}
 .looks svg{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:6px}
 
 /* ---------- Letterboxd-stijl ---------- */
-.lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4;--both:#00e054;--bothink:#14181c}
+.lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4;--both:#00e054;--bothink:#14181c;--heart:#ff9010}
 .lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
 .lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
 .lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
@@ -134,12 +148,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
 .lb #info:not([hidden])~#acts{padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
 @media(max-height:620px){.lb .txt h2{font-size:21px}}
-@media(max-width:350px){.lb .top .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}}
+@media(max-width:350px){.lb .top .pill,.lb header .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}header{gap:6px;padding-left:12px}header .pill{padding:0 10px;font-size:14px}#rmode{width:40px}}
 </style></head><body>
-<header><h1>Tinderboxd</h1><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
+<header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
-<main><div id="stage"><div class="empty">Films laden…</div>
+<main><div id="stage"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
  <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
   <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken (Backspace)" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
@@ -207,11 +221,18 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
  <button id="haal" class="alt" style="margin-bottom:8px">Importeren van IMDb of een andere site</button>
  <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
+ <button id="raten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
  <div id="nosync" class="acc" hidden><p>Je bent hier niet ingelogd. Vrienden zien deze swipes niet.</p><button class="main">Inloggen of account maken</button></div>
  <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in je lijst" autocomplete="off" spellcheck="false">
-  <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option></select></div>
+  <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
  <div id="grid" class="grid"></div><p id="none" hidden></p><div id="end"></div>
+</div></section>
+<section id="rater" class="sheet" hidden aria-label="Sterren geven"><div>
+ <div class="top"><h2>Sterren geven</h2><button id="rclose" class="pill">Terug</button></div>
+ <div class="tabs"><button data-r="todo"></button><button data-r="done"></button><button data-r="fav"></button></div>
+ <div class="tools"><input id="rq" type="search" placeholder="Zoek een film" aria-label="Zoek een geziene film" autocomplete="off" spellcheck="false"></div>
+ <ul id="rlist"></ul><p id="rnone" hidden></p><div id="rend"></div>
 </div></section>
 <section id="export" class="sheet" hidden aria-label="Letterboxd"><div>
  <div class="top"><h2>Letterboxd</h2><button id="xclose" class="pill">Terug</button></div>
@@ -320,6 +341,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="iyes" class="main"></button><button id="ino">Niet nu</button>
 </div></section>
 <div id="lib" hidden><div id="libbox"></div></div>
+<div id="rate" hidden><div role="dialog" aria-modal="true" aria-label="Wat vond je ervan?" tabindex="-1">
+ <div id="rwhat"></div><div id="rstars"></div><div id="rbtns"><button id="rgo" class="main">Overslaan</button></div>
+</div></div>
 <script type="module">
 {
 const $ = (s) => document.querySelector(s), KEY = 'gezien-v1', DAY = 864e5;
@@ -334,17 +358,20 @@ const store = (k, v) => { if (test) { if (v === undefined) return mem[k] ?? null
 store.raw = (k) => JSON.parse(localStorage.getItem(k) || 'null');
 let films = [], at = new Map(), deck = [], hist = [], prof, base, tab = 'seen';
 // d: {filmId: [keuze, tijd]}, keuze '' = teruggezet. w: gewichten, wt: tijd daarvan.
-let S = { d: {}, w: { ...PRIOR }, wt: 0, ...store(KEY) };
+// r: {filmId: [sterren, tijd, hartje]}, sterren 0 = geen.
+let S = { d: {}, w: { ...PRIOR }, wt: 0, r: {}, ...store(KEY) };
 // Verkeerde films die zijn vervangen (tools/vervangen.mjs): keuzes bij het oude nummer gaan mee naar het nieuwe.
 const VERHUISD = { 1211932: 1381027 };
 function moved(d) { let any = false; for (const a in VERHUISD) if (d?.[a]) { const b = VERHUISD[a]; if (!d[b] || d[b][1] < d[a][1]) { d[b] = d[a]; any = true; } delete d[a]; } return any; }
-const movedLb = (o) => { for (const k of ['s', 'w']) if (o?.[k]) o[k] = [...new Set(o[k].map((id) => VERHUISD[id] || id))]; return o; };
-moved(S.d);
-// Uit de Letterboxd-export: s = gezien, w = watchlist (TMDB-nummers), n = aantal in de export.
-let L = { s: [], w: [], n: 0, t: 0, ...movedLb(store('gezien-lb')) }, onLB = new Set(), lbSeen = new Set(), lbWatch = new Set();
+const movedLb = (o) => { if (o?.r) for (const a in VERHUISD) if (o.r[a]) { o.r[VERHUISD[a]] ??= o.r[a]; delete o.r[a]; } for (const k of ['s', 'w']) if (o?.[k]) o[k] = [...new Set(o[k].map((id) => VERHUISD[id] || id))]; return o; };
+moved(S.d); moved(S.r);
+// Uit de Letterboxd-export: s = gezien, w = watchlist (TMDB-nummers), n = aantal in de export, r = {filmId: [sterren, hartje]}.
+let L = { s: [], w: [], n: 0, t: 0, r: {}, ...movedLb(store('gezien-lb')) }, onLB = new Set(), lbSeen = new Set(), lbWatch = new Set();
 // Een keuze die je na het inlezen maakt, gaat boven wat er op je Letterboxd staat. lbSeen en lbWatch: wat er dan overblijft.
 const over = (id) => S.d[id]?.[1] > L.t;
 const now = (id) => { const k = S.d[id]?.[0]; return lbSeen.has(id) ? 'seen' : lbWatch.has(id) && k !== 'seen' ? 'watch' : k; };
+// Sterren en hartje van een film: wat je hier gaf, anders wat er op je Letterboxd stond.
+const rated = (id) => { const r = S.r[id]; return r ? [r[0], r[2]] : L.r?.[id] || [0, 0]; };
 // Een nieuwe keuze is altijd nieuwer dan de vorige, ook als de klok van een ander toestel voorloopt.
 const stamp = (id) => Math.max(Date.now(), (S.d[id]?.[1] || 0) + 1, L.t + 1);
 // Filter: g = genres, e = periodes, d = regisseurs.
@@ -548,22 +575,23 @@ function closeInfo() {
   const i = lib;
   lib = null; $('#lib').hidden = true; $('#acts').before($('#info'));
   if (!$('#fsheet').hidden) { titles(); filters(); }
+  if (!$('#rater').hidden) { rater(); draw(); $(`#rlist [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#buddy').hidden) { buddy(); draw(); $(`#bgrid [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   list(); draw(); $(`#grid [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
 // Keuze aanpassen vanuit de lijst.
 function choose(f) {
-  const box = el('div', 'chips');
-  box.style.marginBottom = '16px';
-  const paint = () => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', now(f.id) === b.dataset.k));
+  const box = el('div', 'chips'), give = el('div', 'give'), g = giver(f), wrap = el('div');
+  box.style.marginBottom = '16px'; give.append(g.row, g.heart); wrap.append(box, give);
+  const paint = () => { give.hidden = now(f.id) !== 'seen'; box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', now(f.id) === b.dataset.k)); };
   for (const [k, t] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) {
     const b = el('button', '', t);
     b.dataset.k = k; b.onclick = () => { put(f, k); hist = hist.filter((h) => films[h.i] !== f); k ? paint() : closeInfo(); };
     box.append(b);
   }
   paint();
-  if (![...L.s, ...L.w].includes(f.id)) return box;
-  const all = el('div'); all.append(box, el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Tinderboxd.')); return all;
+  if (![...L.s, ...L.w].includes(f.id)) return wrap;
+  wrap.append(el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Tinderboxd.')); return wrap;
 }
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
@@ -638,12 +666,61 @@ function act(a) {
   if (a !== 'skip') learn(feats(i), a === 'seen' ? 1 : 0);
   put(f, a);
   deck.shift(); draw();
-  setTimeout(() => { if (a === 'seen') milestone(); askAccount(); }, 320);
+  const after = () => { if (a === 'seen') milestone(); askAccount(); };
+  if (a === 'seen' && rmode) askRate(i, after); else setTimeout(after, 320);
 }
 function put(f, a) {
   S.d[f.id] = [a, stamp(f.id)]; S.wt = Math.max(Date.now(), S.wt + 1);
   rebuild(); save();
 }
+// ---------- Sterren en hartjes ----------
+const STAR = 'M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z', HEART = 'M12 20.500C5.500 15.900 2.500 12.400 2.500 8.700 2.500 5.900 4.700 3.800 7.300 3.800c1.900 0 3.700 1.100 4.700 2.900 1-1.800 2.800-2.900 4.700-2.900 2.600 0 4.800 2.100 4.800 4.900 0 3.700-3 7.200-9.500 11.800z';
+const num = (n) => (Math.floor(n) || '') + (n % 1 ? '½' : '');
+function rate(f, n, h) { S.r[f.id] = [n, Math.max(Date.now(), (S.r[f.id]?.[1] || 0) + 1), h ? 1 : 0]; save(); }
+// Vijf sterren en een hartje. Nog een keer op dezelfde ster haalt hem weg. Halve sterren komen alleen van Letterboxd.
+function giver(f, done) {
+  const row = el('div', 'stars'), heart = el('button', 'heart'), change = (n, h) => { rate(f, n, h); paint(); done?.(); };
+  row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Sterren voor ' + f.t);
+  for (let k = 1; k < 6; k++) {
+    const b = el('button');
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}"/><path class="on" d="${STAR}"/></svg>`;
+    b.setAttribute('aria-label', k === 1 ? '1 ster' : k + ' sterren');
+    b.onclick = () => { const [n, h] = rated(f.id); change(n === k ? 0 : k, h); };
+    row.append(b);
+  }
+  heart.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>`;
+  heart.setAttribute('aria-label', 'Favoriet'); heart.title = 'Favoriet';
+  heart.onclick = () => { const [n, h] = rated(f.id); change(n, !h); };
+  const paint = () => {
+    const [n, h] = rated(f.id);
+    [...row.children].forEach((b, k) => { b.className = n >= k + 1 ? 'full' : n > k ? 'half' : ''; b.setAttribute('aria-pressed', Math.ceil(n) === k + 1); });
+    heart.setAttribute('aria-pressed', !!h);
+  };
+  paint();
+  return { row, heart };
+}
+// Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. De keuze geldt op dit toestel.
+let rmode = !!store('gezien-raten'), rateDone = null, rateAt = 0, tipT;
+const paintMode = () => $('#rmode').setAttribute('aria-pressed', rmode);
+paintMode();
+$('#rmode').onclick = () => {
+  rmode = !rmode; try { rmode ? localStorage.setItem('gezien-raten', 1) : localStorage.removeItem('gezien-raten'); } catch {}
+  paintMode();
+  const t = $('#rtip'); t.textContent = rmode ? 'Ratingmodus aan: geef sterren na elke geziene film' : 'Ratingmodus uit'; t.hidden = false;
+  clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), 2600);
+};
+function askRate(i, done) {
+  const f = films[i], t = el('div'), label = () => { const [n, h] = rated(f.id); $('#rgo').textContent = n || h ? 'Verder' : 'Overslaan'; }, g = giver(f, label);
+  $('#rtip').hidden = true;
+  t.append(el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')));
+  g.heart.append(el('span', '', 'Favoriet')); label();
+  $('#rwhat').replaceChildren(poster(i), t); $('#rstars').replaceChildren(g.row); $('#rbtns').replaceChildren(g.heart, $('#rgo'));
+  rateDone = done; rateAt = performance.now(); $('#rate').hidden = false; $('#rate>div').focus({ preventScroll: true });
+}
+function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (done) setTimeout(done, 120); }
+$('#rgo').onclick = closeRate;
+// Wie twee keer snel op Gezien tikt, geeft niet per ongeluk een ster.
+$('#rate').addEventListener('click', (e) => { if (performance.now() - rateAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#rate')) closeRate(); }, true);
 function undo() {
   if (holding) return;
   const h = hist.pop();
@@ -661,6 +738,8 @@ function save() {
   // Een ander tabblad kan ondertussen ook hebben bewaard: per film wint de nieuwste keuze.
   const disk = store(KEY)?.d || {}; moved(disk);
   for (const id in disk) if (!S.d[id] || disk[id][1] > S.d[id][1]) S.d[id] = disk[id];
+  const dr = store(KEY)?.r || {}; moved(dr);
+  for (const id in dr) if (!S.r[id] || dr[id][1] > S.r[id][1]) S.r[id] = dr[id];
   lost = !store(KEY, S);
   if (lost && !doc) note('Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.');
   dirty = true; clearTimeout(timer); timer = setTimeout(push, 900);
@@ -684,12 +763,13 @@ async function push() {
 const refresh = () => { rebuild(); draw(); if (!$('#list').hidden) list(); if (!$('#export').hidden) expo(); };
 // Per film wint de nieuwste keuze, zodat telefoon en computer elkaar niet overschrijven.
 function merge(o) {
-  const late = moved(o.d);
+  const late = moved(o.d) | moved(o.r);
   let changed = false;
   for (const id in o.d || {}) if (!S.d[id] || o.d[id][1] > S.d[id][1]) { S.d[id] = [...o.d[id]]; changed = true; }
+  for (const id in o.r || {}) if (!S.r[id] || o.r[id][1] > S.r[id][1]) { S.r[id] = [...o.r[id]]; changed = true; }
   if (o.w && o.wt > S.wt) { S.w = { ...PRIOR, ...o.w }; S.wt = o.wt; }
   if (changed) { store(KEY, S); refresh(); }
-  return late || Object.keys(S.d).some((id) => !o.d?.[id] || o.d[id][1] < S.d[id][1]);
+  return !!late || ['d', 'r'].some((k) => Object.keys(S[k]).some((id) => !o[k]?.[id] || o[k][id][1] < S[k][id][1]));
 }
 // Wat tijdens de testmodus binnenkomt, wordt pas daarna verwerkt.
 function gotLb(o) {
@@ -706,7 +786,7 @@ function startTest() {
   closeInfo();
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
-  S = { d: {}, w: { ...PRIOR }, wt: 0 }; L = { s: [], w: [], n: 0, t: 0 }; Q = { g: [], e: [], d: [] };
+  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] };
   deck = []; hist = [];
   $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false; document.body.classList.add('test');
   $('#lbsteps').hidden = true; $('#haslb').setAttribute('aria-expanded', false); $('#welcome').scrollTop = 0; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = ''));
@@ -717,6 +797,7 @@ function stopTest() {
   closeInfo();
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
+  $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
@@ -736,7 +817,7 @@ function greet() {
 // De sleutel is openbaar en geeft alleen toegang tot de functies tb_*.
 const API = 'https://rxbtdxvsfwksjsujuwan.supabase.co/rest/v1/rpc/', APIKEY = 'sb_publishable_p9qiDWxHt84HIDr_2175dw_v2Btlz6-';
 // A: { token, name, invite, f: vrienden }. acked: per film de tijd die de server al heeft.
-let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, rev = 0, syncing = null, again;
+let A = globalThis.claude?.use ? null : store('gezien-account'), acked = {}, ackedR = {}, rev = 0, syncing = null, again;
 // Uitnodiging van een vriend: blijft staan tot er een account is.
 let code = globalThis.claude?.use ? null : store('gezien-uitnodiging');
 const keepCode = (c) => { code = c; try { if (c) localStorage.setItem('gezien-uitnodiging', JSON.stringify(c)); else localStorage.removeItem('gezien-uitnodiging'); } catch {} };
@@ -761,15 +842,31 @@ async function up(o) {
   const r = await rpc('save', { token: A.token, ...o, ...(test ? {} : { s: bits(mine('seen')), wl: bits(mine('watch')) }) });
   if (r?.error) throw Object.assign(new Error(r.error), { code: r.error === 'session' ? 'session' : 'server' });
 }
+// Sterren en hartjes: r per film met tijd, zodat de nieuwste wint. z is voor vrienden: één teken per film, op volgorde van films.json,
+// met daarin halve sterren (0-10) plus 16 voor een hartje. Alleen geziene films, ook die van je Letterboxd; 'A' = niets, achteraan weggelaten.
+const Z = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const packRates = () => films.map((f) => { const [n, h] = now(f.id) === 'seen' ? rated(f.id) : [0, 0]; return Z[n * 2 + (h ? 16 : 0)]; }).join('').replace(/A+$/, '');
+const readRate = (z, i) => { const x = Math.max(0, Z.indexOf(z?.[i] || 'A')); return [(x & 15) / 2, x >> 4 & 1]; };
+let ackedZ = '';
+async function upRates(all) {
+  const r = {}, z = test ? ackedZ : packRates();
+  for (const id in all) if (ackedR[id] !== all[id][1]) r[id] = all[id];
+  if (!A || (!Object.keys(r).length && z === ackedZ)) return;
+  const x = await rpc('rate', { token: A.token, r, z });
+  if (x?.error) throw Object.assign(new Error(x.error), { code: x.error === 'session' ? 'session' : 'server' });
+  for (const id in r) ackedR[id] = r[id][1];
+  ackedZ = z;
+}
 function online() {
   doc = { async set(o) {
     const d = {};
     for (const id in o.d) if (acked[id] !== o.d[id][1]) d[id] = o.d[id];
     await up({ d, w: o.w, wt: o.wt });
     for (const id in d) acked[id] = d[id][1];
+    await upRates(o.r);
   } };
-  lbdoc = { set: (lb) => up({ lb }) }; vdoc = { set: (v) => up({ v }) };
-  ready = false; acked = {}; rev = 0;
+  lbdoc = { set: async (lb) => { await up({ lb }); await upRates({}); } }; vdoc = { set: (v) => up({ v }) };
+  ready = false; acked = {}; ackedR = {}; ackedZ = ''; rev = 0;
 }
 const sync = () => (syncing ??= A ? pull().finally(() => (syncing = null)) : null);
 async function pull() {
@@ -781,7 +878,7 @@ async function pull() {
       const was = JSON.stringify(A.f);
       A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, f: r.friends }; keepA();
       if (r.d) {
-        rev = r.rev; acked = Object.fromEntries(Object.entries(r.d).map(([id, x]) => [id, x[1]]));
+        rev = r.rev; ackedZ = r.z || ''; [acked, ackedR] = [r.d, r.r || {}].map((o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, x[1]])));
         gotLb(r.lb); gotMain(r); gotV(r.v);
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
@@ -879,7 +976,7 @@ document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAc
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + vers())).open({ films, seen, who, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: who ? null : (f) => rated(f.id), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
@@ -987,7 +1084,10 @@ async function readExport(list) {
     // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
     const t = Math.max(Date.now(), L.t + 1), kept = [...L.s, ...L.w].filter(over), { s, w, n } = x.lb;
     for (const id of kept) S.d[id] = [S.d[id][0], t + 1];
-    L = { s: s || [...new Set([...L.s, ...x.s])], w: w || L.w, n: s ? n : L.n || x.s.size, t };
+    L = { s: s || [...new Set([...L.s, ...x.s])], w: w || L.w, n: s ? n : L.n || x.s.size, t, r: L.r || {} };
+    // Sterren en hartjes van Letterboxd. Zat er een van de twee niet bij, dan blijft die zoals hij was.
+    const old = L.r, mix = (id) => [x.r.get(id) / 2 || (!x.lb.r && old[id]?.[0]) || 0, x.f.has(id) || (!x.lb.f && old[id]?.[1]) ? 1 : 0];
+    L.r = Object.fromEntries([...new Set([...Object.keys(old).map(Number), ...x.r.keys(), ...x.f])].map((id) => [id, mix(id)]).filter(([, [n, h]]) => n || h));
     store('gezien-lb', L); if (kept.length) save();
     // Lukt online bewaren niet, dan staat het nog in deze browser.
     if (!test) lbdoc?.set(L).catch(() => {});
@@ -995,6 +1095,10 @@ async function readExport(list) {
     // Van een andere site: gewone keuzes, zodat ze ook naar Letterboxd kunnen. Wat je hier zelf koos, blijft staan.
     for (const id of x.s) if (!['seen', 'no'].includes(now(id))) S.d[id] = ['seen', stamp(id)];
     for (const id of x.w) if (!['seen', 'no', 'watch'].includes(now(id))) S.d[id] = ['watch', stamp(id)];
+    for (const id of new Set([...x.r.keys(), ...x.f])) {
+      const [n, h] = rated(id), z = [n || x.r.get(id) / 2 || 0, h || x.f.has(id) ? 1 : 0];
+      if (now(id) === 'seen' && (z[0] !== n || z[1] !== h)) S.r[id] = [z[0], Math.max(Date.now(), (S.r[id]?.[1] || 0) + 1), z[1]];
+    }
     save();
   }
   deck = []; hist = []; refresh();
@@ -1232,10 +1336,13 @@ $('#iyes').onclick = () => {
 };
 // ---------- De hele lijst naar een ander toestel ----------
 // Vijf rijen bits: gezien, watchlist, niet gezien, en gezien en watchlist van Letterboxd. Ervoor: versie, tijd, aantal in de export.
+// Versie 2 heeft daarna één byte per film: halve sterren (0-10), plus 16 voor een hartje. Zonder sterren blijft het versie 1.
 async function moveLink() {
   const by = (k) => Object.keys(S.d).filter((id) => S.d[id][0] === k), rows = [by('seen'), by('watch'), by('no'), [...lbSeen], [...lbWatch]].map(bitmap), n = rows[0].length;
-  const b = new Uint8Array(9 + 5 * n), v = new DataView(b.buffer);
-  v.setUint8(0, 1); v.setUint32(1, Date.now() / 1000); v.setUint16(5, L.n); v.setUint16(7, n);
+  const give = films.map((f) => { const [z, h] = rated(f.id); return z * 2 + (h ? 16 : 0); }), two = give.some(Boolean);
+  const b = new Uint8Array(9 + 5 * n + (two ? films.length : 0)), v = new DataView(b.buffer);
+  if (two) b.set(give, 9 + 5 * n);
+  v.setUint8(0, two ? 2 : 1); v.setUint32(1, Date.now() / 1000); v.setUint16(5, L.n); v.setUint16(7, n);
   rows.forEach((r, i) => b.set(r, 9 + i * n));
   return here() + '#lijst=' + pack(await flow(b, new CompressionStream('deflate-raw')));
 }
@@ -1243,10 +1350,11 @@ async function readMove(text) {
   const m = /#lijst=([\w-]+)/.exec(text);
   if (!m) return null;
   try {
-    const b = await flow(unpack(m[1]), new DecompressionStream('deflate-raw')), v = new DataView(b.buffer), n = v.getUint16(7);
-    if (v.getUint8(0) !== 1 || b.length !== 9 + 5 * n) return null;
+    const b = await flow(unpack(m[1]), new DecompressionStream('deflate-raw')), v = new DataView(b.buffer), n = v.getUint16(7), ver = v.getUint8(0), end = 9 + 5 * n, extra = b.length - end;
+    if (!(ver === 1 && !extra) && !(ver === 2 && extra > 0 && extra <= n * 8)) return null;
+    const give = {}; for (let i = 0; i < extra && i < films.length; i++) { const x = b[end + i]; if (x && (x & 15) <= 10) give[films[i].id] = [(x & 15) / 2, x >> 4 & 1]; }
     const ids = (k) => films.filter((f, i) => i < n * 8 && (b[9 + k * n + (i >> 3)] >> (i & 7)) & 1).map((f) => f.id);
-    return { t: v.getUint32(1) * 1000, n: v.getUint16(5), seen: ids(0), watch: ids(1), no: ids(2), ls: ids(3), lw: ids(4) };
+    return { t: v.getUint32(1) * 1000, n: v.getUint16(5), seen: ids(0), watch: ids(1), no: ids(2), ls: ids(3), lw: ids(4), give };
   } catch { return null; }
 }
 function offerMove(o) {
@@ -1258,6 +1366,7 @@ function offerMove(o) {
 function takeOver(o) {
   // Wat je hier na het maken van de link hebt geswiped, blijft staan.
   for (const k of ['no', 'watch', 'seen']) for (const id of o[k]) if (!S.d[id] || S.d[id][1] < o.t) S.d[id] = [k, o.t];
+  for (const id in o.give) if (!S.r[id] || S.r[id][1] < o.t) S.r[id] = [o.give[id][0], o.t, o.give[id][1]];
   if ((o.ls.length || o.lw.length) && o.t > L.t) { L = { s: o.ls, w: o.lw, n: o.n, t: o.t }; store('gezien-lb', L); if (!test) lbdoc?.set(L).catch(() => {}); }
   deck = []; hist = []; save(); store('gezien-mijlpaal', 1);
   $('#welcome').hidden = $('#export').hidden = true;
@@ -1307,9 +1416,10 @@ addEventListener('hashchange', fromHash);
 // ---------- Lijst en export ----------
 const of = (a) => Object.entries(S.d).filter(([id, d]) => d[0] === a && at.has(+id)).sort((x, y) => y[1][1] - x[1][1]).map(([id]) => films[at.get(+id)]);
 // Alleen wat nog niet in je ingelezen Letterboxd staat.
-const todo = (a) => of(a).filter((f) => !(a === 'seen' ? L.s : [...L.s, ...L.w]).includes(f.id));
+// Ook wat er al op staat, als je er hier andere sterren aan gaf.
+const todo = (a) => { const old = new Set(a === 'seen' ? L.s : [...L.s, ...L.w]); return [...of(a).filter((f) => !old.has(f.id)), ...(a === 'seen' ? mine(a).filter((f) => old.has(f.id) && S.r[f.id]?.[0] && S.r[f.id][0] !== L.r?.[f.id]?.[0]) : [])]; };
 const q = (s) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-const csv = (a) => 'tmdbID,Title,Year\n' + todo(a).map((f) => `${f.id},${q(lbTitle(f))},${f.y}`).join('\n') + '\n';
+const csv = (a) => { const l = todo(a), z = a === 'seen' && l.some((f) => rated(f.id)[0]); return `tmdbID,Title,Year${z ? ',Rating' : ''}\n` + l.map((f) => `${f.id},${q(lbTitle(f))},${f.y}${z ? ',' + (rated(f.id)[0] || '') : ''}`).join('\n') + '\n'; };
 function expo() {
   for (const a of ['seen', 'watch']) {
     const n = todo(a).length, b = $(`[data-x=${a}]`);
@@ -1327,7 +1437,8 @@ function mine(a) {
   const extra = a === 'seen' ? [...ls] : a === 'watch' ? [...lbWatch].filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
   return [...sw, ...extra.filter((id) => !has.has(id) && at.has(id)).map((id) => films[at.get(id)])];
 }
-const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a) };
+const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a),
+  stars: (a, b) => { const [p, h] = rated(a.id), [q, k] = rated(b.id); return q - p || k - h; }, fav: (a, b) => { const [p, h] = rated(a.id), [q, k] = rated(b.id); return k - h || q - p; } };
 const PAGE = 60;
 let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
@@ -1343,7 +1454,42 @@ function thumb(f, watch) {
   watch.observe(b);
   return b;
 }
-function grid(from, to) { $('#grid').append(...rowsNow.slice(from, to).map((f) => thumb(f, near))); }
+function grid(from, to) {
+  $('#grid').append(...rowsNow.slice(from, to).map((f) => {
+    const b = thumb(f, near), [n, h] = tab === 'seen' ? rated(f.id) : [0, 0];
+    if (n || h) { const s = el('span', 'badge'); if (n) s.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) s.append(el('i', 'h', '♥')); b.append(s); b.setAttribute('aria-label', b.title + (n ? `, ${num(n)} sterren` : '') + (h ? ', favoriet' : '')); }
+    return b;
+  }));
+}
+// ---------- Sterren geven aan films die je al hebt gezien ----------
+const R = { tab: 'todo', limit: PAGE, rows: [] };
+atEnd('#rater', '#rend', () => { if (R.limit < R.rows.length) rrows(R.limit, R.limit += PAGE); });
+function rrows(from, to) {
+  $('#rlist').append(...R.rows.slice(from, to).map((f) => {
+    const li = el('li'), i = at.get(f.id), pic = poster(i), d = el('div'), o = el('button', 'open', f.t + ' '), g = giver(f, rcount), give = el('div', 'give');
+    o.append(el('small', '', f.y)); o.dataset.i = i; o.onclick = pic.onclick = () => info(i, true);
+    give.append(g.row, g.heart); d.append(o, give); li.append(pic, d); return li;
+  }));
+}
+function rsets() { const l = mine('seen'); return { todo: l.filter((f) => !rated(f.id)[0]), done: l.filter((f) => rated(f.id)[0]).sort(SORT.stars), fav: l.filter((f) => rated(f.id)[1]).sort(SORT.stars) }; }
+function rcount(sets) {
+  sets = sets || rsets();
+  document.querySelectorAll('[data-r]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.r === R.tab); b.replaceChildren({ todo: 'Zonder sterren', done: 'Met sterren', fav: 'Favorieten' }[b.dataset.r] + ' ', el('span', '', sets[b.dataset.r].length)); });
+}
+// Een film die je net sterren gaf, blijft staan tot je van tabblad wisselt, zodat de lijst niet verspringt.
+function rater(top) {
+  const box = $('#rater'), y = top ? 0 : box.scrollTop, words = $('#rq').value.trim().split(/\s+/).map(norm).filter(Boolean), sets = rsets();
+  if (top) { R.limit = PAGE; R.rows = sets[R.tab].filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w))); }
+  else R.rows = R.rows.filter((f) => now(f.id) === 'seen');
+  rcount(sets); $('#rlist').replaceChildren(); rrows(0, R.limit);
+  $('#rnone').hidden = R.rows.length > 0;
+  $('#rnone').textContent = words.length ? 'Geen film gevonden in deze lijst.' : { todo: sets.done.length ? 'Al je geziene films hebben sterren.' : 'Je hebt nog geen films gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een film.' }[R.tab];
+  box.scrollTop = y;
+}
+document.querySelectorAll('[data-r]').forEach((b) => (b.onclick = () => { R.tab = b.dataset.r; rater(true); }));
+$('#rq').oninput = () => rater(true);
+$('#raten').onclick = () => { R.tab = 'todo'; $('#rq').value = ''; $('#rater').hidden = false; rater(true); $('#rclose').focus(); };
+$('#rclose').onclick = () => { $('#rater').hidden = true; list(); ($('#raten').hidden ? $('#close') : $('#raten')).focus(); };
 // ---------- Vrienden zoeken ----------
 let everyone = null, adding = new Set();
 async function openPeople() {
@@ -1416,6 +1562,7 @@ function list(top) {
     b.replaceChildren(LABEL[b.dataset.t] + ' ', el('span', '', n));
     if (b.dataset.t === 'skip') b.hidden = !n && tab !== 'skip';
   });
+  $('#raten').hidden = !mine('seen').length;
   rowsNow = mine(tab).filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w)));
   if (SORT[$('#sort').value]) rowsNow.sort(SORT[$('#sort').value]);
   near.disconnect(); $('#grid').replaceChildren(); grid(0, limit);
@@ -1465,6 +1612,14 @@ addEventListener('keydown', (e) => {
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
+  if (!$('#rate').hidden) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (esc || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) { e.preventDefault(); closeRate(); }
+    else if (/^[1-5]$/.test(e.key)) $('#rstars .stars').children[e.key - 1].click();
+    else if (e.key.toLowerCase() === 'h') $('#rate .heart').click();
+    return;
+  }
+  if (!$('#rater').hidden) { if (esc) $('#rclose').click(); return; }
   if (!$('#buddy').hidden) { if (esc) $('#bclose').click(); return; }
   if (!$('#people').hidden) { if (esc) $('#oclose').click(); return; }
   if (!$('#friends').hidden) { if (esc) $('#pclose').click(); return; }

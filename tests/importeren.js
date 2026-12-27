@@ -30,6 +30,17 @@ if(require.main===module)(async()=>{const {lees}=await import('../gezien-mobiel/
  // Letterboxd: sterren en hartjes, dagboek en verwijderde films tellen niet
  const H='Date,Name,Year,Letterboxd URI',lb=(f)=>`2024-01-01,${f.t},${f.y},x`;
  r=await L({name:'letterboxd.zip',bytes:new Uint8Array(zip({'profile.csv':'Date Joined,Username\n1,jan\n','watched.csv':[H,lb(matrix),lb(god)].join('\n'),'ratings.csv':[H+',Rating',lb(matrix)+',3.5'].join('\n'),'watchlist.csv':[H,lb(spec)].join('\n'),'likes/films.csv':[H,lb(god)].join('\n'),'diary.csv':[H+',Rating',lb(par)+',1'].join('\n'),'deleted/ratings.csv':[H+',Rating',lb(par)+',1'].join('\n')}))});
- assert.deepEqual([r.lb,[...r.r],[...r.f],[...r.s].length],[{s:[matrix.id,god.id],w:[spec.id],n:2},[[matrix.id,7]],[god.id],2]);assert.match(r.profile,/jan/);
+ assert.deepEqual([r.lb,[...r.r],[...r.f],[...r.s].length],[{s:[matrix.id,god.id],w:[spec.id],n:2,r:true,f:true},[[matrix.id,7]],[god.id],2]);assert.match(r.profile,/jan/);
  await assert.rejects(L(B('x.txt','hallo')),/geen films/);await assert.rejects(L(B('leeg.csv',IMDB)),/geen films/);
+ await assert.rejects(L(B('ratings.csv',IMDB+'tt1,9,,The Matrix,The Matrix,u,Movie,1,1,1999,,1,,\n'),B('watched.csv',[H,lb(god)].join('\n'))),/apart/);
+ // In de app: gewone keuzes met sterren, eigen keuzes en sterren blijven, en daarna klaar voor Letterboxd
+ const {chromium,devices}=require('playwright'),srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+ const b=await chromium.launch(),c=await b.newContext(devices['iPhone 14']),p=await c.newPage(),errs=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await c.route(/supabase\.co/,r=>r.abort());
+ await p.addInitScript(d=>{localStorage['gezien-vraag']=999;localStorage['gezien-mijlpaal']=9;localStorage['gezien-v1']??=d},JSON.stringify({d:{[par.id]:['no',5],[god.id]:['seen',5],[black.id]:['watch',5]},r:{[god.id]:[2,5,1]}}));
+ await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForSelector('.card:not(.back)');await p.click('#open');await p.click('#haal');await p.click('#import .chips >> text=IMDb');assert.match(await p.getAttribute('#import a.main','href'),/imdb/);
+ const row=(f,n)=>`tt1,${n},2024-01-01,"${f.t}","${f.t}",u,Movie,8,1,${f.y},,1,,"${f.d.join(', ')}"\n`,file=(name,s)=>({name,mimeType:'text/csv',buffer:Buffer.from(s)});
+ await p.setInputFiles('#import [data-zip]',[file('ratings.csv',IMDB+row(par,9)+row(god,10)+row(black,7)+row(matrix,8)),file('lijst.csv',POS+`1,tt2,,,,Spectre,Spectre,u,Movie,6,1,2015,,1,,Sam Mendes,,\n`)]);
+ await p.waitForFunction(()=>/Ingelezen van IMDb: 5 films, waarvan 4 met sterren/.test(document.querySelector('#import .imsg').textContent));
+ const S=await p.evaluate(()=>JSON.parse(localStorage['gezien-v1']));assert.deepEqual([par,god,black,matrix,spec].map(f=>S.d[f.id][0]),['no','seen','seen','seen','watch']);assert.deepEqual([par,god,black,matrix].map(f=>S.r[f.id]&&[S.r[f.id][0],S.r[f.id][2]]),[undefined,[2,1],[3.5,0],[4,0]]);
+ assert(await p.evaluate(()=>document.querySelector('#import').scrollWidth<=innerWidth));await p.click('#mclose');await p.click('#lead');assert.match(await p.textContent('[data-x=seen]'),/\(3\)/);assert.deepEqual(errs,[]);await b.close();srv.close();
  console.log('importeren ok')})().catch(e=>{console.log('FOUT',e.message.slice(0,900));process.exit(1)});
