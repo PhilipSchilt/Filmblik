@@ -104,8 +104,16 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
 #rnone{color:var(--dim);padding:24px 0;text-align:center}
 #grid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
+/* Rondleiding: één gat in een donkere laag, met de uitleg erboven of eronder */
+#tour{position:fixed;inset:0;z-index:10;overflow:hidden}
+#tspot{position:absolute;border-radius:12px;box-shadow:0 0 0 200vmax #000000b8,inset 0 0 0 2px var(--red);transition:.25s ease-out;transition-property:left,top,width,height}
+#tbox{position:absolute;width:min(350px,100% - 24px);max-height:calc(100% - 16px);overflow:auto;padding:14px 16px 8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;outline:0}
+#tbox .top{padding:0;gap:12px}#tbox h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;white-space:normal}.lb #tbox h2{color:#fff;font-weight:700}#tbox p{margin:6px 0 12px}#tend{flex:none;width:44px;margin:-6px -10px -6px 0;display:grid;place-items:center}#tend svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#tstars{display:flex;gap:4px;margin:0 0 12px}#tstars svg{width:28px;height:28px;fill:var(--red)}#tstars svg:nth-child(5){fill:var(--hole)}#tstars svg:last-child{fill:var(--heart);margin-left:8px}
+#tnav{display:flex;align-items:center;gap:8px}#tnav span{margin-right:auto;color:var(--dim);font-size:14px}#tnav .alt{width:auto;padding:0 14px}#tnav button{min-height:44px}
+#tbox .tick{margin-top:8px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
 @media(max-height:560px){.txt h2{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}#tspot{transition:none}}
 .bg,svg.l{display:none}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}#account .looks button{margin:0;padding:10px 10px 12px;border:1.5px solid var(--edge);border-radius:10px;font-size:15px}#account .looks [aria-pressed=true]{border:3px solid var(--red);padding:8.5px 8.5px 10.5px}
 .looks svg{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:6px}
@@ -321,7 +329,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <div class="looks">
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
-  </div></div>
+  </div>
+  <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button></div>
  <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
   <p id="awhy"></p>
@@ -355,6 +364,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <div id="lib" hidden><div id="libbox"></div></div>
 <div id="rate" hidden><div role="dialog" aria-modal="true" aria-label="Wat vond je ervan?" tabindex="-1">
  <div id="rwhat"></div><div id="rstars"></div><div id="rbtns"><button id="rgo" class="main">Overslaan</button></div>
+</div></div>
+<div id="tour" hidden><div id="tspot"></div><div id="tbox" role="dialog" aria-modal="true" aria-labelledby="th" aria-describedby="tp" tabindex="-1">
+ <div class="top"><h2 id="th"></h2><button id="tend" aria-label="Rondleiding sluiten" title="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <p id="tp" aria-live="polite"></p><div id="tstars" aria-hidden="true" hidden></div>
+ <div id="tnav"><span id="tn"></span><button id="tprev" class="alt">Vorige</button><button id="tnext" class="main">Volgende</button></div>
+ <label class="tick"><input id="tskip" type="checkbox"> Volgende keer overslaan</label>
 </div></div>
 <script type="module">
 {
@@ -819,10 +834,68 @@ function stopTest() {
 }
 $('#tstop').onclick = stopTest;
 document.querySelector('[data-test]').onclick = startTest;
+// ---------- Rondleiding: bij elke opening na het startscherm, tot iemand 'Volgende keer overslaan' aanvinkt (herladen telt niet) ----------
+// [wat er oplicht, kop, uitleg, in Mijn lijst]. Wat niet in beeld staat, valt weg.
+const TOUR = [
+  ['#acts', 'Swipe door de films', 'Veeg de poster naar rechts als je de film hebt gezien, naar links als dat niet zo is, en omhoog voor je watchlist. Deze knoppen doen hetzelfde. Tik op de poster voor meer over de film.'],
+  ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je er dan 1 tot 5 sterren, en een hartje voor je favorieten.'],
+  ['#filter', 'Filter', 'Kies een genre, periode of regisseur, of zoek een film op titel.'],
+  ['#open', 'Mijn lijst', 'Hier vind je alles terug wat je hebt geswiped. We kijken even binnen.'],
+  ['#list .two', 'Letterboxd en vrienden', 'Zet je films in één keer op Letterboxd, of voeg vrienden toe en kijk wat zij hebben gezien.', 1],
+  ['#kastknop', 'Je filmkast', 'Al je geziene films als dvd’s in een kast. Je sorteert ze op genre, favorieten of hoogste rating.', 1],
+  ['#raten', 'Sterren geven', 'Hier geef je sterren aan films die je al eerder op gezien had gezet.', 1],
+  ['#acc', 'Instellingen', 'Hier kies je hoe de app eruitziet. Je kunt er ook deze rondleiding opnieuw bekijken.', 1],
+];
+let tourDue = false, tourAt = -1, tourBack = 0, tourT;
+const tourSkip = () => { try { return !!localStorage.getItem('gezien-tour'); } catch { return false; } }, tourSeen = () => { try { return !!sessionStorage.getItem('gezien-tour'); } catch { return false; } };
+const tourStops = () => TOUR.filter(([q, , , l]) => l ? q !== '#raten' || mine('seen').length : $(q).offsetParent);
+// Staat er iets anders open, zoals het startscherm of een vriendenlink, dan wacht de rondleiding.
+const tourWaits = () => !films.length || holding || document.hidden || $('#kast') || $('.card.drag') || !$('#rate').hidden || !$('#info').hidden || !$('#lib').hidden || [...document.querySelectorAll('.sheet')].some((e) => !e.hidden && !(tourAt >= 0 && e.id === 'list'));
+function watchTour() {
+  clearTimeout(tourT);
+  if (tourAt >= 0) { if (tourWaits() && !document.hidden) { tourBack = tourAt; hideTour(); tourDue = true; } else placeTour(); }
+  else if (tourDue) { if (test || tourSkip() || tourSeen()) tourDue = false; else if (!tourWaits()) startTour(tourBack); }
+  if (tourDue || tourAt >= 0) tourT = setTimeout(watchTour, 300);
+}
+function startTour(n = 0) {
+  tourDue = false; $('#tskip').checked = tourSkip(); $('#rtip').hidden = true;
+  for (const e of document.body.children) if (e.id !== 'tour') e.inert = true;
+  $('#tour').hidden = false; showTour(n); $('#tbox').focus({ preventScroll: true }); watchTour();
+}
+function showTour(n) {
+  const stops = tourStops(), [, h, t, l] = stops[tourAt = Math.min(n, stops.length - 1)];
+  if (l && $('#list').hidden) $('#open').click(); else if (!l) $('#list').hidden = true;
+  $('#list').scrollTop = 0;
+  $('#th').textContent = h; $('#tp').textContent = t; $('#tn').textContent = `${tourAt + 1} van ${stops.length}`;
+  $('#tstars').hidden = h !== 'Ratingmodus'; $('#tstars').innerHTML = [STAR, STAR, STAR, STAR, STAR, HEART].map((d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('');
+  $('#tprev').hidden = !tourAt; $('#tnext').textContent = tourAt === stops.length - 1 ? 'Klaar' : 'Volgende';
+  $('#tbox').scrollTop = 0; placeTour();
+}
+function placeTour() {
+  const r = $(tourStops()[tourAt][0]).getBoundingClientRect(), box = $('#tbox'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight, up = r.top + r.height / 2 > H / 2;
+  const x = Math.max(4, r.left - 6), y = Math.max(4, r.top - 6), px = (e, o) => { for (const k in o) e.style[k] = o[k] + 'px'; };
+  px($('#tspot'), { left: x, top: y, width: Math.min(W - 4, r.right + 6) - x, height: Math.min(H - 4, r.bottom + 6) - y });
+  px(box, { left: Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2)), top: Math.max(8, Math.min(H - h - 8, up ? r.top - h - 18 : r.bottom + 18)) });
+}
+function hideTour() {
+  tourAt = -1; $('#tour').hidden = true;
+  for (const e of document.body.children) e.inert = false;
+}
+function endTour() {
+  hideTour(); $('#list').hidden = true; tourBack = 0; clearTimeout(tourT);
+  try { sessionStorage.setItem('gezien-tour', 1); } catch {}
+  $('#open').focus({ preventScroll: true });
+}
+$('#tend').onclick = endTour;
+$('#tprev').onclick = () => { showTour(tourAt - 1); if ($('#tprev').hidden) $('#tnext').focus(); };
+$('#tnext').onclick = () => { if (tourAt < tourStops().length - 1) showTour(tourAt + 1); else endTour(); };
+$('#tskip').onchange = (e) => { try { if (e.target.checked) localStorage.setItem('gezien-tour', 1); else localStorage.removeItem('gezien-tour'); } catch {} };
+$('#tagain').onclick = () => { $('#account').hidden = $('#list').hidden = true; startTour(); };
+addEventListener('resize', () => { if (tourAt >= 0) placeTour(); });
 let greeted = false;
 function greet() {
   if (greeted || test) return;
-  greeted = true;
+  greeted = tourDue = true; watchTour();
   if (!L.t && !Object.keys(S.d).length) $('#welcome').hidden = false;
   if (asksJoin()) openJoin();
 }
@@ -1645,6 +1718,13 @@ addEventListener('keydown', (e) => {
   const back = e.key === 'Backspace' && !e.target.closest?.('input,textarea');
   if (back) { e.preventDefault(); if (e.repeat) return; }
   const esc = e.key === 'Escape' || back;
+  if (tourAt >= 0) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (esc) endTour();
+    else if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target === $('#tbox'))) { e.preventDefault(); if (!e.repeat) $('#tnext').click(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (tourAt) $('#tprev').click(); }
+    return;
+  }
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
