@@ -73,16 +73,28 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1}.tools select{height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:300 16px Lexend,system-ui,sans-serif;padding:0 8px;max-width:46%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
-#pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
+/* Vrienden: een banner van favoriete films per vriend, met de profielfoto eroverheen */
+.av{display:block;flex:none;width:60px;aspect-ratio:1;border-radius:12%;background:var(--hole) no-repeat}
+#me,#me2{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0 14px;padding:12px;border-radius:12px;background:var(--soft);text-align:left;color:var(--ink);line-height:1.35}#me[hidden],#me2[hidden]{display:none}.lb #me,.lb #me2{background:#1c2228}
+#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+#friends .top .pill:first-of-type{margin-left:auto;margin-right:8px}#addbox{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:6px}#smsg:empty{display:none}
+#pals{list-style:none;margin:0;padding:0}#pals .none{color:var(--dim)}#pals .ban{position:relative;height:146px;margin-bottom:12px;border-radius:12px;overflow:hidden;background:#1c2228}
+.doek{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}.doek span{aspect-ratio:2/3;background:0 0/800% 800% no-repeat}
+#pals .ban button{position:absolute;inset:0;width:100%;display:flex;align-items:flex-end;gap:14px;padding:12px;text-align:left;color:#fff;background:linear-gradient(#14181c22,#14181c99 40%,#14181cf5 82%)}#pals .ban button:focus-visible{outline-offset:-3px;border-radius:12px}#pals .ban button:active{opacity:.85}
+.ban .av{width:76px;box-shadow:0 0 0 3px #14181c}.ban b{display:block;font-size:21px;font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere}.ban small{display:block;margin-top:3px;color:#cde;font-size:14px;line-height:1.3}
+@media(min-width:560px){#pals .ban{height:190px}.ban .av{width:92px}}
+#faces h3{margin-top:20px}#fnow{display:grid;justify-items:center;text-align:center;margin-top:10px}#fnow .av{width:120px;margin-bottom:10px}#fnow b{font-size:18px}#fnow small{color:var(--dim);font-size:14px}#fmsg:empty{display:none}#fmsg{margin:10px 0 0;text-align:center}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}.faces button{border-radius:12%;min-height:0}.faces .av{width:100%}.faces [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red)}.faces button:active{opacity:.75}
+#btop .av{width:48px;margin-right:12px}#btop h2{margin-right:auto}#bsub{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;color:var(--dim);font-size:14px}#bsub button{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
-#folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
+#folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk .av{width:44px}#folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}
-#lbask{z-index:7}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#pals a,#info li a{overflow-wrap:anywhere}
+#lbask{z-index:7}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#info li a{overflow-wrap:anywhere}
 #lib{position:fixed;inset:0;z-index:7;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
@@ -310,21 +322,22 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="imp"></div>
 </div></section>
 <section id="friends" class="sheet page" hidden aria-label="Vrienden"><div>
- <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Sluiten</button></div>
- <p id="pintro"></p>
- <div id="padd" class="acc"><button class="alt" data-acc>Inloggen of account maken</button><p class="small">Met een account hoeft je vriend geen link terug te sturen, en blijven jullie lijsten vanzelf actueel.</p></div>
- <label class="f" id="pname"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
- <button id="find" class="main acc" style="width:100%;margin-bottom:8px" hidden>Vrienden zoeken</button>
- <button id="send" class="main" style="width:100%">Stuur mijn link</button>
- <p id="smsg" role="status" style="margin-top:10px"></p>
- <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
- <p class="small" id="pwarn" style="margin-top:0"></p>
- <div class="mylb acc" hidden></div>
- <h3>Vriend toevoegen</h3>
- <label class="f"><span>Plak de link van je vriend</span><input id="paste" type="text" autocomplete="off" spellcheck="false"></label>
- <p id="pmsg" role="status"></p>
- <h3>Jouw vrienden</h3>
+ <div class="top"><h2>Vrienden</h2><button id="padder" class="pill" aria-expanded="false" aria-controls="addbox">Toevoegen</button><button id="pclose" class="pill">Sluiten</button></div>
+ <div id="addbox" hidden>
+  <p id="pintro"></p>
+  <div id="padd" class="acc"><button class="alt" data-acc>Inloggen of account maken</button><p class="small">Met een account hoeft je vriend geen link terug te sturen, en blijven jullie lijsten vanzelf actueel.</p></div>
+  <button id="find" class="main acc" style="width:100%;margin-bottom:12px" hidden>Vrienden zoeken</button>
+  <label class="f"><span>Plak de link van je vriend</span><input id="paste" type="text" autocomplete="off" spellcheck="false"></label>
+  <p id="pmsg" role="status"></p>
+  <label class="f" id="pname"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
+  <p class="small" id="pwarn" style="margin-top:0"></p>
+  <button id="send" class="main" style="width:100%;margin-bottom:8px">Stuur mijn link</button>
+  <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
+ </div>
+ <p id="smsg" role="status"></p>
+ <button id="me"></button>
  <ul id="pals"></ul>
+ <div class="mylb acc" style="margin-top:20px" hidden></div>
 </div></section>
 <section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
  <div class="top"><h2>Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
@@ -334,7 +347,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <ul id="folk"></ul>
 </div></section>
 <section id="buddy" class="sheet page" hidden aria-label="Films van je vriend"><div>
- <div class="top" id="btop"><h2></h2><button id="bclose" class="pill">Terug</button></div>
+ <div class="top" id="btop"><span></span><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
  <button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
  <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
@@ -365,6 +378,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films, sterren en hartjes. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
  </form>
  <div id="aout" hidden>
+  <button id="me2"></button>
   <p id="ahi"></p>
   <div class="mylb"></div>
   <button id="alogout" class="main">Uitloggen</button>
@@ -379,6 +393,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <form id="adel"><label class="f"><span>Wachtwoord</span><input id="adp" type="password" autocomplete="current-password" required></label>
   <button class="alt">Verwijder mijn account</button><p id="admsg" role="status"></p></form>
  </div></div>
+</div></section>
+<section id="faces" class="sheet" hidden role="dialog" aria-label="Kies je profielfoto"><div>
+ <div class="top"><h2>Kies je profielfoto</h2><button id="fdone" class="pill">Klaar</button></div>
+ <div id="fnow"></div><p id="fmsg" role="status"></p><div id="fall"></div>
 </div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
@@ -882,7 +900,7 @@ function stopTest() {
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear();
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -1020,15 +1038,17 @@ async function pull() {
   try {
     const r = await rpc('load', { token, rev });
     if (A?.token === token && r && !r.error) {
-      const was = JSON.stringify(A.f);
-      A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, f: r.friends }; keepA();
+      const was = JSON.stringify([A.f, A.av]);
+      A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, av: r.av, f: r.friends }; keepA();
       if (r.d) {
         rev = r.rev; ackedZ = r.z || ''; [acked, ackedR] = [r.d, r.r || {}].map((o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, x[1]])));
         gotLb(r.lb); gotMain(r); gotV(r.v);
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
       } else if (dirty) push();
-      if (JSON.stringify(A.f) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
+      // Wie al een profielfoto had gekozen zonder account, neemt die mee.
+      if (!A.av && V.av && !test) await saveFace(V.av).catch(() => {});
+      if (JSON.stringify([A.f, A.av]) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
     }
   } catch { again = setTimeout(sync, 15000); }
 }
@@ -1125,7 +1145,7 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
-  myLb();
+  myLb(); meCards();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
@@ -1407,7 +1427,7 @@ const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x), ...(test ? [
 const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
 const nf = (n) => n + (n === 1 ? ' film' : ' films');
 async function makeLink() {
-  const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch'))]));
+  const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch')), myFace()]));
   const code = globalThis.CompressionStream ? '1' + pack(await flow(data, new CompressionStream('deflate-raw'))) : '0' + pack(data);
   return here() + '#vriend=' + code;
 }
@@ -1415,10 +1435,10 @@ async function readLink(text) {
   const m = /#vriend=([01])([\w-]+)/.exec(text);
   if (!m) return null;
   try {
-    const raw = unpack(m[2]), [v, id, n, t, s, w] = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await flow(raw, new DecompressionStream('deflate-raw')) : raw));
+    const raw = unpack(m[2]), [v, id, n, t, s, w, av] = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await flow(raw, new DecompressionStream('deflate-raw')) : raw));
     if (v !== 1 || !/^[0-9a-f]{12}$/.test(id) || typeof n !== 'string' || !Number.isFinite(t) || [s, w].some((x) => typeof x !== 'string' || !/^[\w-]{0,4000}$/.test(x))) return null;
     unpack(s); unpack(w);
-    return { id, n: n.trim().slice(0, 24) || 'Vriend', s, w, t: t * 1000 };
+    return { id, n: n.trim().slice(0, 24) || 'Vriend', s, w, t: t * 1000, ...(/^[a-z]{2,20}$/.test(av) ? { av } : {}) };
   } catch { return null; }
 }
 function saveV() { store('gezien-vrienden', V); if (!test) vdoc?.set(JSON.parse(JSON.stringify(V))).catch(() => {}); }
@@ -1427,7 +1447,7 @@ function gotV(o) {
   let more = !o && (V.nt || Object.keys(V.f).length);
   if (o) {
     if (o.id) V.id = o.id;
-    if (o.nt > V.nt) { V.name = o.name; V.nt = o.nt; } else if (V.nt > (o.nt || 0)) more = true;
+    if (o.nt > V.nt) { V.name = o.name; V.nt = o.nt; V.av = o.av; } else if (V.nt > (o.nt || 0)) more = true;
     for (const id in o.f || {}) if (!V.f[id] || o.f[id].a > V.f[id].a) V.f[id] = o.f[id];
     if (Object.keys(V.f).some((id) => !o.f?.[id] || V.f[id].a > o.f[id].a)) more = true;
     store('gezien-vrienden', V);
@@ -1448,28 +1468,88 @@ function friends() {
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
+  meCards(); nearPals.disconnect();
+  const used = new Set();
   $('#pals').replaceChildren(...all.map(([id, p]) => {
-    const li = el('li'), d = el('div', '', p.n), b = el('button', '', 'Verwijderen'), see = el('button', '', 'Bekijk films');
-    if (p.lbn) d.append(' ', lbLink(p.lbn));
-    d.append(el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen. ${p.live ? 'Blijft vanzelf actueel.' : `Van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, een nieuwe link werkt de lijst bij.`}`));
-    see.setAttribute('aria-label', 'Bekijk films van ' + p.n);
-    li.onclick = (e) => { if (!e.target.closest('a,button') || e.target === see) openBuddy(id); };
-    b.setAttribute('aria-label', p.n + ' verwijderen');
-    b.onclick = p.live ? async () => {
-      b.disabled = true;
-      try { await rpc('unfriend', { token: A.token, id }); await sync(); } catch { $('#smsg').textContent = why(); }
-      friends();
-    } : () => { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); friends(); };
-    li.append(d, see, b); return li;
+    const li = el('li', 'ban'), doek = el('div', 'doek'), b = el('button'), t = el('span');
+    doek.append(...favorites(p, used).map((i) => { const k = i % 64, x = el('span'); x.dataset.i = i; x.style.backgroundPosition = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`; nearPals.observe(x); return x; }));
+    t.append(el('b', '', p.n), el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen`));
+    b.dataset.id = id; b.append(avatar(p.av, p.n), t); b.onclick = () => openBuddy(id);
+    li.append(doek, b); return li;
   }));
-  if (!all.length) $('#pals').append(el('li', '', 'Nog niemand toegevoegd.'));
+  if (!all.length) { $('#pals').append(el('li', 'none', 'Nog niemand toegevoegd.')); addBox(true); }
   if (!$('#buddy').hidden) buddy();
   if (!$('#people').hidden) folk();
   relink();
 }
-function openFriends() { closePages(); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+// Wat iemand het mooist vindt: eerst hartjes, dan de meeste sterren (vanaf 3,5). Te weinig? Dan bekende films die diegene heeft gezien,
+// en liever niet dezelfde als bij een andere vriend. Geeft plekken in films.json.
+let ranked = null;
+function favorites(p, used) {
+  ranked ??= films.map((f, i) => i).sort((a, b) => votes(films[b]) - votes(films[a]));
+  const seen = ranked.filter((i) => has(p.s, i)), rate = (i) => readRate(p.z, i), score = (i) => { const [n, h] = rate(i); return h * 10 + n; };
+  const best = p.z ? seen.filter((i) => score(i) >= 3.5).sort((a, b) => score(b) - score(a)).slice(0, 5) : [];
+  const rest = seen.filter((i) => !best.includes(i) && !(rate(i)[0] && rate(i)[0] < 3.5)), pick = [...best, ...rest.filter((i) => !used.has(i)).slice(0, 5 - best.length)];
+  for (const i of rest) if (pick.length < 5 && !pick.includes(i)) pick.push(i);
+  pick.forEach((i) => used.add(i)); return pick;
+}
+function addBox(on) { $('#addbox').hidden = !on; $('#padder').setAttribute('aria-expanded', !!on); }
+$('#padder').onclick = () => { addBox($('#addbox').hidden); if (!$('#addbox').hidden) $('#friends').scrollTop = 0; };
+// ---------- Profielfoto: een personage uit gezichten.webp (tools/profielfotos.py). Zonder keuze hoort bij elke naam een vast plaatje. ----------
+let FACES = null, faceAt = {}, faceLoad = null;
+const loadFaces = () => (faceLoad ??= fetch('gezichten.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((g) => {
+  FACES = g; g.flatMap(([, l]) => l).forEach(([k, n, film], i) => (faceAt[k] = { i, n, film }));
+  document.querySelectorAll('.av').forEach(paintFace); if (!$('#faces').hidden) faces();
+}).catch(() => { faceLoad = null; }));
+const faceOf = (k, name) => { const all = Object.keys(faceAt); if (Object.hasOwn(faceAt, k || '')) return k; let h = 7; for (const c of norm(name || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return all[h % all.length]; };
+function paintFace(e) {
+  if (!FACES) return;
+  const n = Object.keys(faceAt).length, rows = Math.ceil(n / 8), i = faceAt[faceOf(e.dataset.k, e.dataset.n)].i;
+  Object.assign(e.style, { backgroundImage: `url(gezichten.webp${vers()})`, backgroundPosition: `${(i % 8) * 100 / 7}% ${rows > 1 ? Math.floor(i / 8) * 100 / (rows - 1) : 0}%`, backgroundSize: `800% ${rows * 100}%` });
+}
+function avatar(k, name) { const e = el('span', 'av'); e.dataset.k = k || ''; e.dataset.n = name || ''; loadFaces(); paintFace(e); return e; }
+const myName = () => (A && !test ? A.name : V.name), myFace = () => (A && !test ? A.av : V.av) || '';
+function meCards() {
+  document.querySelectorAll('#me,#me2').forEach((b) => {
+    const pic = el('span', 'edit'), pen = el('i'), t = el('span');
+    pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+    pic.append(avatar(myFace(), myName()), pen); t.append(el('b', '', myName() || 'Jij'), el('small', '', myFace() ? 'Andere profielfoto kiezen' : 'Kies je profielfoto'));
+    b.replaceChildren(pic, t); b.onclick = () => openFaces(b);
+  });
+}
+async function saveFace(k) {
+  if (A && !test) {
+    const r = await rpc('avatar', { token: A.token, av: k });
+    if (!r?.av) throw Object.assign(new Error('server'), { r });
+    if (A) { A = { ...A, av: r.av }; keepA(); }
+  } else { V.av = k; V.nt = Date.now(); saveV(); relink(); }
+}
+function faces() {
+  const mine = FACES && faceOf(myFace(), myName()), big = avatar(myFace(), myName());
+  $('#fnow').replaceChildren(big, el('b', '', mine ? faceAt[mine].n : ''), el('small', '', mine ? faceAt[mine].film : ''));
+  $('#fall').replaceChildren(...(FACES || []).flatMap(([g, l]) => {
+    const box = el('div', 'faces');
+    box.append(...l.map(([k, n, film]) => {
+      const b = el('button'); b.dataset.face = k; b.title = `${n} (${film})`; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', k === mine);
+      b.append(avatar(k)); b.onclick = () => pickFace(k); return b;
+    }));
+    return [el('h3', '', g), box];
+  }));
+}
+// Laat je keuze meteen zien. Lukt bewaren niet, dan staat de vorige er weer.
+let facing = 0;
+async function pickFace(k) {
+  const me = ++facing, show = () => { document.querySelectorAll('[data-face]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.face === k)); const e = avatar(k); $('#fnow').replaceChildren(e, el('b', '', faceAt[k].n), el('small', '', faceAt[k].film)); };
+  show(); $('#fmsg').textContent = '';
+  try { await saveFace(k); meCards(); } catch (e) { if (me === facing) { faces(); $('#fmsg').textContent = why(e.r); } }
+}
+let faceBack = null;
+function openFaces(from) { faceBack = from; $('#fmsg').textContent = ''; $('#faces').hidden = false; $('#faces').scrollTop = 0; faces(); loadFaces().then(() => { if (!FACES) $('#fmsg').textContent = why(); }); $('#fdone').focus(); }
+$('#fdone').onclick = () => { $('#faces').hidden = true; meCards(); faceBack?.focus(); };
+// Zonder account en zonder naam kun je nog geen link sturen: dan staat dat deel meteen open.
+function openFriends() { closePages(); addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
-$('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); relink(); };
+$('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); meCards(); relink(); };
 $('#send').onclick = async () => {
   const say = (t) => ($('#smsg').textContent = t), text = `${(!test && A?.name) || V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
   if (!myLink) return;
@@ -1477,7 +1557,7 @@ $('#send').onclick = async () => {
     try { await navigator.share({ text, url: myLink }); return say(A && !test ? 'Verstuurd. Zodra je vriend de link opent en is ingelogd, zijn jullie vrienden.' : 'Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(myLink); say('Link gekopieerd. Plak hem in een bericht aan je vriend.'); }
-  catch { $('#mylink').hidden = false; $('#mylink').focus(); $('#mylink').select(); say('Kopieer de link hieronder.'); }
+  catch { $('#mylink').hidden = false; $('#mylink').focus(); $('#mylink').select(); say('Kopieer de link hierboven.'); }
 };
 $('#paste').oninput = async (e) => {
   const v = e.target.value.trim(), m = /#met=([0-9a-f]{16})\b/.exec(v);
@@ -1506,7 +1586,7 @@ $('#iyes').onclick = () => {
   // Wie nog moet beginnen, gaat eerst swipen. Anders meteen de eigen link terugsturen.
   if (!mine('seen').length) return;
   openFriends();
-  $('#pmsg').textContent = ''; $('#smsg').textContent = `${p.n} is toegevoegd. Stuur nu je eigen link terug.`;
+  addBox(true); $('#pmsg').textContent = ''; $('#smsg').textContent = `${p.n} is toegevoegd. Stuur nu je eigen link terug.`;
 };
 // ---------- De hele lijst naar een ander toestel ----------
 // Vijf rijen bits: gezien, watchlist, niet gezien, en gezien en watchlist van Letterboxd. Ervoor: versie, tijd, aantal in de export.
@@ -1621,7 +1701,7 @@ let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
 const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { b.style.backgroundImage = isIntersecting ? `url(t/${Math.floor(b.dataset.i / 64)}.webp)` : ''; }), { root: $(root), rootMargin: '500px 0px' });
 const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
-const near = posters('#list');
+const near = posters('#list'), nearPals = posters('#friends');
 atEnd('#list', '#end', () => { if (limit < rowsNow.length) grid(limit, limit += PAGE); });
 function thumb(f, watch) {
   const b = el('button'), i = at.get(f.id), k = i % 64;
@@ -1689,7 +1769,7 @@ function folk() {
     if (p.lbn) d.append(' ', lbLink(p.lbn));
     b.dataset.id = p.id; b.disabled = adding.has(p.id); b.setAttribute('aria-label', is ? 'Bekijk films van ' + p.n : 'Vriend worden met ' + p.n);
     b.onclick = () => (is ? openBuddy(p.id) : addFriend(p));
-    li.append(d, b); return li;
+    li.append(avatar(p.av, p.n), d, b); return li;
   }));
   if (everyone && !all.length) $('#folk').append(el('li', '', q ? 'Niemand gevonden met deze naam.' : 'Er zijn nog geen andere gebruikers. Stuur je link om iemand uit te nodigen.'));
 }
@@ -1716,6 +1796,18 @@ function bgrid(from, to) {
     return b;
   }));
 }
+// Verwijderen vraagt een tweede tik, want bij een account ben je elkaar dan allebei kwijt.
+function dropButton(id, p) {
+  const b = el('button', '', 'Vriend verwijderen'); b.id = 'bdrop';
+  b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Tik nog een keer om ${p.n} te verwijderen`; return; }
+    b.disabled = true;
+    if (p.live) { try { await rpc('unfriend', { token: A.token, id }); await syncing; await sync(); } catch { b.disabled = false; b.textContent = 'Dat lukte niet. Probeer het opnieuw'; return; } }
+    else { V.f[id] = { x: 1, n: '', a: Date.now() }; saveV(); }
+    if (B.id === id && !$('#buddy').hidden) $('#bclose').click();
+  };
+  return b;
+}
 function openBuddy(id) { Object.assign(B, { id, tab: 'all' }); $('#bq').value = ''; $('#buddy').hidden = false; buddy(true); $('#bclose').focus(); }
 function buddy(top) {
   const p = pals().find(([id]) => id === B.id)?.[1], box = $('#buddy'), y = top ? 0 : box.scrollTop;
@@ -1726,7 +1818,8 @@ function buddy(top) {
   const by = $('#bsort'); for (const o of by.options) if (['stars', 'fav'].includes(o.value)) o.hidden = o.disabled = !p.z;
   if (by.selectedOptions[0]?.disabled) by.value = 'pop';
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
-  $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
+  $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
+  { const t = el('span'); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
   document.querySelectorAll('[data-b]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.b === B.tab);
     b.replaceChildren({ all: 'Gezien', both: 'Allebei', new: 'Jij nog niet' }[b.dataset.b] + ' ', el('span', '', sets[b.dataset.b].length));
@@ -1803,6 +1896,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
+  if (!$('#faces').hidden) { if (esc) $('#fdone').click(); return; }
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
   if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
