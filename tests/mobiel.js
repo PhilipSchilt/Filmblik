@@ -1,5 +1,5 @@
 // Slaat de accountvraag over; die staat in account.js.
-const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=1;localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');const P=path.join(__dirname,'../gezien-mobiel'),T=fs.mkdtempSync(require('os').tmpdir()+'/gezien-');
 const F=JSON.parse(fs.readFileSync(P+'/films.json')),by=new Map(F.map(f=>[f.id,f]));
 // Verzonnen Letterboxd-export
