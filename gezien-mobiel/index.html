@@ -17,7 +17,7 @@ html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:col
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
-.pill{border:1.5px solid var(--btn);border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:var(--on);color:var(--onink)}#filter.on{background:var(--red);border-color:var(--red);color:#fff}
+.pill{border:1.5px solid var(--btn);border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:var(--on);color:var(--onink)}:is(#filter,#sfilter).on{background:var(--red);border-color:var(--red);color:#fff}
 body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,body.test #lib{top:calc(54px + env(safe-area-inset-top));padding-top:4px}
 #testbar{position:fixed;z-index:9;left:0;right:0;top:calc(5px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
 h1{font-size:clamp(19px,5.7vw,23px);font-weight:500;line-height:1;margin:0}
@@ -31,15 +31,15 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .txt h2{font-size:29px;font-weight:500;line-height:1.12;margin:0 0 5px;text-wrap:balance}.txt h2 span{font-weight:300}
 .txt p{margin:0;font-size:15px;line-height:1.4}
 .txt h2,.txt p:last-of-type{padding-right:52px}.more{position:absolute;right:14px;bottom:112px;width:44px;height:44px;border-radius:50%;background:#ffffff2e;display:grid;place-items:center}
-.more svg,#iclose svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.more svg,:is(#iclose,#sdclose) svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Meer over de film: schuift over de kaart, de knoppen blijven staan */
-#info{position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
+:is(#info,#sinfo){position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .hero{position:relative;height:39cqh;cursor:pointer}.hero>div{position:absolute;inset:0;overflow:hidden}.hero .pic{left:0;translate:none;width:100%;top:-4cqh}#info:not([hidden])~.card:not(.fly){visibility:hidden}
-#iclose{position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+:is(#iclose,#sdclose){position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .about{padding:18px 18px 120px}.about h2{font-size:27px;font-weight:500;line-height:1.14;margin:0 60px 6px 0;text-wrap:balance}.about h2 span{font-weight:300}.about .meta{color:var(--dim);margin:0 0 14px}
 .about ul{list-style:none;margin:0;padding:0}.about li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.about li small{color:var(--dim);font-size:14px;text-align:right}
-.about .vonden{margin:0 0 18px}.about .vonden h3{margin:0 0 10px}.about .vonden .meta{margin:0}
+.about .vonden{margin:0 0 18px}.about .vonden h3{margin:0 0 10px}.about .vonden .meta{margin:0}#sinfo .oordeel>div{width:92px}#bsoort{margin-bottom:14px}#bseries .tabs{margin-bottom:12px}#bseries>.meta{color:var(--dim);padding:24px 0;text-align:center;margin:0}:is(#srows,.srows) .r{color:var(--ink)}:is(#srows,.srows) .r i{font-style:normal;color:var(--on)}:is(#srows,.srows) .r .h{color:var(--heart)}.srows .jij{margin-top:6px}
 .oordeel{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y;margin:0 -18px;padding:0 18px}.oordeel>div{flex:none;width:72px;text-align:center;font-size:14px;line-height:1.25}.oordeel .av{width:60px;margin:0 auto 6px}.oordeel b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oordeel small{display:block;font-size:14px;color:var(--dim);white-space:nowrap}.oordeel .r{color:var(--ink);font-weight:600}.oordeel i{font-style:normal;color:var(--on)}.oordeel .h{color:var(--heart)}
 #kast .kb .oordeel{justify-content:safe center;gap:14px;margin:8px -16px 0;padding:0 16px;pointer-events:auto}#kast .oordeel>div{display:flex;width:auto;margin:0;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:6px;background:#17110cd9;text-align:left}#kast .oordeel .av{width:36px;margin:0}#kast .oordeel>div>span:last-child{max-width:84px}#kast .oordeel small{color:#cbbfae}#kast .oordeel .r{color:#fff}#kast .oordeel i{color:#00e054}#kast .oordeel .h{color:#ff9010}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:var(--soft);border-radius:6px;padding:4px 12px;font-size:14px}
@@ -99,6 +99,7 @@ label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-botto
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}
 #lbask{z-index:7}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#info li a{overflow-wrap:anywhere}
 #lib{position:fixed;inset:0;z-index:7;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
+#sdetail{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));overflow:hidden}#sdetail>div{position:relative;max-width:none;height:100%;container-type:size}#sdetail .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
 input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid var(--edge);border-radius:8px;padding:0 14px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
@@ -112,21 +113,21 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 /* Sterren en hartjes */
-#rmode{flex:none;width:44px;padding:0;display:grid;place-items:center}#rmode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#rmode[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onink)}#rmode[aria-pressed=true] svg{fill:currentColor}
+:is(#rmode,#srmode){flex:none;width:44px;padding:0;display:grid;place-items:center}:is(#rmode,#srmode) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}:is(#rmode,#srmode)[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onink)}:is(#rmode,#srmode)[aria-pressed=true] svg{fill:currentColor}
 /* Geen kaart: alleen Terug, onderaan */
 .podium:has(.empty) :is(#acts,#sacts){bottom:0!important}.podium:has(.empty) :is(#acts,#sacts) [data-a]{display:none}
 /* Opnieuw langs geziene films: alleen Terug, Overslaan en Sterren */
-#acts svg.r{display:none}.redo #acts svg.r{display:block}.redo #acts button:has(.r) svg:not(.r),.redo #acts [data-a=watch],.redo #acts [data-a=skip]{display:none}.redo #acts [data-a=seen] svg{fill:currentColor}
-#rtip{position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
+:is(#acts,#sacts) svg.r{display:none}:is(.redo #acts,.sredo #sacts) svg.r{display:block}:is(.redo #acts,.sredo #sacts) button:has(.r) svg:not(.r),:is(.redo #acts,.sredo #sacts) [data-a=watch],:is(.redo #acts,.sredo #sacts) [data-a=skip]{display:none}:is(.redo #acts,.sredo #sacts) [data-a=seen] svg{fill:currentColor}
+:is(#rtip,#srtip){position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
 .stars{display:flex;touch-action:pan-y}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
 .heart{width:44px}.heart svg{width:25px;height:25px}.heart[aria-pressed=true] svg{fill:var(--heart)}.give{display:flex;align-items:center;margin:0 0 16px -4px}
 #rate,#sprog{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0009;animation:in .12s ease-out}
 #rate>div,#sprog>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;outline:0;animation:up .18s ease-out}
-#rwhat{display:flex;align-items:center;gap:14px}#rwhat .pic,#rlist .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#rwhat h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;overflow-wrap:anywhere}#rwhat p{margin:2px 0 0;color:var(--dim);font-size:14px}
-#rate .stars{justify-content:center;margin:12px 0 4px}#rate .half-uitleg{margin:0 0 12px;text-align:center}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
+#rwhat{display:flex;align-items:center;gap:14px}#rwhat .pic,:is(#rlist,#slist) .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#rwhat h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;overflow-wrap:anywhere}#rwhat p{margin:2px 0 0;color:var(--dim);font-size:14px}
+@media(max-height:620px){#sask .half-uitleg{display:none}}#rate .stars{justify-content:center;margin:12px 0 4px}#rate .half-uitleg{margin:0 0 12px;text-align:center}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
 #rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rate .heart{width:auto;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--edge);border-radius:8px}#rate .heart[aria-pressed=true]{border-color:var(--heart)}
-#raten{min-height:46px}#raten svg{width:96px}#raten path{fill:var(--red)}
-#rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
+:is(#raten,#sraten){min-height:46px}:is(#raten,#sraten) svg{width:96px}:is(#raten,#sraten) path{fill:var(--red)}
+:is(#rlist,#slist){list-style:none;margin:10px 0 0;padding:0}:is(#rlist,#slist) li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}:is(#rlist,#slist) li>div:last-child{flex:1}:is(#rlist,#slist) .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}:is(#rlist,#slist) .open small{color:var(--dim);font-size:14px}:is(#rlist,#slist) .give{margin:0 0 0 -5px}:is(#rlist,#slist) .pic{cursor:pointer}
 #rnone{color:var(--dim);padding:24px 0;text-align:center}
 #grid button,#bgrid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
 /* Rondleiding: één gat in een donkere laag, met de uitleg erboven of eronder */
@@ -148,19 +149,19 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb{color-scheme:dark;--bg:#14181c;--ink:#fff;--dim:#9ab;--line:#2c3440;--red:#00e054;--field:#2c3440;--edge:#456;--btn:#00821a;--btnink:#fff;--on:#00e054;--onink:#14181c;--soft:#2c3440;--hole:#2c3440;--link:#40bcf4;--both:#00e054;--bothink:#14181c;--heart:#ff9010}
 .lb body,.lb button,.lb input,.lb .tools select{font-family:"Hanken Grotesk",system-ui,sans-serif}.lb body{font-weight:400;color:#bcd}
 .lb h1{font-weight:800;letter-spacing:-.02em;color:#fff}
-.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #join h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2,.lb #info:not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
+.lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #join h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2,.lb :is(#info,#sinfo):not(#x) .about>p:not(.meta){font-family:"Source Serif 4",Georgia,serif}
 .lb .txt h2,.lb .about h2,.lb #invite h2,.lb #welcome h2,.lb #join h2,.lb #ask h2,.lb #lbask h2,.lb #mile h2{font-weight:700;color:#fff}.lb .sheet h2{color:#fff;font-weight:700}
 .lb h2 span{font:400 .7em "Hanken Grotesk",system-ui,sans-serif;color:#bcd;text-decoration:underline;text-decoration-color:#678;text-underline-offset:4px;text-decoration-thickness:1px}#x,.lb #mile h2 span{font:inherit;color:inherit;text-decoration:none}
 .lb h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.075em;color:#9ab;border-bottom:1px solid #456;padding-bottom:6px;margin-bottom:12px}
 .lb b{font-weight:600;color:#fff}.lb #note{color:#ff9010}
-.lb .pill{background:#2c3440;border:0;border-radius:4px;color:#cde;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:0 13px}.lb .pill:active,.lb #filter.on{background:#00e054;color:#14181c}
+.lb .pill{background:#2c3440;border:0;border-radius:4px;color:#cde;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:0 13px}.lb .pill:active,.lb :is(#filter,#sfilter).on{background:#00e054;color:#14181c}
 .lb #testbar{background:#456}.lb #testbar button{background:#14181c}
 .lb .main,.lb .two button,.lb .alt,.lb .tools select,.lb input{border-radius:4px}.lb .main{font-weight:700}.lb .two button{background:#456;font-weight:600}.lb .alt{background:#2c3440;border-color:#456;font-weight:600;color:#fff}
 .lb .chips button,.lb .tags span{border-radius:4px;color:#cde}.lb .chips [aria-pressed=true]{color:#14181c;font-weight:600}
 .lb .grid button{border-radius:4px;box-shadow:inset 0 0 0 1px #def3}
 .lb .tabs button{font-weight:600}.lb #legend svg{border-color:#456;color:#9ab}.lb #legend .r svg{color:#14181c}
 /* Kaart: hele poster met lijstje op een vervaagde achtergrond, titel eronder, actieblok onderaan */
-.lb .card,.lb #info{height:min(100cqh,186cqw)}.lb .card{background:#14181c;border-radius:4px;color:#9ab}
+.lb .card,.lb :is(#info,#sinfo){height:min(100cqh,186cqw)}.lb .card{background:#14181c;border-radius:4px;color:#9ab}
 .lb .card .bg{display:block;position:absolute;left:-12%;top:-14cqh;width:124%;aspect-ratio:2/3;filter:blur(22px) brightness(.55) saturate(1.1)}.lb .card .bg .pic{left:0;translate:none;width:100%}
 .lb .card::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#14181c33,#14181c00 20%,#14181c 74%)}
 .lb .card>.pic{z-index:1;top:12px;width:auto;height:min(100cqh - 238px,141cqw);border-radius:4px;box-shadow:0 6px 24px #000a}
@@ -179,19 +180,19 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb :is(#acts,#sacts) svg,.lb :is(#acts,#sacts) .big svg{width:32px;height:32px}.lb :is(#acts,#sacts) :is(#undo,#sundo) svg,.lb :is(#acts,#sacts) [data-a=skip] svg{width:25px;height:32px}
 .lb svg.l{display:block}.lb svg.t{display:none}
 .lb :is(#acts,#sacts) [data-a=seen] svg{color:#00e054;fill:#00e054;stroke:none}.lb :is(#acts,#sacts) [data-a=watch] svg{color:#40bcf4}.lb :is(#acts,#sacts) [data-a=no] svg{color:#ff9010;stroke-width:2.6}
-.lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
+.lb :is(#info,#sinfo){border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb :is(#iclose,#sdclose){border-radius:4px;background:#2c3440}
 .lb #info:not([hidden])~:is(#acts,#sacts){padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
 @media(max-height:620px){.lb .txt h2{font-size:21px}}
 @media(max-width:350px),(max-height:620px){.lb :is(#acts,#sacts) button::after{font-size:11px}}
-@media(max-width:350px){.lb .top .pill,.lb header .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}header{gap:6px;padding-left:12px}header .pill{padding:0 10px;font-size:14px}#rmode{width:40px}}
+@media(max-width:350px){.lb .top .pill,.lb header .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}header{gap:6px;padding-left:12px}header .pill{padding:0 10px;font-size:14px}:is(#rmode,#srmode){width:40px}}
 /* Series: eigen scherm met swipen en Mijn series */
 #series:not([hidden]){display:flex;flex-direction:column;overflow:hidden;padding-left:0;padding-right:0;padding-bottom:0}#series>div{width:100%;margin:0 auto}
-#series>.kop{flex:none;padding:0 16px}#series>#sswipe{overflow-x:clip;flex:1;min-height:0;max-width:none;display:flex;padding:8px}#series>#smine{flex:1;min-height:0;max-width:none;overflow:auto;padding:0 16px 24px}#smine>div{max-width:620px;margin:auto}#sload:empty{display:none}#sload{color:var(--dim);padding:24px 0;text-align:center;margin:0}
-#srows{list-style:none;margin:0;padding:0}#srows li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}#srows .open{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;text-align:left;line-height:1.3}#srows .open>span:last-child{flex:1}#srows .pic,#swhat .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#srows b,#srows small{display:block;overflow-wrap:anywhere}#srows small{color:var(--dim);font-size:14px}
-.balk{display:block;height:5px;margin-top:7px;border-radius:3px;background:var(--hole);overflow:hidden}.balk i{display:block;height:100%;background:var(--red)}#srows .plus{flex:none;min-width:56px;border-radius:8px;padding:0 12px;background:var(--btn);color:var(--btnink);font-weight:500}
+#series>.kop{flex:none;padding:0 16px}#series .top{gap:10px}#series .top h2{flex:1}#series>#sswipe{overflow-x:clip;flex:1;min-height:0;max-width:none;display:flex;padding:8px}#series>#smine{flex:1;min-height:0;max-width:none;overflow:auto;padding:0 16px 24px}#smine>div{max-width:620px;margin:auto}#sload:empty{display:none}#sload{color:var(--dim);padding:24px 0;text-align:center;margin:0}
+:is(#srows,.srows){list-style:none;margin:0;padding:0}:is(#srows,.srows) li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}:is(#srows,.srows) .open{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;text-align:left;line-height:1.3}:is(#srows,.srows) .open>span:last-child{flex:1}:is(#srows,.srows) .pic,#swhat .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}:is(#srows,.srows) b,:is(#srows,.srows) small{display:block;overflow-wrap:anywhere}:is(#srows,.srows) small{color:var(--dim);font-size:14px}
+.balk{display:block;height:5px;margin-top:7px;border-radius:3px;background:var(--hole);overflow:hidden}.balk i{display:block;height:100%;background:var(--red)}:is(#srows,.srows) .plus{flex:none;min-width:56px;border-radius:8px;padding:0 12px;background:var(--btn);color:var(--btnink);font-weight:500}
 #swhat{display:flex;align-items:center;gap:14px}#swhat h2{font-size:20px;line-height:1.2;overflow-wrap:anywhere}#swhat p{margin:2px 0 0;color:var(--dim);font-size:14px}#sprog>div{max-height:100%;overflow:auto}#sask h3{margin:16px 0 10px}#sgo{width:100%}
 .ver select{width:100%;height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;padding:0 10px}.stap{display:flex;align-items:center;gap:10px;margin:10px 0}.stap span{flex:1;text-align:center}.stap button{flex:none;width:52px;height:46px;border:1px solid var(--edge);border-radius:8px;font-size:22px}.ver input{display:block;width:100%;height:32px;margin:0 0 10px;accent-color:var(--red)}.ver .meta{color:var(--dim);font-size:14px;margin:12px 0}
-.skop{display:flex;gap:16px;align-items:flex-end;margin:8px 0 18px}.skop .pic{position:relative;flex:none;left:0;translate:none;width:min(38%,150px);border-radius:6px}.skop h2{font-size:26px;line-height:1.14;overflow-wrap:anywhere}.skop p{margin:6px 0 0;color:var(--dim)}#sinfo .tags{margin-top:18px}#sinfo ul{list-style:none;margin:0;padding:0}#sinfo li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}#sinfo li small{color:var(--dim);font-size:14px;text-align:right}
+
 @media(max-width:380px){#nav button{font-size:11px}}
 </style></head><body>
 <header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
@@ -243,7 +244,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </form>
  <button id="jin" class="alt">Ik heb al een profiel: inloggen</button>
  <button id="jno">Nu niet</button>
- <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films, sterren en hartjes. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus we kunnen je geen nieuw sturen.</p>
+ <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films en series, met sterren en hartjes. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus we kunnen je geen nieuw sturen.</p>
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
  <h2><span id="milen"></span> films gezien</h2>
@@ -271,31 +272,38 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="lbno">Niet nu</button>
 </div></section>
 <section id="fsheet" class="sheet" hidden aria-label="Filter"><div>
- <div class="top"><h2>Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
+ <div class="top"><h2 id="fkop">Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
  <input id="tq" type="search" style="margin-top:8px" placeholder="Zoek een film op titel" aria-label="Zoek een film op titel" autocomplete="off" spellcheck="false" enterkeyhint="search">
  <ul id="titles" class="hits"></ul>
  <h3>Genre</h3><div id="genres" class="chips"></div>
  <h3>Periode</h3><div id="eras" class="chips"></div>
- <h3>Regisseur</h3><div id="picked" class="chips"></div>
+ <h3 id="fwie">Regisseur</h3><div id="picked" class="chips"></div>
  <input id="dq" type="search" placeholder="Zoek een regisseur" aria-label="Zoek een regisseur" autocomplete="off" spellcheck="false">
  <ul id="dirs" class="hits"></ul>
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="series" class="sheet page" hidden aria-label="Series">
- <div class="kop"><div class="top"><h2>Series</h2><button id="sclose" class="pill">Sluiten</button></div>
+ <div class="kop"><div class="top"><h2>Series</h2><button id="srmode" class="pill" hidden aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="sfilter" class="pill" hidden>Filter</button><button id="sclose" class="pill">Sluiten</button></div>
   <div class="tabs"><button data-st="swipe" aria-pressed="true">Swipen</button><button data-st="mine" aria-pressed="false">Mijn series</button></div><p id="sload" role="status"></p></div>
- <div id="sswipe" hidden><div id="sstage" class="podium"></div></div>
+ <div id="sswipe" hidden><div id="sstage" class="podium"><div id="srtip" role="status" hidden></div></div></div>
  <div id="smine" hidden><div>
-  <div class="tools"><input id="sq" type="search" placeholder="Zoek in alle series" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false"></div>
-  <div class="tabs" style="margin-bottom:12px"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
+  <button id="simp" class="alt" style="margin:12px 0 8px">Series importeren van IMDb</button>
   <button id="skastknop" class="kastje" hidden><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h12v30H8z"/><path fill="#b8412c" d="M21 8h17v30H21z"/><path fill="#d9573f" d="M39 8h9v30h-9z"/><path fill="#40bcf4" d="M56 8h22v30H56z"/><path fill="#2a9bd0" d="M79 8h22v30H79z"/></svg><span>Bekijk je seriekast</span></button><p id="skastmsg" role="status" style="margin:0"></p>
+  <button id="sraten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
+  <div class="tabs"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
+  <div class="tools"><input id="sq" type="search" placeholder="Zoek een serie" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false">
+   <select id="ssort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
   <ul id="srows"></ul><div id="sgrid" class="grid"></div><p id="snone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
-  <button id="simp" class="alt" style="margin-top:20px">Series importeren van IMDb</button>
  </div></div>
 </section>
-<section id="sdetail" class="sheet page" hidden aria-label="Over deze serie"><div>
- <div class="top"><span></span><button id="sdclose" class="pill">Terug</button></div><div id="sinfo"></div>
+<section id="srater" class="sheet page" hidden aria-label="Sterren geven aan series"><div>
+ <div class="top"><h2>Sterren geven</h2><button id="srclose" class="pill">Terug</button></div>
+ <div class="tabs"><button data-sr="todo"></button><button data-sr="done"></button><button data-sr="fav"></button></div>
+ <div class="tools"><input id="srq" type="search" placeholder="Zoek een serie" aria-label="Zoek een geziene serie" autocomplete="off" spellcheck="false"></div>
+ <p id="srhalf" class="small"></p><ul id="slist"></ul><p id="srnone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
 </div></section>
+<section id="sdetail" class="sheet" hidden aria-label="Over deze serie"><div><div id="sinfo"></div></div>
+ <button id="sdclose" aria-label="Terug"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></section>
 <section id="list" class="sheet page" hidden aria-label="Mijn films"><div>
  <div class="top"><h2>Mijn films</h2><button id="close" class="pill">Sluiten</button></div>
  <button id="lead" class="alt" style="margin:8px 0">Zet op Letterboxd</button>
@@ -369,20 +377,22 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
  <div class="top"><h2>Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
- <p>Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films.</p>
+ <p>Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films en series.</p>
  <input id="oq" type="search" placeholder="Zoek op naam" aria-label="Zoek op naam" autocomplete="off" spellcheck="false">
  <p id="omsg" role="status"></p>
  <ul id="folk"></ul>
 </div></section>
-<section id="buddy" class="sheet page" hidden aria-label="Films van je vriend"><div>
+<section id="buddy" class="sheet page" hidden aria-label="Films en series van je vriend"><div>
  <div class="top" id="btop"><span></span><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
- <button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
+ <div class="tabs" id="bsoort"><button data-bs="films">Films</button><button data-bs="series">Series</button></div>
+ <div id="bseries" hidden></div>
+ <div id="bfilms"><button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
  <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
  <div class="tools"><input id="bq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in deze lijst" autocomplete="off" spellcheck="false">
   <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
  <p id="bkey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Hebben jullie allebei gezien</p>
- <div id="bgrid" class="grid"></div><p id="bnone" hidden></p><div id="bend"></div>
+ <div id="bgrid" class="grid"></div><p id="bnone" hidden></p></div><div id="bend"></div>
 </div></section>
 <section id="account" class="sheet page" hidden aria-label="Account"><div>
 <div class="top"><h2 id="atitle">Instellingen</h2><button id="aclose" class="pill">Terug</button></div>
@@ -403,7 +413,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <button class="main">Inloggen</button>
   <button id="anew" type="button" class="alt">Nieuw account maken</button>
   <p id="amsg" role="status"></p>
-  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films, sterren en hartjes. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
+  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films en series, met sterren en hartjes. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
  </form>
  <div id="aout" hidden>
   <button id="me2"></button>
@@ -542,7 +552,8 @@ function learn(x, y) {
   S.w = w;
 }
 const free = (f) => { const d = S.d[f.id]; return !onLB.has(f.id) && (!d || !d[0] || (d[0] === 'skip' && Date.now() - d[1] > 30 * DAY)); };
-const fits = (f, q = Q) => (!q.g.length || f.g.some((g) => q.g.includes(g))) && (!q.e.length || q.e.includes(era(f))) && (!q.d.length || f.d.some((d) => q.d.includes(d)));
+// wie: de regisseurs, of bij een serie de makers.
+const fits = (f, q = Q, wie = f.d) => (!q.g.length || f.g.some((g) => q.g.includes(g))) && (!q.e.length || q.e.includes(era(f))) && (!q.d.length || wie.some((d) => q.d.includes(d)));
 const era = (f) => Math.max(1950, dec(f) * 10);
 // Nieuwe gebruikers beginnen met bekende films, met voorrang voor de IMDb Top 250 (q in films.json).
 // Dat loopt in START swipes af; ondertussen neemt je eigen profiel het over.
@@ -641,7 +652,7 @@ function draw() {
     if (rest) { const b = el('button', filtered ? 'main' : 'alt', redo ? 'Nog een keer langs deze films' : 'Swipe opnieuw en geef sterren'); b.id = 'redo'; b.style.marginTop = '10px'; b.onclick = () => { later.clear(); if (rmode) draw(); else $('#rmode').click(); }; (e.querySelector('.main') || e.firstChild).after(b); }
     st.append(e);
   } else {
-    if (redo && !was) tip('Alles gehad. Nu langs je geziene films: rechts is sterren geven, links is even overslaan.', 6000);
+    if (redo && !was && $('#series').hidden) tip('Alles gehad. Nu langs je geziene films: rechts is sterren geven, links is even overslaan.', 6000);
     const fly = st.querySelector('.fly'), top = card(i);
     fly ? fly.before(top) : st.append(top);
     if (n != null) top.before(card(n, true));
@@ -715,13 +726,17 @@ function choose(f) {
 // Wat je vrienden van een film vinden: wie sterren gaf eerst, dan wie hem zag, dan wie hem nog wil zien. Niemand: null.
 function verdicts(i) {
   const l = pals().map(([, p]) => { const s = has(p.s, i), [n, h] = s ? readRate(p.z, i) : [0, 0]; return { p, s, n, h, o: s ? 1 + n * 2 + h : has(p.w, i) ? .5 : 0 }; }).filter((x) => x.o).sort((a, b) => b.o - a.o);
+  return oordeel(l.map(({ p, s, n, h }) => ({ p, n, h, txt: n || h ? '' : s ? 'gezien' : 'wil zien', say: s ? 'gezien' : 'wil hem zien' })));
+}
+// Per vriend: foto, naam, eventueel een korte tekst, en sterren of hartje. say is de tekst voor een schermlezer.
+function oordeel(l) {
   if (!l.length) return null;
   const box = el('div', 'oordeel'); box.setAttribute('role', 'list');
-  box.append(...l.map(({ p, s, n, h }) => {
-    const e = el('div'), t = el('span'), r = el('small', n || h ? 'r' : '');
-    if (n) r.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) r.append(el('i', 'h', '♥')); if (!n && !h) r.textContent = s ? 'gezien' : 'wil zien';
-    e.setAttribute('role', 'listitem'); e.setAttribute('aria-label', `${p.n}: ${s ? 'gezien' : 'wil hem zien'}${n ? `, ${num(n)} sterren` : ''}${h ? ', favoriet' : ''}`);
-    t.append(el('b', '', p.n), r); e.append(avatar(p.av, p.n), t); return e;
+  box.append(...l.map(({ p, txt, say, n, h }) => {
+    const e = el('div'), t = el('span'), r = el('small', 'r');
+    if (n) r.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) r.append(el('i', 'h', '♥'));
+    e.setAttribute('role', 'listitem'); e.setAttribute('aria-label', `${p.n}: ${say}${n ? `, ${num(n)} sterren` : ''}${h ? ', favoriet' : ''}`);
+    t.append(el('b', '', p.n), ...(txt ? [el('small', '', txt)] : []), ...(n || h ? [r] : [])); e.append(avatar(p.av, p.n), t); return e;
   }));
   return box;
 }
@@ -857,16 +872,19 @@ function giver(f, done, get = (g) => rated(g.id), set = rate) {
 }
 // Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. Heb je alles gehad, zie setRedo. De keuze geldt op dit toestel.
 let rmode = !!store('gezien-raten'), rateDone = null, rateAt = 0, tipT;
-const paintMode = () => $('#rmode').setAttribute('aria-pressed', rmode);
+const paintMode = () => { for (const q of ['#rmode', '#srmode']) $(q).setAttribute('aria-pressed', rmode); };
 paintMode();
-$('#rmode').onclick = () => {
+// Een stand voor films en series samen.
+function flipMode(wat, where) {
   rmode = !rmode; try { rmode ? localStorage.setItem('gezien-raten', 1) : localStorage.removeItem('gezien-raten'); } catch {}
   paintMode(); closeInfo();
-  tip(rmode ? 'Ratingmodus aan: geef sterren na elke geziene film' : 'Ratingmodus uit', 2600);
   later.clear(); if (!rmode) hist = hist.filter((h) => !h.r);
-  draw();
-};
-function tip(text, ms) { const t = $('#rtip'); t.textContent = text; t.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), ms); }
+  tip(rmode ? `Ratingmodus aan: geef sterren na elke geziene ${wat}` : 'Ratingmodus uit', 2600, where);
+  draw(); seriesLoad?.then((s) => s.mode(), () => {});
+}
+$('#rmode').onclick = () => flipMode('film', '#rtip');
+$('#srmode').onclick = () => flipMode('serie', '#srtip');
+function tip(text, ms, where = '#rtip') { for (const q of ['#rtip', '#srtip']) $(q).hidden = true; const t = $(where); t.textContent = text; t.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), ms); }
 function askRate(i, done) {
   const f = films[i], t = el('div'), label = () => { const [n, h] = rated(f.id); $('#rgo').textContent = n || h ? 'Verder' : 'Overslaan'; }, g = giver(f, label);
   $('#rtip').hidden = true;
@@ -955,7 +973,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -1119,7 +1137,7 @@ addEventListener('storage', (e) => {
   try { if (e.key === KEY) merge(JSON.parse(e.newValue)); else if (e.key === 'gezien-lb') gotLb(JSON.parse(e.newValue)); } catch {}
 });
 // Wie naar zijn vrienden kijkt, ziet hun nieuwe films vanzelf verschijnen.
-setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) sync(); }, 20000);
+setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) { sync(); if (!$('#buddy').hidden && B.kind === 'series') loadPalSeries().then(() => buddySeries()); } }, 20000);
 const ERR = { gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
 const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
 // ---------- Letterboxd-naam bij je account ----------
@@ -1210,7 +1228,7 @@ function openAcc(login) {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, importing: openImport })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, importing: openImport, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => buddySeries(), half: HALF, num })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); $('#series').hidden = false; $('#sclose').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
@@ -1218,14 +1236,20 @@ async function openSeries() {
   catch { $('#sload').textContent = 'De series laden niet. Controleer je verbinding en probeer het opnieuw.'; }
 }
 $('#sclose').onclick = () => { $('#series').hidden = true; $('#ser').focus(); };
-const TABS = { ser: ['#series', '#sdetail'],  pal: ['#friends', '#buddy', '#people'], open: ['#list', '#rater', '#export'], acc: ['#account'] };
+// Series van vrienden: bij een account apart opgehaald en alleen in het geheugen, anders uit de vriendenlink. Hooguit een keer per kwart minuut.
+let palS = null, palAt = 0, palLoad = null, palBad = false;
+const loadPalSeries = () => (!A || test || Date.now() - palAt < 15000 ? Promise.resolve() : (palLoad ??= rpc('friendseries', { token: A.token })
+  .then((r) => { if (!r?.f) throw 0; palS = r.f; palAt = Date.now(); palBad = false; }).catch(() => { palBad = true; }).finally(() => (palLoad = null))));
+// Per vriend [id, vriend, { serieId: keuze }]. Zonder derde: nog niet geladen, of een link van voor de series.
+const palSeries = () => pals().map(([id, p]) => [id, p, p.live ? palS?.[id] : p.q == null ? undefined : readSeries(p.q)]);
+const TABS = { ser: ['#series', '#srater', '#sdetail'], pal: ['#friends', '#buddy', '#people'], open: ['#list', '#rater', '#export'], acc: ['#account'] };
 const closePages = () => { closeInfo(); $('#sprog').hidden = true; for (const x of Object.values(TABS).flat()) $(x).hidden = true; };
 // Nog een keer op dezelfde knop: van een scherm daaronder terug naar het begin, en vanaf het begin terug naar het swipen.
 function navTab(k, show, close) {
   $('#' + k).onclick = () => { if (holding) return; const [root, ...sub] = TABS[k]; if (!$(root).hidden && sub.every((x) => $(x).hidden)) $(close).click(); else show(); };
 }
 function paintNav() {
-  for (const k in TABS) { const b = $('#' + k); if (TABS[k].some((x) => !$(x).hidden)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  for (const k in TABS) { const b = $('#' + k); if (k === 'ser' ? !$('#series').hidden || !$('#srater').hidden : TABS[k].some((x) => !$(x).hidden)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   if ($('#nav [aria-current]:not(#swipe)')) $('#swipe').removeAttribute('aria-current'); else $('#swipe').setAttribute('aria-current', 'page');
   document.body.classList.toggle('vol', !$('#welcome').hidden);
 }
@@ -1273,7 +1297,7 @@ $('#alogout').onclick = async (e) => {
     await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
     if (store('gezien-series')) await (await loadSeries()).flush();
     await rpc('logout', { token: A.token });
-    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
+    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
@@ -1430,56 +1454,71 @@ $('#mlist').onclick = () => { $('#mile').hidden = true; $('#open').click(); };
 // ---------- Filter ----------
 const GENRES = [[28, 'Actie'], [16, 'Animatie'], [12, 'Avontuur'], [99, 'Documentaire'], [18, 'Drama'], [10751, 'Familie'], [14, 'Fantasy'], [36, 'Geschiedenis'], [27, 'Horror'], [35, 'Komedie'], [80, 'Misdaad'], [10402, 'Muziek'], [9648, 'Mysterie'], [10752, 'Oorlog'], [10749, 'Romantiek'], [878, 'Sciencefiction'], [53, 'Thriller'], [37, 'Western']];
 const ERAS = [[2020, 'Vanaf 2020'], [2010, 'Jaren 10'], [2000, 'Jaren 00'], [1990, 'Jaren 90'], [1980, 'Jaren 80'], [1970, 'Jaren 70'], [1960, 'Jaren 60'], [1950, 'Voor 1960']];
-function flip(k, v) { Q[k] = Q[k].includes(v) ? Q[k].filter((x) => x !== v) : [...Q[k], v]; store('gezien-filter', Q); filters(); }
+// Een scherm voor films en series. src: waarvoor het openstaat. Series geven hun eigen versie mee vanuit series.js.
+const FILMS = {
+  key: 'gezien-filter', q: () => Q, set(q) { Q = q; }, list: () => films, genres: GENRES, wie: (f) => f.d, free, again: (f) => toRate(f),
+  now: (f) => LABEL[now(f.id)], info: (f) => info(at.get(f.id), true),
+  first(f) { closeInfo(); const i = at.get(f.id); deck = [i, ...deck.filter((x) => x !== i && fits(films[x]))]; draw(); },
+  done() { if (deck.some((i) => !fits(films[i]))) deck = []; draw(); },
+  een: 'film', meer: 'films', kop: 'Regisseur', maker: 'regisseur', button: '#filter',
+};
+let src = FILMS;
+const passes = (f, q = src.q()) => fits(f, q, src.wie(f));
+function flip(k, v) { const q = src.q(), l = q[k].includes(v) ? q[k].filter((x) => x !== v) : [...q[k], v]; src.set({ ...q, [k]: l }); store(src.key, src.q()); filters(); }
 function chips(box, k, opts) {
   box.replaceChildren(...opts.map(([v, t]) => {
     const b = el('button', '', t);
-    b.setAttribute('aria-pressed', Q[k].includes(v)); b.dataset.v = v;
+    b.setAttribute('aria-pressed', src.q()[k].includes(v)); b.dataset.v = v;
     b.onclick = () => { flip(k, v); (box.querySelector(`[data-v="${CSS.escape(String(v))}"]`) || $('#dq')).focus({ preventScroll: true }); };
     return b;
   }));
 }
 function filters() {
-  chips($('#genres'), 'g', GENRES); chips($('#eras'), 'e', ERAS);
+  const Q = src.q(), all = src.list(), many = (n) => `${n} ${n === 1 ? src.een : src.meer}`;
+  chips($('#genres'), 'g', src.genres); chips($('#eras'), 'e', ERAS);
   chips($('#picked'), 'd', Q.d.map((d) => [d, d + ' ×']));
-  // Aantallen per regisseur binnen de gekozen genres en periodes, zonder wat je al hebt gehad.
+  // Aantallen per regisseur of maker binnen de gekozen genres en periodes, zonder wat je al hebt gehad.
   const count = new Map(), q = { ...Q, d: [] };
-  for (const f of films) { const ok = free(f) && fits(f, q); for (const d of f.d) count.set(d, (count.get(d) || 0) + ok); }
+  for (const f of all) { const ok = src.free(f) && passes(f, q); for (const d of src.wie(f)) count.set(d, (count.get(d) || 0) + ok); }
   const words = $('#dq').value.trim().split(/\s+/).map(norm).filter(Boolean);
   const hits = [...count].filter(([d, n]) => !Q.d.includes(d) && (words.length ? words.every((w) => norm(d).includes(w)) : n)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, words.length ? 12 : 6);
   $('#dirs').replaceChildren(...hits.map(([d, n]) => {
     const li = el('li'), b = el('button', '', d);
-    b.append(el('small', '', n === 1 ? '1 film' : n ? n + ' films' : 'alles gehad'));
+    b.append(el('small', '', n ? many(n) : 'alles gehad'));
     b.onclick = () => { $('#dq').value = ''; flip('d', d); };
     li.append(b); return li;
   }));
-  if (!hits.length) { const li = el('li'); li.append(el('p', '', 'Geen regisseur gevonden in deze selectie van films.')); $('#dirs').append(li); }
-  const n = films.filter((f) => free(f) && fits(f)).length || (rmode ? films.filter((f) => toRate(f) && fits(f)).length : 0);
-  $('#fgo').textContent = n ? `Toon ${n} ${n === 1 ? 'film' : 'films'}` : 'Geen films over'; $('#fgo').disabled = !n;
+  if (!hits.length) { const li = el('li'); li.append(el('p', '', `Geen ${src.maker} gevonden in deze selectie van ${src.meer}.`)); $('#dirs').append(li); }
+  const n = all.filter((f) => src.free(f) && passes(f)).length || (rmode ? all.filter((f) => src.again(f) && passes(f)).length : 0);
+  $('#fgo').textContent = n ? 'Toon ' + many(n) : `Geen ${src.meer} over`; $('#fgo').disabled = !n;
 }
-// Zoeken op titel, los van het filter. Een nieuwe film komt bovenop om te swipen, een film die je al had opent met je keuze.
+// Zoeken op titel, los van het filter. Wat nieuw is komt bovenop om te swipen, wat je al had opent met je keuze.
 function titles() {
   const words = $('#tq').value.trim().split(/\s+/).map(norm).filter(Boolean), all = words.join('');
   const rank = (f) => { const t = norm(f.t), o = norm(f.o); return t === all || o === all ? 0 : t.startsWith(all) || o.startsWith(all) ? 1 : 2; };
-  const hits = words.length ? films.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || votes(b) - votes(a)).slice(0, 8) : [];
+  const hits = words.length ? src.list().filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => rank(a) - rank(b) || votes(b) - votes(a)).slice(0, 8) : [];
   $('#titles').replaceChildren(...hits.map((f) => {
-    const li = el('li'), b = el('button', '', f.t), i = at.get(f.id), k = now(f.id), had = k ? LABEL[k].toLowerCase() : '';
+    const li = el('li'), b = el('button', '', f.t), had = (src.now(f) || '').toLowerCase();
     b.append(el('small', '', f.y + (had ? ', ' + had : '')));
     b.onclick = () => {
-      if (had) return info(i, true);
-      closeInfo(); $('#fsheet').hidden = true; $('#tq').value = '';
-      deck = [i, ...deck.filter((x) => x !== i && fits(films[x]))]; draw(); $('#filter').focus();
+      if (had) return src.info(f);
+      $('#fsheet').hidden = true; $('#tq').value = ''; src.first(f); $(src.button).focus();
     };
     li.append(b); return li;
   }));
-  if (words.length && !hits.length) { const li = el('li'); li.append(el('p', '', 'Deze film staat niet in de app.')); $('#titles').append(li); }
+  if (words.length && !hits.length) { const li = el('li'); li.append(el('p', '', `Deze ${src.een} staat niet in de app.`)); $('#titles').append(li); }
 }
 $('#tq').oninput = titles;
 $('#tq').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
-function closeFilter() { $('#fsheet').hidden = true; if (deck.some((i) => !fits(films[i]))) deck = []; draw(); $('#filter').focus(); }
-$('#filter').onclick = () => { if (holding) return; $('#fsheet').hidden = false; $('#fsheet').scrollTop = 0; $('#dq').value = $('#tq').value = ''; titles(); filters(); $('#fclose').focus(); };
+function closeFilter() { $('#fsheet').hidden = true; src.done(); $(src.button).focus(); }
+function openFilter(o) {
+  src = o; $('#fkop').textContent = o === FILMS ? 'Filter' : 'Filter series'; $('#fwie').textContent = o.kop;
+  for (const [q, t] of [['#tq', `Zoek een ${o.een} op titel`], ['#dq', 'Zoek een ' + o.maker]]) { $(q).placeholder = t; $(q).setAttribute('aria-label', t); }
+  $('#fsheet').hidden = false; $('#fsheet').scrollTop = 0; $('#dq').value = $('#tq').value = ''; titles(); filters(); $('#fclose').focus();
+}
+$('#filter').onclick = () => { if (!holding) openFilter(FILMS); };
 $('#fclose').onclick = $('#fgo').onclick = closeFilter;
-$('#fclear').onclick = () => { Q = { g: [], e: [], d: [] }; store('gezien-filter', Q); $('#dq').value = ''; filters(); };
+$('#fclear').onclick = () => { src.set({ g: [], e: [], d: [] }); store(src.key, src.q()); $('#dq').value = ''; filters(); };
 $('#dq').oninput = filters;
 
 // ---------- Vrienden: lijsten uitwisselen via een link, zonder server ----------
@@ -1499,8 +1538,11 @@ function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpac
 const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
 const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
 const nf = (n) => n + (n === 1 ? ' film' : ' films');
+// Series in de link: 'id' op de watchlist, 'id.seizoen.aflevering' gezien. Sterren gaan niet mee, net als bij films.
+const packSeries = () => Object.entries(store('gezien-series') || {}).filter(([, r]) => ['seen', 'watch'].includes(r[0])).map(([id, r]) => (r[0] === 'seen' ? `${id}.${r[2]}.${r[3]}` : id)).join();
+const readSeries = (q) => Object.fromEntries(q.split(',').filter(Boolean).map((x) => { const [id, s, e] = x.split('.'); return [id, s == null ? ['watch', 0, 0, 0, 0, 0] : ['seen', 0, +s, +e, 0, 0]]; }));
 async function makeLink() {
-  const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch')), myFace()]));
+  const data = new TextEncoder().encode(JSON.stringify([1, V.id, V.name, Math.floor(Date.now() / 1000), bits(mine('seen')), bits(mine('watch')), myFace(), packSeries()]));
   const code = globalThis.CompressionStream ? '1' + pack(await flow(data, new CompressionStream('deflate-raw'))) : '0' + pack(data);
   return here() + '#vriend=' + code;
 }
@@ -1508,10 +1550,10 @@ async function readLink(text) {
   const m = /#vriend=([01])([\w-]+)/.exec(text);
   if (!m) return null;
   try {
-    const raw = unpack(m[2]), [v, id, n, t, s, w, av] = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await flow(raw, new DecompressionStream('deflate-raw')) : raw));
+    const raw = unpack(m[2]), [v, id, n, t, s, w, av, q] = JSON.parse(new TextDecoder().decode(m[1] === '1' ? await flow(raw, new DecompressionStream('deflate-raw')) : raw));
     if (v !== 1 || !/^[0-9a-f]{12}$/.test(id) || typeof n !== 'string' || !Number.isFinite(t) || [s, w].some((x) => typeof x !== 'string' || !/^[\w-]{0,4000}$/.test(x))) return null;
     unpack(s); unpack(w);
-    return { id, n: n.trim().slice(0, 24) || 'Vriend', s, w, t: t * 1000, ...(/^[a-z]{2,20}$/.test(av) ? { av } : {}) };
+    return { id, n: n.trim().slice(0, 24) || 'Vriend', s, w, t: t * 1000, ...(/^[a-z]{2,20}$/.test(av) ? { av } : {}), ...(typeof q === 'string' && q.length < 20000 && q.split(',').every((x) => /^(\d{1,9}(\.\d{1,4}\.\d{1,5})?)?$/.test(x)) ? { q } : {}) };
   } catch { return null; }
 }
 function saveV() { store('gezien-vrienden', V); if (!test) vdoc?.set(JSON.parse(JSON.stringify(V))).catch(() => {}); }
@@ -1536,8 +1578,8 @@ async function relink() {
 }
 function friends() {
   const acc = A && !test;
-  $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
-  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
+  $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
+  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
@@ -1859,7 +1901,7 @@ $('#find').onclick = openPeople;
 $('#oq').oninput = folk;
 $('#oclose').onclick = () => { $('#people').hidden = true; friends(); $('#find').focus(); };
 // ---------- Films van een vriend ----------
-const B = { id: null, tab: 'all', limit: PAGE, rows: [], own: new Set(), stars: () => [0, 0], near: posters('#buddy') };
+const B = { id: null, kind: 'films', tab: 'all', limit: PAGE, rows: [], own: new Set(), stars: () => [0, 0], near: posters('#buddy') };
 atEnd('#buddy', '#bend', () => { if (B.limit < B.rows.length) bgrid(B.limit, B.limit += PAGE); });
 function bgrid(from, to) {
   $('#bgrid').append(...B.rows.slice(from, to).map((f) => {
@@ -1881,11 +1923,27 @@ function dropButton(id, p) {
   };
   return b;
 }
-function openBuddy(id) { Object.assign(B, { id, tab: 'all' }); $('#bq').value = ''; $('#buddy').hidden = false; buddy(true); $('#bclose').focus(); }
+// Series tekent series.js, want die weet hoeveel afleveringen er zijn.
+async function buddySeries(top) {
+  const box = $('#bseries'), id = B.id, say = (t) => box.replaceChildren(el('p', 'meta', t)), here = () => B.id === id && B.kind === 'series' && !$('#buddy').hidden;
+  if (!here()) return;
+  const get = () => palSeries().find((x) => x[0] === id);
+  if (top) { say('Series laden…'); await loadPalSeries(); }
+  try {
+    const s = await loadSeries(), [, p, r] = get() || [];
+    if (!here() || !p) return;
+    if (r) s.friend(box, { id, n: p.n, r }, top);
+    else say(p.live ? `De series van ${p.n} laden niet. Controleer je verbinding en probeer het opnieuw.` : `In de link van ${p.n} staan nog geen series. Vraag om een nieuwe link.`);
+  } catch { if (here()) say('De series laden niet. Controleer je verbinding en probeer het opnieuw.'); }
+}
+document.querySelectorAll('[data-bs]').forEach((b) => (b.onclick = () => { B.kind = b.dataset.bs; buddy(true); if (B.kind === 'series') buddySeries(true); }));
+function openBuddy(id) { Object.assign(B, { id, kind: 'films', tab: 'all' }); $('#bq').value = ''; $('#buddy').hidden = false; buddy(true); $('#bclose').focus(); }
 function buddy(top) {
   const p = pals().find(([id]) => id === B.id)?.[1], box = $('#buddy'), y = top ? 0 : box.scrollTop;
   if (!p) { box.hidden = true; return; }
   if (top) B.limit = PAGE;
+  document.querySelectorAll('[data-bs]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.bs === B.kind));
+  $('#bfilms').hidden = B.kind !== 'films'; $('#bseries').hidden = B.kind !== 'series';
   B.own = new Set(mine('seen').map((f) => f.id)); B.stars = starsOf(p);
   // Zonder sterren of hartjes heeft sorteren daarop geen zin.
   const by = $('#bsort'); for (const o of by.options) if (['stars', 'fav'].includes(o.value)) o.hidden = o.disabled = !p.z;
@@ -1973,6 +2031,7 @@ addEventListener('keydown', (e) => {
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
   if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
+  if (!$('#fsheet').hidden && !$('#series').hidden && $('#sdetail').hidden) { if (esc) closeFilter(); return; }
   if (!$('#series').hidden) { if (seriesLoad && !$('#sload').textContent) seriesLoad.then((s) => s.key(e, esc, back), () => {}); else if (esc) $('#sclose').click(); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
   if (!$('#rate').hidden) {
@@ -1983,6 +2042,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!$('#rater').hidden) { if (esc) $('#rclose').click(); return; }
+  if (!$('#buddy').hidden && !$('#sdetail').hidden) { seriesLoad?.then((s) => s.key(e, esc, back), () => {}); return; }
   if (!$('#buddy').hidden) { if (esc) $('#bclose').click(); return; }
   if (!$('#people').hidden) { if (esc) $('#oclose').click(); return; }
   if (!$('#friends').hidden) { if (esc) $('#pclose').click(); return; }

@@ -1,4 +1,5 @@
 // Filmkast: al je geziene films als dvd's in een boekenkast, per genre. Wordt pas geladen als je hem opent.
+// De seriekast (seriekast.js) is dezelfde kast met andere inhoud: soort geeft dan de indeling, de dikte per doos en wat erop en erin zit.
 // Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt onder de spotjes.
 const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55, FRONT = { step: 133, w: 128, n: 6 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = (t) => 1 - (1 - t) ** 3, both = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
@@ -34,17 +35,17 @@ const CSS = `
 #kast .slag{position:absolute;left:50%;top:50%;background:#000;opacity:.5;border-radius:14px;box-shadow:0 0 44px 22px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, back }) {
-  const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
-  const lines = await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
-  const img = new Image(); img.src = 'hout.webp'; await img.decode();
+export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, back, soort: X }) {
+  const colors = X ? '' : await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
+  const lines = X ? { namen: {}, wereld: {}, studio: {}, nl: [] } : await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
+  const img = new Image(); img.src = 'hout.webp'; await Promise.all([img.decode(), X?.load()]);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div'), left = el('div'), sort = el('select');
-  root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', who ? 'Filmkast van ' + who : 'Filmkast');
+  root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', (X ? 'Seriekast' : 'Filmkast') + (who ? ' van ' + who : ''));
   cv.setAttribute('role', 'img'); say.setAttribute('role', 'status'); acts.hidden = true; all.hidden = true;
-  for (const [v, t] of [['', 'Per genre'], ['fav', 'Favorieten eerst'], ['stars', 'Hoogste rating']]) sort.append(Object.assign(el('option', '', t), { value: v }));
+  for (const [v, t] of [['', 'Per genre'], ...(X?.sorts || []), ['fav', 'Favorieten eerst'], ['stars', 'Hoogste rating']]) sort.append(Object.assign(el('option', '', t), { value: v }));
   sort.setAttribute('aria-label', 'Volgorde in de kast'); sort.hidden = !rated || !seen.length;
-  left.append(bye, sort); right.append(side, all); top.append(left, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
+  left.append(bye, sort); right.append(side, all); top.append(left, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS + (X?.css || '')), cv, shade, top, bar); document.body.append(root);
   const cg = cv.getContext('2d', { alpha: false }), font = getComputedStyle(document.body).fontFamily, stop = new AbortController(), on = (o, k, f, x) => o.addEventListener(k, f, { signal: stop.signal, ...x });
 
   // ---------- Indeling: elk genre heeft een eigen kolom, met daarin de films per franchise of regisseur ----------
@@ -82,8 +83,11 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     const big = all.filter((x) => x.l.length > 1 && x.key !== 'd-').sort((a, b) => b.l.length - a.l.length || a.name.localeCompare(b.name, 'nl')), one = { name: s.name === 'Nederlands' ? 'Meer Nederlandse films' : 'Meer ' + s.name.toLowerCase(), short: 'Meer', l: all.filter((x) => !big.includes(x)).flatMap((x) => x.l).sort(old) };
     for (const x of big.length ? [...big, one] : [one]) { for (const f of x.l) tag.set(f, big.length ? x : null); s.l.push(...x.l); }
   }
+  let shelved = X?.groups('');
+  if (X) groups = shelved.groups;
   // Andere volgorde: favorieten eerst, of per aantal sterren van hoog naar laag.
   function sorted(m) {
+    if (X) return (shelved = X.groups(m)).groups;
     if (!m) return byGenre;
     const l = [...seen].sort((a, b) => { const [p, h] = rated(a), [q, k] = rated(b); return q - p || k - h || old(a, b); }), name = (n) => (n ? `${Math.floor(n) || ''}${n % 1 ? '½' : ''} ${n > 1 ? 'sterren' : 'ster'}` : 'Zonder sterren');
     if (m === 'fav') return [{ name: 'Favorieten', l: l.filter((f) => rated(f)[1]) }, { name: 'Andere films', l: l.filter((f) => !rated(f)[1]) }].filter((s, i) => !i || s.l.length);
@@ -94,15 +98,16 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   let front = false, step = DVD.w, wide = DVD.w, PER1 = PER;
   let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, slow = 0;
   const items = [], tiles = new Map(), per = []; let base = null;
-  const items0 = new Map(seen.map((f) => { const i = at.get(f.id), c = colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; return [f, { f, i, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), h: (f.id * 2654435761 >>> 0) % 997 }]; }));
+  const items0 = new Map(), know = () => { items0.clear(); for (const [f, d] of seen.map((f) => { const i = X ? f.i : at.get(f.id), c = X ? X.color(f) : colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; return [f, { f, i, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), h: (f.id * 2654435761 >>> 0) % 997 }]; })) items0.set(f, d); }; know();
   function arrange() {
     items.length = 0; step = front ? FRONT.step : DVD.w; wide = front ? FRONT.w : DVD.w; PER1 = front ? FRONT.n : PER;
     for (const s of groups) { s.b = []; for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
       n = Math.min(PER1, s.l.length - k); const next = s.l[k + n], waste = front ? 3 : 15;
+      if (X && !front) { n = X.fit(s.l, k, BAY - 20); }
       // Past een groep of reeks niet meer helemaal op de plank, dan begint hij op de volgende.
-      if (next && !mode) for (const same of [(f) => tag.get(f)?.key && tag.get(f) === tag.get(next), (f) => next.c && f.c === next.c]) { let m = n; while (m && same(s.l[k + m - 1])) m--; if (m && m < n && n - m < waste) { n = m; break; } }
-      const l = s.l.slice(k, k + n), marks = []; l.forEach((f, i) => { const t = mode ? null : tag.get(f); if (t && (!i || t !== tag.get(l[i - 1]))) marks.push({ k: i, t }); });
-      s.b.push({ name: s.name, head: k ? 0 : 1, total: s.l.length, l, marks }); items.push(...l.map((f, i) => Object.assign(items0.get(f), { k: i, back: front ? 0 : (f.id * 40503 % 5) * .5 })));
+      else if (next && (X || !mode)) for (const same of X ? [(f) => f.c === next.c] : [(f) => tag.get(f)?.key && tag.get(f) === tag.get(next), (f) => next.c && f.c === next.c]) { let m = n; while (m && same(s.l[k + m - 1])) m--; if (m && m < n && n - m < waste) { n = m; break; } }
+      const l = s.l.slice(k, k + n), marks = []; l.forEach((f, i) => { const t = X ? shelved.tag.get(f) : mode ? null : tag.get(f); if (t && (!i || t !== (X ? shelved.tag : tag).get(l[i - 1]))) marks.push({ k: i, t }); });
+      s.b.push({ name: s.name, head: k ? 0 : 1, total: s.n ?? s.l.length, l, marks }); let x = 0; items.push(...l.map((f, i) => { const w = X && !front ? X.width(f) : wide, d = Object.assign(items0.get(f), { k: i, x: X && !front ? x : i * step, w, back: front ? 0 : (f.id * 40503 % 5) * .5 }); x += w + (l[i + 1] && l[i + 1].c !== f.c ? 8 : 0); return d; })); if (X) for (const m of marks) m.x = items0.get(l[m.k]).x;
     } }
   }
   // Genres over de kolommen verdelen: elk genre loopt in zijn eigen kolom naar beneden. Alleen een genre dat hoger is dan de kast gaat verder in de kolom ernaast.
@@ -123,8 +128,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const light = (h) => (.299 * parseInt(h.slice(1, 3), 16) + .587 * parseInt(h.slice(3, 5), 16) + .114 * parseInt(h.slice(5), 16)) > 140;
   // Warm licht op de ruggen, per kleur vooraf uitgerekend (zachte belichting met geelwit).
   const lit = (h) => '#' + [255, 224, 172].map((l, k) => { const c = parseInt(h.slice(1 + k * 2, 3 + k * 2), 16) / 255, D = c > .25 ? Math.sqrt(c) : ((16 * c - 12) * c + 4) * c; return Math.round((c + .78 * (2 * l / 255 - 1) * (D - c)) * 255).toString(16).padStart(2, '0'); }).join('');
-  items.forEach((d) => { d.wa = lit(d.a); d.wb = lit(d.b); });
-  items.forEach((d) => (d.ink = light(d.a) ? '#15100c' : '#fff'));
+  const dye = () => items.forEach((d) => { d.wa = lit(d.a); d.wb = lit(d.b); d.ink = light(d.a) ? '#15100c' : '#fff'; }); dye();
   function layout() {
     vw = root.clientWidth; vh = root.clientHeight;
     dens = full = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.1e6 / (vw * vh))); cv.width = Math.round(vw * dens); cv.height = Math.round(vh * dens); tiles.clear(); base = null;
@@ -136,14 +140,14 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     fit = Math.min(vw / box.w, (vh - 120) / box.h);
   }
   const bayAt = (bi) => [WOOD + (bi % cols) * (BAY + WOOD), TOP + Math.floor(bi / cols) * PITCH + PITCH - 6];
-  const place = (d) => { const [x, y0] = bayAt(d.bi), y = y0 - 7 - d.back, last = !front && d.k === per[d.bi].length - 1 && d.k > 1 && d.k < PER - 4; return { x: x + (front ? 3 : 8) + d.k * step + (last ? 25 : 0), y: y - DVD.h, tilt: last ? -.13 : 0 }; };
+  const place = (d) => { const [x, y0] = bayAt(d.bi), y = y0 - 7 - d.back, last = !X && !front && d.k === per[d.bi].length - 1 && d.k > 1 && d.k < PER - 4; return { x: x + (front ? 3 : 8) + d.x + (last ? 25 : 0), y: y - DVD.h, tilt: last ? -.13 : 0 }; };
 
   // ---------- Camera ----------
   const cam = { x: 0, y: 0, s: 1 };
   let fly = null, vx = 0, vy = 0, need = true, raf = 0, t0 = performance.now(), prev = t0, held = null;
   const home = () => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 + 0, s: fit });
   const MAX = 2.6;
-  const clear = (s) => (front ? wide * s >= 44 : DVD.w * s >= 11); // groot genoeg om er een te pakken
+  const THIN = X ? 24 : DVD.w, clear = (s) => (front ? wide * s >= 44 : THIN * s >= 11); // groot genoeg om er een te pakken
   function bound(c) {
     c.s = clamp(c.s, fit, MAX);
     const hw = vw / 2 / c.s, hh = (vh - 120) / 2 / c.s;
@@ -154,15 +158,16 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const go = (to, ms = 750) => { intro = false; vx = vy = 0; bound(to); if (calm) { Object.assign(cam, to); need = true; } else fly = { from: { ...cam }, to, t: performance.now(), ms }; hud(to.s); };
   const sx = (x) => (x - cam.x) * cam.s + vw / 2, sy = (y) => (y - cam.y) * cam.s + vh / 2, wx = (x) => (x - vw / 2) / cam.s + cam.x, wy = (y) => (y - vh / 2) / cam.s + cam.y;
   const zoom = (k, x, y) => { intro = false; fly = null; const a = wx(x), b = wy(y); cam.s = clamp(cam.s * k, fit, MAX); cam.x = a - (x - vw / 2) / cam.s; cam.y = b - (y - vh / 2) / cam.s; bound(cam); need = true; hud(cam.s); };
-  const count = `${items.length.toLocaleString('nl-NL')} ${items.length === 1 ? 'film' : 'films'}`, rank = who ? 'Kast van ' + who : RANKS.filter(([m]) => items.length >= m).pop()[1], tally = who ? `${who} heeft ${count} gezien.` : `${count} gezien.`;
+  let total, count, rank, tally;
+  const tell = () => { total = X ? X.count().n : items.length; count = `${total.toLocaleString('nl-NL')} ${X ? (total === 1 ? 'seizoen' : 'seizoenen') : total === 1 ? 'film' : 'films'}`; rank = who ? 'Kast van ' + who : X ? X.count().rank : RANKS.filter(([m]) => items.length >= m).pop()[1]; tally = who ? `${who} heeft ${count} gezien.` : `${count} gezien.`; }; tell();
   // Van dichtbij beginnen: één kolom breed, linksboven. Daarvoor zie je even de hele kast vollopen.
   const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
-    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || !rated; if (held || z === near) return;
-    near = z; say.textContent = !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.`;
+    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || (!rated && !X); if (held || z === near) return;
+    near = z; say.textContent = !items.length && X ? X.empty : !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? X ? 'Tik op een doos om hem eruit te halen.' : 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.${X?.note() || ''}`;
   }
-  const named = () => cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', ')); named();
+  const named = () => cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.n ?? s.l.length}`).join(', ')); named();
 
   // ---------- Tekenen ----------
   const cut = new Map();
@@ -237,22 +242,24 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     if (w > 1.6) c.drawImage(gloss, x, y, w + .3, h);
   }
   function spine(d) {
-    const p = place(d), s = cam.s, x = sx(p.x), y = sy(p.y), w = DVD.w * s, h = DVD.h * s, tilt = p.tilt;
+    const p = place(d), s = cam.s, x = sx(p.x), y = sy(p.y), w = d.w * s, h = DVD.h * s, tilt = p.tilt;
     if (x > vw + h || x + w < -h || y > vh || y + h < 0) return;
     g.save();
     if (tilt) { g.translate(x, y + h); g.rotate(tilt); g.translate(-x, -y - h); }
-    paint(g, d, x, y, w, h, s, d.wa, d.wb);
-    if (d.back) rect(`rgba(0,0,0,${d.back * .09})`, x, y, w + .3, h);
+    if (X) X.paint(g, d, x, y, w, h, s, d.wa, d.wb, tools); else paint(g, d, x, y, w, h, s, d.wa, d.wb);
+    if (d.back && !d.f.dicht) rect(`rgba(0,0,0,${d.back * .09})`, x, y, w + .3, h);
     g.restore();
   }
   // Voorkant van een hoes, met de scherpste afbeelding die er al is.
   let mini = null;
+  const tools = { gloss, font, light };
   const sheen = document.createElement('canvas'); sheen.width = 128; sheen.height = 190;
   { const q = sheen.getContext('2d'); let a = q.createLinearGradient(0, 0, 128, 0); for (const [t, c] of [[0, '#000a'], [.012, '#fff5'], [.03, '#fff0'], [.05, '#0004'], [.07, '#0000'], [.985, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
     a = q.createLinearGradient(0, 0, 0, 190); for (const [t, c] of [[0, '#fff6'], [.008, '#0006'], [.16, '#0000'], [.97, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
     a = q.createLinearGradient(20, 0, 110, 60); for (const [t, c] of [[.35, '#fff0'], [.5, '#ffffff24'], [.52, '#fff0']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190); }
   function cover(d) {
     const p = place(d), s = cam.s, x = sx(p.x), y = sy(p.y), w = wide * s, h = DVD.h * s; if (x > vw || x + w < -4 * s || y > vh || y + h < 0) return;
+    if (X) return X.cover(g, d, x, y, w, h, s, (s >= 2 && large.get(d.i)) || (s >= .8 && small.get(d.i)), sheen, tools);
     rect('#0007', x + 2 * s, y + 3 * s, w, h - 3 * s); const m = (s >= 2 && large.get(d.i)) || (s >= .8 && small.get(d.i));
     if (m) g.drawImage(m, x, y, w, h); else if (mini) g.drawImage(mini, d.i % 72 * 36, Math.floor(d.i / 72) * 54, 36, 54, x, y, w, h); else rect(d.a, x, y, w, h);
     g.drawImage(sheen, x, y, w, h);
@@ -270,7 +277,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   function stamp(d) { if (!front) return; const p = place(d); for (const [n, t] of tiles) { const [k, a, b] = n.split(',').map(Number), u = TILE / 2 ** k; if (k > -1 && p.x < (a + 1) * u && p.x + wide > a * u && p.y < (b + 1) * u && p.y + DVD.h > b * u) { onto(t.c, a * u, b * u, 2 ** k, () => cover(d)); need = true; } } }
   async function turn() { // knop: ruggen of voorkanten
     if (held || side.disabled) return; side.disabled = true;
-    if (!mini) { side.textContent = 'Laden…'; try { mini = await blob('voor.webp').then((b) => createImageBitmap(b)).catch(() => snip('voor.webp', 0, 0, 2592, 3942)); } catch { side.textContent = 'Voorkanten'; side.disabled = false; say.textContent = 'De voorkanten laden nu niet. Probeer het opnieuw.'; return; } }
+    if (!mini && !X) { side.textContent = 'Laden…'; try { mini = await blob('voor.webp').then((b) => createImageBitmap(b)).catch(() => snip('voor.webp', 0, 0, 2592, 3942)); } catch { side.textContent = 'Voorkanten'; side.disabled = false; say.textContent = 'De voorkanten laden nu niet. Probeer het opnieuw.'; return; } }
     if (!root.isConnected) return;
     front = !front; again(); side.textContent = front ? 'Ruggen' : 'Voorkanten'; side.disabled = false;
   }
@@ -278,7 +285,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   side.onclick = turn;
   sort.onchange = () => {
     if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
-    if (mode && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef films een hartje in Mijn films.' : 'Je hebt nog geen sterren gegeven. Dat kan in Mijn films.';
+    if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in Mijn series.' : 'films een hartje in Mijn films.') : `Je hebt nog geen sterren gegeven. Dat kan in Mijn ${X ? 'series' : 'films'}.`;
   };
   function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
   function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft
@@ -290,12 +297,13 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const wide1 = new Map(), measure = (t) => { let w = wide1.get(t); if (!w) { cg.font = `500 100px ${font}`; wide1.set(t, (w = cg.measureText(t).width / 100)); } return w; };
   function signs(b, x, y, from) {
     const s = cam.s; if (s < .4 || !b.marks.length) return; const z = clamp(9.5 / s, 11, 21), h = z * 1.3, Y = sy(y + WOOD / 2) - h * s / 2;
-    b.marks.forEach((m, i) => { const a = Math.max(8 + m.k * step, from ? from + 6 : 0), e = i + 1 < b.marks.length ? 8 + b.marks[i + 1].k * step - 3 : BAY, t = [m.t.name, m.t.short].find((t) => measure(t) * z + z * .8 <= e - a); if (!t) return;
+    b.marks.forEach((m, i) => { const off = (m) => 8 + (m.x ?? m.k * step), a = Math.max(off(m), from ? from + 6 : 0), e = i + 1 < b.marks.length ? off(b.marks[i + 1]) - 3 : BAY, t = [m.t.name, m.t.short].find((t) => measure(t) * z + z * .8 <= e - a); if (!t) return;
       const X = sx(x + a), w = (measure(t) * z + z * .8) * s; if (X > vw || X + w < 0) return; rect('#0007', X + 1, Y + 2 * s, w, h * s); rect('#2a1a10', X, Y, w, h * s); rect('#e8c87855', X, Y, w, Math.max(.5, .8 * s));
       g.font = `500 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#f0dcae'; g.fillText(t, X + z * .4 * s, Y + h * s * .54); });
   }
+  const end = (l) => (X && !front && l.length ? l.at(-1).x + l.at(-1).w : l.length * step);
   function paintWorld() {
-    const s = cam.s, shown = items.length; room();
+    const s = cam.s, shown = total; room();
     // schaduw op de muur, romp van de kast
     fade(W, 10, 150, H - 10, [[0, '#000a'], [1, '#0000']], true); fade(-60, H - 14, W + 160, 60, [[0, '#000c'], [1, '#0000']]);
     for (let c = 0; c <= cols; c++) { const x = c * (BAY + WOOD); wood(x, 0, WOOD, H, c * 5 + 2, true); fade(x, 0, WOOD, H, [[0, '#ffe0b040'], [.12, '#ffe0b018'], [.5, '#0000'], [1, '#0008']], true); }
@@ -305,14 +313,14 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     // koperen plaat met het aantal
     const pw = 620, px = W / 2 - pw / 2, py = 52, ph = 146; rect('#0008', sx(px + 3), sy(py + 5), pw * s, ph * s); fade(px, py, pw, ph, [[0, '#8f6a2c'], [.28, '#e8c878'], [.45, '#c9a04e'], [.7, '#f0d68e'], [1, '#8a6528']], true); fade(px, py, pw, ph, [[0, '#fff6'], [.05, '#fff0'], [.93, '#0000'], [1, '#0007']]);
     for (const [a, b] of [[16, 16], [pw - 16, 16], [16, ph - 16], [pw - 16, ph - 16]]) { g.fillStyle = '#6b4c1c'; g.beginPath(); g.arc(sx(px + a), sy(py + b), 6 * s, 0, 7); g.fill(); g.strokeStyle = '#2f1f08'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(sx(px + a - 4), sy(py + b - 2)); g.lineTo(sx(px + a + 4), sy(py + b + 2)); g.stroke(); }
-    g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [o, c] of [[1.6, '#fff1c4a0'], [0, '#3a2609']]) { g.fillStyle = c; g.font = `600 ${82 * s}px ${font}`; g.fillText(`${shown.toLocaleString('nl-NL')} ${shown === 1 ? 'film' : 'films'}`, sx(W / 2), sy(py + 58 + o)); g.font = `500 ${36 * s}px ${font}`; g.fillText(rank, sx(W / 2), sy(py + 116 + o)); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [o, c] of [[1.6, '#fff1c4a0'], [0, '#3a2609']]) { g.fillStyle = c; g.font = `600 ${82 * s}px ${font}`; g.fillText(`${shown.toLocaleString('nl-NL')} ${X ? (shown === 1 ? 'seizoen' : 'seizoenen') : shown === 1 ? 'film' : 'films'}`, sx(W / 2), sy(py + 58 + o)); g.font = `500 ${36 * s}px ${font}`; g.fillText(rank, sx(W / 2), sy(py + 116 + o)); }
     const seen = []; for (let bi = 0; bi < cols * rows; bi++) { const [x, y] = bayAt(bi); if (sx(x - WOOD) < vw && sx(x + BAY) > 0 && sy(y - PITCH) < vh && sy(y + WOOD) > 0) seen.push([bi, x, y]); }
     for (const [bi, x, y] of seen) g.drawImage(shelfArt((bi * 7 + Math.floor(bi / cols)) % 3), sx(x - WOOD), sy(y - PITCH + WOOD), (BAY + WOOD) * s + .3, PITCH * s + .3);
     for (let c = 0; c < cols; c++) { const x = middle(c) - BAY / 2, h = Math.min(1150, H * .6); if (sx(x) < vw && sx(x + BAY) > 0 && sy(-34 + h) > 0) g.drawImage(beam, sx(x), sy(-34), BAY * s, h * s); }
     for (const [bi, x, y] of seen) { const b = bays[bi]; if (!b) continue; const l = per[bi]; if (!b.l.length) { web(sx(x), sy(y - PITCH + WOOD)); continue; }
-      fade(x + 6, y - 9, l.length * step + (front ? -6 : 10), 8, [[0, '#000c'], [1, '#0000']]);
+      if (!X || l.some((d) => !d.f.dicht)) fade(x + 6, y - 9, end(l) + (front ? -6 : 10), 8, [[0, '#000c'], [1, '#0000']]);
       if (front) { for (const d of l) cover(d); continue; }
-      for (const d of l) spine(d); fade(x, y - PITCH + WOOD, l.length * DVD.w + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
+      for (const d of l) spine(d); fade(x, y - PITCH + WOOD, end(l) + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
     }
     wood(-10, H - FOOT + 6, W + 20, FOOT - 6, 11); fade(-10, H - FOOT + 6, W + 20, FOOT - 6, [[0, '#ffe6bf60'], [.06, '#ffe6bf18'], [.16, '#0006'], [.22, '#0001'], [1, '#0009']]);
     spots();
@@ -351,7 +359,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     }
     cg.setTransform(dens, 0, 0, dens, 0, 0);
     bays.forEach((b, bi) => { const [x, y] = bayAt(bi), X = sx(x), Y = sy(y); if (X < vw && X > -BAY * cam.s && Y < vh + 20 && Y > -40) signs(b, x, y, b.head ? card(b, x, y) : 0); });
-    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, wide * s, DVD.h * s); cg.restore(); }
+    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, held.d.w * s, DVD.h * s); cg.restore(); }
   }
 
   // ---------- Hoezen: klein (snel) en groot (scherp). Alleen het stukje van deze film blijft in het geheugen ----------
@@ -359,12 +367,12 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   async function snip(u, x, y, w, h) { const m = new Image(), c = document.createElement('canvas'); m.src = u; await m.decode(); c.width = w; c.height = h; c.getContext('2d').drawImage(m, x, y, w, h, 0, 0, w, h); return c; } // voor oudere browsers
   const blobs = new Map();
   function blob(u) { let p = blobs.get(u); if (!p) { p = fetch(u).then((r) => { if (!r.ok) throw Error(u); return r.blob(); }); p.catch(() => blobs.delete(u)); blobs.set(u, p); if (blobs.size > 24) blobs.delete(blobs.keys().next().value); } return p; }
-  function get(map, max, i, u, x, y, w, h) {
+  function get(map, max, i, u, x, y, w, h, to) {
     if (map.has(i)) return Promise.resolve(); const id = u + i; let p = busy.get(id);
-    if (!p) { p = blob(u).then((b) => createImageBitmap(b, x * w, y * h, w, h)).catch(() => snip(u, x * w, y * h, w, h)).then((m) => { map.set(i, m); if (map.size > max) map.delete(map.keys().next().value); }).catch(() => {}).finally(() => busy.delete(id)); busy.set(id, p); }
+    if (!p) { p = blob(u).then((b) => createImageBitmap(b, x * w, y * h, w, h, ...(to ? [to] : []))).catch(() => snip(u, x * w, y * h, w, h)).then((m) => { map.set(i, m); if (map.size > max) map.delete(map.keys().next().value); }).catch(() => {}).finally(() => busy.delete(id)); busy.set(id, p); }
     return p;
   }
-  const getSmall = (i) => get(small, front ? 320 : 120, i, `t/${Math.floor(i / 64)}.webp`, i % 8, Math.floor(i % 64 / 8), 150, 225), getLarge = (i) => { const [u, x, y] = sheet(i); return get(large, 16, i, u, x, y, 460, 690); };
+  const getSmall = (i) => X ? get(small, front ? 320 : 120, i, ...X.pic(i), { resizeWidth: 150, resizeHeight: 225, resizeQuality: 'medium' }) : get(small, front ? 320 : 120, i, `t/${Math.floor(i / 64)}.webp`, i % 8, Math.floor(i % 64 / 8), 150, 225), getLarge = (i) => { if (X) return get(large, 16, i, ...X.pic(i)); const [u, x, y] = sheet(i); return get(large, 16, i, u, x, y, 460, 690); };
   let calmAt = 0, run = 0;
   function ahead() { // staat het beeld stil en zijn de titels leesbaar, dan de hoezen in beeld alvast halen, het midden eerst
     if (front) return want(); if (!clear(cam.s) || navigator.connection?.saveData) return;
@@ -372,14 +380,17 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     const q = l.sort((a, b) => a[0] - b[0]).slice(0, 20).map((x) => x[1]).filter((i) => !small.has(i)), next = () => { if (me === run && q.length && root.isConnected) return getSmall(q.shift()).then(next); };
     for (let k = 0; k < 2; k++) next();
   }
-  const under = (x, y) => { const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), bi = Math.floor((Y - TOP) / PITCH) * cols + c; if (c < 0 || c >= cols || !per[bi] || !clear(cam.s)) return null; return per[bi][Math.floor((X - bayAt(bi)[0] - 8) / step)] || null; };
+  // Welke doos staat er op deze plek van de plank?
+  const pick = (row, x) => (X && !front ? row.find((d) => x >= d.x && x < d.x + d.w) : row[Math.floor(x / step)]);
+  const under = (x, y) => { const x0 = wx(x), Y = wy(y), c = Math.floor((x0 - WOOD) / (BAY + WOOD)), bi = Math.floor((Y - TOP) / PITCH) * cols + c; if (c < 0 || c >= cols || !per[bi] || !clear(cam.s)) return null; return pick(per[bi], x0 - bayAt(bi)[0] - 8) || null; };
   const ready = (d) => { if (d) { getSmall(d.i); getLarge(d.i); } };
 
   // ---------- Een dvd in je hand ----------
   const POSE = ['x', 'y', 's', 'ry', 'rx', 'lid'];
-  const slot = (d) => { const p = place(d), k = DVD.h * cam.s / held.H; return { x: sx(p.x + wide / 2) - vw / 2, y: sy(p.y + DVD.h / 2) - vh / 2, s: k / 1.1, ry: front ? 0 : 90, rx: 0, lid: 0 }; };
+  const slot = (d) => { const p = place(d), k = DVD.h * cam.s / held.H; return { x: sx(p.x + d.w / 2) - vw / 2, y: sy(p.y + DVD.h / 2) - vh / 2, s: k / 1.1, ry: front ? 0 : 90, rx: 0, lid: 0 }; };
+  const thickness = (d) => (X ? X.width(d.f) : DVD.w);
   function take(d) {
-    const Hh = Math.min(vh * .6, (vw * .74) * 1.46, 620), Ww = Hh * DVD.d / DVD.h, D = Hh * DVD.w / DVD.h, f = d.f, e = el('div', 'dv'), hd = D / 2;
+    const Hh = Math.min(vh * (X ? .48 : .6), (vw * .74) * 1.46, 620), Ww = Hh * DVD.d / DVD.h, D = Hh * thickness(d) / DVD.h, f = d.f, e = el('div', 'dv' + (f.dicht ? ' dicht' : '')), hd = D / 2;
     Object.assign(e.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2}px 0 0 ${-Ww / 2}px` });
     const face = (c, w, h, t, ...k) => { const x = el('div', 'vl ' + c); Object.assign(x.style, { width: w + 'px', height: h + 'px', left: (Ww - w) / 2 + 'px', top: (Hh - h) / 2 + 'px', transform: t }); x.append(...k); return x; };
     const group = (z, ...k) => { const x = el('div', 'g3'); x.style.transformOrigin = `0 50% ${z}px`; x.append(...k); return x; };
@@ -391,35 +402,36 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     // Nog geen afbeelding: effen hoes met de titel, zodat de dvd nooit blijft hangen.
     const plain = () => { for (const c of pics) { const q = c.getContext('2d'); q.fillStyle = d.a; q.fillRect(0, 0, 460, 690); q.fillStyle = d.ink; q.textAlign = 'center'; q.font = `600 46px ${font}`; let y = 250, line = ''; for (const w of f.t.split(' ')) { if (line && q.measureText(line + ' ' + w).width > 380) { q.fillText(line, 230, y); y += 56; line = w; } else line += (line && ' ') + w; } q.fillText(line, 230, y); q.font = `400 32px ${font}`; q.fillText(f.y, 230, y + 60); } };
     // Lukt uitknippen op dit toestel niet, dan toont de browser zelf het juiste stukje van het vel.
-    const plan = () => { const [u, x, y, r] = sheet(d.i); for (const c of pics) { c.getContext('2d').clearRect(0, 0, 460, 690); Object.assign(c.style, { backgroundImage: `url(${u})`, backgroundSize: `300% ${r}00%`, backgroundPosition: `${x * 50}% ${y * 100 / (r - 1)}%` }); } return true; };
+    const plan = () => { const [u, x, y, r, n = 3] = sheet(d.i); for (const c of pics) { c.getContext('2d').clearRect(0, 0, 460, 690); Object.assign(c.style, { backgroundImage: `url(${u})`, backgroundSize: `${n}00% ${r}00%`, backgroundPosition: `${x * 100 / (n - 1)}% ${y * 100 / (r - 1)}%` }); } return true; };
     const sleeve = (...k) => { const x = el('div', 'hoes'); x.append(...k, el('div', 'folie')); return x; };
     const info = el('p', 'info'), who = el('p'), txt = el('div', 'tekst'), art = el('div', 'beeld'), foot = el('div', 'voet'), tint = `color-mix(in srgb,${d.a} 38%,#0d0a08)`; art.append(cover()); txt.style.cssText = `position:absolute;inset:0;background:${tint};--c:${tint}`;
-    foot.append(el('span', '', [f.m && f.m + ' min', 'DVD'].filter(Boolean).join('  ·  ')), el('span', 'code')); txt.append(art, el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')), info, foot);
-    const rug = el('canvas'), q = rug.getContext('2d'), z = Math.max(2, 44 / D); rug.width = D * z; rug.height = Hh * z; paint(q, d, 0, 0, rug.width, rug.height, rug.width / DVD.w); rug.style.cssText = 'width:100%;height:100%;display:block';
-    const disc = el('div', 'schijf'), paper = el('div', 'boekje'); disc.append(cover()); paper.append(el('h2', '', 'Met'), who);
+    foot.append(el('span', '', [f.m && f.m + ' min', X ? 'Boxset' : 'DVD'].filter(Boolean).join('  ·  ')), el('span', 'code')); txt.append(art, el('h2', '', f.t), el('p', '', X ? X.about(f) : [f.y, f.d.join(' & ')].filter(Boolean).join(', ')), info, foot);
+    const rug = el('canvas'), q = rug.getContext('2d'), z = Math.max(2, 44 / D); rug.width = D * z; rug.height = Hh * z; if (X) X.paint(q, d, 0, 0, rug.width, rug.height, rug.width / d.f.w, d.a, d.b, tools); else paint(q, d, 0, 0, rug.width, rug.height, rug.width / DVD.w); rug.style.cssText = 'width:100%;height:100%;display:block';
+    const disc = el('div', 'schijf'), paper = el('div', 'boekje'); disc.append(cover()); if (X) paper.append(...X.inside(f)); paper.append(el('h2', '', 'Met'), who);
     const clip = (t) => { const x = el('div', 'klem'); x.style.top = t; return x; };
-    const lid = group(hd, face('plastic', Ww, Hh, `translateZ(${hd}px)`, sleeve(cover())), face('plastic r', Ww, Hh, 'rotateY(180deg) translateZ(-.6px)', paper, clip('22%'), clip('73%')), ...rim(hd / 2, true));
+    const lid = group(hd, face('plastic', Ww, Hh, `translateZ(${hd}px)`, sleeve(cover(), ...(X ? X.label(f) : []))), face('plastic r', Ww, Hh, 'rotateY(180deg) translateZ(-.6px)', paper, clip('22%'), clip('73%')), ...rim(hd / 2, true));
     const hinge = group(-hd, face('', D, Hh, `rotateY(-90deg) translateZ(${Ww / 2}px)`, rug), face('rand v', D, Hh, `rotateY(90deg) translateZ(${-Ww / 2 + .6}px)`), lid);
-    e.append(face('plastic r', Ww, Hh, `rotateY(180deg) translateZ(${hd}px)`, sleeve(txt)), face('bak', Ww, Hh, 'translateZ(-.6px)', el('div', 'kom'), disc, el('div', 'glim'), el('div', 'naaf')), ...rim(-hd / 2, false), hinge);
+    e.append(face('plastic r', Ww, Hh, `rotateY(180deg) translateZ(${hd}px)`, sleeve(txt)), face('bak', Ww, Hh, 'translateZ(-.6px)', el('div', 'kom'), ...(X ? X.discs(f, el, cover) : []), disc, el('div', 'glim'), el('div', 'naaf')), ...rim(-hd / 2, false), hinge);
     const shadow = el('div', 'slag'); Object.assign(shadow.style, { width: Ww + 'px', height: Hh + 'px', margin: `${-Hh / 2 + 22}px 0 0 ${-Ww / 2}px` });
     held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() }; if (!held.pic) plain();
     const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || (navigator.onLine !== false && blobs.has(sheet(d.i)[0]) && plan()); });
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
-    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = true; acts.replaceChildren();
+    root.classList.add('uit'); shade.after(shadow, e); say.textContent = X ? X.say(f) : `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = true; acts.replaceChildren();
     if (rated) { const [n, h] = rated(f); if (n || h) say.textContent += ` ${'★'.repeat(n)}${n % 1 ? '½' : ''}${h ? ' ♥' : ''}`; }
     bar.querySelector('.oordeel')?.remove(); const v = verdicts?.(d.i); if (v) acts.before(v);
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
     const flip = b('Omdraaien', () => { if (held.open) toggle(); held.back = !held.back; held.turn += 180; pose(); }), lidb = b('Openen', () => toggle()), away = b('Zet terug', putBack);
+    if (X) { lidb.hidden = !!f.dicht; X.buttons(f, b, { again: () => { putBack(true); renew(); const n = items.find((x) => x.f.id === f.id); if (n) take(n); } }); }
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
     held.flip = () => (held.open ? toggle() : flip.click()); away.focus({ preventScroll: true });
     more().then((I) => { const x = I?.[d.i]; if ((x?.[0] || '').length > 330) art.style.flexBasis = '9%'; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
     need = true;
   }
-  function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.rest = false; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
-  function putBack() {
+  function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.rest = false; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: X ? -vh * .1 : -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
+  function putBack(now) {
     if (!held || held.phase === 2) return;
     held.phase = 2; held.e.classList.remove('open'); held.e.style.pointerEvents = 'none'; acts.hidden = true; bar.querySelector('.oordeel')?.remove(); root.classList.remove('uit');
-    held.turn = Math.round((held.p.ry - (front ? 0 : 90)) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm) done(); need = true;
+    held.turn = Math.round((held.p.ry - (front ? 0 : 90)) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm || now === true) done(); need = true;
   }
   function done() { held.shadow.remove(); held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
   function hand(now, dt) {
@@ -436,7 +448,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     return true;
   }
   function frame(now) {
-    raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame); if (root.hidden) return;
     const dt = Math.min(.034, (now - prev) / 1000); prev = now;
     if (fly) { const t = clamp((now - fly.t) / fly.ms, 0, 1), k = both(t), { from: a, to: b } = fly; cam.s = a.s * (b.s / a.s) ** k; const q = Math.abs(b.s - a.s) < .001 ? k : (1 / cam.s - 1 / a.s) / (1 / b.s - 1 / a.s); cam.x = a.x + (b.x - a.x) * q; cam.y = a.y + (b.y - a.y) * q; if (t === 1) fly = null; need = true; }
     else if (Math.abs(vx) + Math.abs(vy) > 8 && !ptr.size) { cam.x -= vx * dt / cam.s; cam.y -= vy * dt / cam.s; vx *= .94; vy *= .94; bound(cam); need = true; }
@@ -467,10 +479,10 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   on(cv, 'wheel', (e) => { e.preventDefault(); if (e.ctrlKey || !e.deltaX) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); else { cam.x += e.deltaX / cam.s; cam.y += e.deltaY / cam.s; bound(cam); need = true; } }, { passive: false });
   function tap(x, y) {
     if (held) return;
-    const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && r < rows, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
+    const x0 = wx(x), Y = wy(y), c = Math.floor((x0 - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && r < rows, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
     if (!inside) return cam.s > fit * 1.15 && go(home());
-    const [bx, by] = bayAt(bi), b = bays[bi], row = per[bi] || [], k = Math.floor((X - bx - 8) / step), d = row[Math.min(k, !front && k <= row.length + 1 ? row.length - 1 : 1e9)];
-    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(row.length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (b && !b.l.length) say.textContent = `${mode ? 'Nog geen favorieten' : 'Nog niets gezien bij ' + b.name}.`; return; }
+    const [bx, by] = bayAt(bi), b = bays[bi], row = per[bi] || [], k = Math.floor((x0 - bx - 8) / step), d = X ? pick(row, x0 - bx - 8) : row[Math.min(k, !front && k <= row.length + 1 ? row.length - 1 : 1e9)];
+    if (!clear(cam.s)) { go({ x: Math.min(x0, bx + 8 + Math.max(end(row) - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (b && !b.l.length) say.textContent = `${mode ? 'Nog geen favorieten' : 'Nog niets gezien bij ' + b.name}.`; return; }
     if (d && k >= 0) take(d); else if (b && !b.l.length) say.textContent = `${mode ? 'Nog geen favorieten' : 'Nog niets gezien bij ' + b.name}.`;
   }
   // Dvd draaien met je vinger; een tik draait hem om.
@@ -483,9 +495,12 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
 
   function shut() { cancelAnimationFrame(raf); stop.abort(); root.remove(); for (const { c } of tiles.values()) c.width = 0; for (const c of arts.values()) c.width = 0; tiles.clear(); arts.clear(); // geheugen meteen vrij, want telefoons hebben daar weinig van
     back?.(); }
+  // Er is iets veranderd aan wat je hebt gezien: opnieuw indelen, op dezelfde plek blijven kijken.
+  function renew() { ({ seen, rated } = X.renew()); groups = sorted(mode); know(); arrange(); dye(); tell(); named(); layout(); bound(cam); near = null; hud(cam.s); need = true; }
   bye.onclick = () => (held ? putBack() : shut()); all.onclick = () => go(home());
   cv.tabIndex = 0;
   on(window, 'keydown', (e) => {
+    if (root.hidden) return;
     e.stopImmediatePropagation();
     if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); return e.repeat ? 0 : held ? putBack() : cam.s > fit * 1.15 ? go(home()) : shut(); }
     if (e.key === 'Tab') { const l = [...root.querySelectorAll('button,select,canvas')].filter((x) => x.offsetParent), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length]?.focus(); return; }
@@ -494,11 +509,13 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     if (mv) { e.preventDefault(); go({ x: cam.x + mv[0], y: cam.y + mv[1], s: cam.s }, 200); } else if (e.key === '+' || e.key === '=') zoom(1.3, vw / 2, vh / 2); else if (e.key === '-') zoom(1 / 1.3, vw / 2, vh / 2); else if (e.key === 'Enter') tap(vw / 2, vh / 2);
   }, { capture: true });
   on(window, 'online', () => { failed.clear(); calmAt = 1; });
-  on(window, 'resize', () => { if (fly) { Object.assign(cam, fly.to); fly = null; } const was = cam.s <= fit * 1.15; layout(); if (was) Object.assign(cam, home()); bound(cam); pose(); need = true; });
+  on(window, 'resize', () => { if (root.hidden) return; if (fly) { Object.assign(cam, fly.to); fly = null; } const was = cam.s <= fit * 1.15; layout(); if (was) Object.assign(cam, home()); bound(cam); pose(); need = true; });
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + wide / 2), sy(p.y + DVD.h / 2)]; };
   root.rows = () => bays.filter(Boolean).map((b) => b.l.map((f) => f.id));
   root.plan = () => bays.map((b, bi) => ({ genre: b.name, col: bi % cols, row: Math.floor(bi / cols), head: b.head, films: b.l.map((f) => f.id), marks: b.marks.map((m) => [m.t.name, m.k]) })).filter(Boolean);
   root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: items.length && bays.filter(Boolean).length, intro, front, loading });
+  // Alleen de seriekast gebruikt dit: even weg voor meer informatie, en daarna terug waar je was.
+  return { close: shut, hide() { if (held) putBack(true); root.hidden = true; }, show() { root.hidden = false; renew(); cv.focus({ preventScroll: true }); } };
 }
