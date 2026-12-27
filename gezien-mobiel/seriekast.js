@@ -127,6 +127,8 @@ export async function open(x) {
   };
   const rated = (b) => rate(b.f);
   read();
-  kast = await shelf({ films: [], seen: boxes, who: x.who, rated, verdicts: x.friends, at: new Map(), genres: [], sheet: (i) => [`s/${Math.floor(i / 32)}.webp`, i % 4, Math.floor(i % 32 / 4), 8, 4], more: x.info, back: x.back, soort });
+  kast = await shelf({ films: [], seen: boxes, who: x.who, rated, verdicts: x.friends, at: new Map(), genres: [], sheet: (i) => [`s/${Math.floor(i / 32)}.webp`, i % 4, Math.floor(i % 32 / 4), 8, 4], more: x.info, back: x.back, soort,
+    // Van een seizoen dat je nog moet zien geen stills: die verraden te veel.
+    scene: x.scene, stills: async (i, b) => (b.dicht ? [] : (await x.stills(i, 's'))[b.k - 1] || []) });
   return kast;
 }
