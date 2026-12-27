@@ -1,18 +1,27 @@
-// Filmkast: al je geziene films als dvd's in een boekenkast, per genre. Wordt pas geladen als je hem opent.
+// Filmkast: al je geziene films als dvd's in de schappen van een videotheek, per genre. Wordt pas geladen als je hem opent.
 // De seriekast (seriekast.js) is dezelfde kast met andere inhoud: soort geeft dan de indeling, de dikte per doos en wat erop en erin zit.
-// Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt onder de spotjes.
-const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55, FRONT = { step: 133, w: 128, n: 6 };
+// Maten zijn in millimeters, zoals bij echte dvd's. De kast groeit mee: hoe meer films, hoe groter hij wordt.
+const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 264, TOP = 230, FOOT = 90, PER = 55, FRONT = { step: 133, w: 128, n: 6 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = (t) => 1 - (1 - t) ** 3, both = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const RANKS = [[0, 'Lege kast'], [1, 'Eerste plankje'], [50, 'Filmkast'], [200, 'Verzameling'], [500, 'Videotheek'], [1000, 'Filmhuis'], [2500, 'Filmarchief']];
 const AUTEURS = new Set(['Quentin Tarantino', 'Christopher Nolan', 'Martin Scorsese', 'David Fincher', 'Wes Anderson', 'Stanley Kubrick', 'Alfred Hitchcock', 'David Lynch', 'Paul Thomas Anderson', 'Joel & Ethan Coen', 'Denis Villeneuve', 'Darren Aronofsky', 'Yorgos Lanthimos', 'Edgar Wright', 'Guy Ritchie', 'M. Night Shyamalan', 'Pedro Almodóvar', 'Woody Allen', 'Tim Burton', 'Akira Kurosawa', 'Ingmar Bergman', 'Lars von Trier', 'Wong Kar-Wai']);
+// De drie ontwerpen, te kiezen onder Instellingen (localStorage 'gezien-kast'). Alle verschillen staan hier, zodat de film- en de seriekast vanzelf hetzelfde zijn.
+const LOOKS = {
+  wit: { wall: [[0, '#eef0f1'], [1, '#dfe3e5']], skirt: '#c3c9cd', floor: ['#c9cfd2', '#b3babe'], post: ['#ffffff', '#dfe3e6', '#c4cace'], slot: '#8f979c', back: [[0, '#cfd5d8'], [.2, '#e3e7e9'], [1, '#edf0f1']], deck: ['#c9cfd2', '#f6f7f8'], rail: [[0, '#ffffff'], [.12, '#eceeef'], [.85, '#d9dde0'], [1, '#a9b0b5']], base: ['#e9ecee', '#c6ccd0'],
+    sign: '#111111', ink: '#ffffff', num: '#f6bd00', off: '#8b9297', offInk: '#ffffff', tag: '#ffffff', tagInk: '#111111', tagLine: '#aab1b6', head: '#f6bd00', headInk: '#111111', headDim: '#111111', ghost: '#4a545b', drop: '#5a656c' },
+  jaren: { wall: [[0, '#21409a'], [1, '#1b3583']], skirt: '#ffcb1f', floor: ['#20306b', '#182553'], post: ['#3f63c9', '#2b4db1', '#1d378a'], slot: '#10235f', back: [[0, '#d3c8ae'], [.2, '#e9e0ca'], [1, '#efe7d4']], slat: ['#a99d82', '#fffaf0'], deck: ['#cfc4a8', '#fbf6ea'], rail: [[0, '#5a7be0'], [.12, '#2f53bd'], [.85, '#2747a6'], [1, '#162c72']], base: ['#2b4db1', '#1d378a'],
+    sign: '#ffcb1f', ink: '#1b3583', num: '#c8261c', off: '#c9bb8d', offInk: '#54606f', tag: '#ffffff', tagInk: '#1b2f73', tagLine: '#c8261c', head: '#1b3583', headInk: '#ffcb1f', headDim: '#ffffff', edge: '#ffcb1f', slant: 'italic ', carpet: true, ghost: '#3e4a66', drop: '#4b3f22' },
+  avond: { wall: [[0, '#1b1e21'], [1, '#24282b']], skirt: '#0d0f10', floor: ['#17191b', '#0c0d0e'], post: ['#3a4046', '#23272b', '#131618'], slot: '#07080a', back: [[0, '#8b8371'], [.1, '#5b5850'], [.45, '#383b3d'], [1, '#2a2e31']], deck: ['#1a1d1f', '#4a5056'], rail: [[0, '#5b636a'], [.1, '#2a2f33'], [.85, '#1d2124'], [1, '#07080a']], base: ['#24282c', '#121416'],
+    sign: '#fff6de', ink: '#141414', num: '#141414', off: '#59594f', offInk: '#d2d0c4', glow: true, tag: '#111315', tagInk: '#f6bd00', tagLine: '#4a5056', head: '#fffaf0', headInk: '#141414', headDim: '#a5281b', letters: true, ghost: '#f1efe8', drop: '#000000' },
+};
 const CSS = `
-#kast{position:fixed;inset:0;z-index:9;background:#17110c;color:#f3e6d2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#kast{position:fixed;inset:0;z-index:9;background:#111;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #kast canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-3px}
-#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt{flex-wrap:wrap;gap:8px}#kast .kt div{display:flex;gap:8px}#kast select{pointer-events:auto;min-height:44px;max-width:170px;padding:0 10px;border:0;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font:500 15px/1.2 inherit;font-family:inherit}
-#kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font-weight:500;font-size:15px}#kast .kt button{padding:0 13px}#kast button:active{background:#5a3b24}
-#kast .kb{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
-#kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#17110cd9;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
-#kast .shade{position:absolute;inset:0;background:#0b0705;opacity:0;transition:opacity .35s;pointer-events:none}#kast.uit .shade{opacity:.66;pointer-events:auto}
+#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt{flex-wrap:wrap;gap:8px}#kast .kt div{display:flex;gap:8px}#kast select{pointer-events:auto;min-height:44px;max-width:170px;padding:0 10px;border:1px solid #aab1b6;border-radius:6px;background:#fff;color:#111;font:600 15px/1.2 inherit;font-family:inherit}
+#kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #aab1b6;background:#fff;color:#111;font-weight:600;font-size:15px}#kast .kt button{padding:0 13px}#kast button:active{background:#111;color:#fff}
+#kast .kb{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;color:#fff}
+#kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#111e;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
+#kast .shade{position:absolute;inset:0;background:#111;opacity:0;transition:opacity .35s;pointer-events:none}#kast.uit .shade{opacity:.78;pointer-events:auto}
 #kast .dv{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform;touch-action:none;cursor:grab}
 #kast .g3{position:absolute;inset:0;transform-style:preserve-3d}#kast .vl{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #kast .plastic{background:linear-gradient(100deg,#26262a,#121214 30%,#1b1b1e 70%,#0c0c0e);border-radius:1px 7px 7px 1px;box-shadow:inset 0 0 0 1px #ffffff14,inset -2px 0 3px #ffffff1c}#kast .plastic.r{border-radius:7px 1px 1px 7px}
@@ -26,7 +35,7 @@ const CSS = `
 #kast .beeld.st{flex-basis:29%;display:grid;gap:2px;grid-template:1fr 1fr/2fr 1fr}#kast .beeld.st.n1{grid-template:1fr/1fr}#kast .beeld.st.n2{grid-template:1fr/1fr 1fr}#kast .beeld.st::after{display:none}
 #kast .scene{display:block;width:100%;height:100%;min-height:0;object-fit:cover}#kast .st.n3 .scene:first-child{grid-row:span 2}#kast .boekje .scene{width:119.44%;height:auto;aspect-ratio:16/9;margin:-9.72% -9.72% 8%;filter:saturate(.88)}
 #kast .voet{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;font-size:11px;color:#cbbfae}#kast .code{width:64px;height:30px;border:3px solid #fff;background:repeating-linear-gradient(90deg,#000 0 1px,#fff 1px 3px,#000 3px 5px,#fff 5px 6px,#000 6px 7px,#fff 7px 10px)}
-#kast .boekje{position:absolute;inset:5% 7%;padding:7%;background:linear-gradient(90deg,#cfc4ae,#efe6d3 8%,#e7dcc6);color:#2b2117;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.4;box-shadow:0 2px 6px #000}#kast .boekje h2{font-size:1.2em;margin:0 0 6px;font-weight:600}#kast .boekje p{margin:0}
+#kast .boekje{position:absolute;inset:5% 7%;padding:7%;background:linear-gradient(90deg,#d3d6d8,#fff 8%,#f4f5f6);color:#111;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.4;box-shadow:0 2px 6px #000}#kast .boekje h2{font-size:1.2em;margin:0 0 6px;font-weight:600}#kast .boekje p{margin:0}
 #kast .klem{position:absolute;right:4%;width:9%;height:5%;border-radius:4px;background:linear-gradient(#34343a,#131315);box-shadow:0 1px 3px #000}
 #kast .bak{background:radial-gradient(circle at 50% 50%,#0a0a0b 0 46%,#1e1e22 60%);border-radius:1px 7px 7px 1px;box-shadow:inset 0 0 0 5px #1c1c20,inset 0 0 0 6px #333338,inset 0 0 26px #000}
 #kast .kom{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#0b0b0d;box-shadow:inset 0 4px 9px #000,0 1px 0 #ffffff24}
@@ -41,7 +50,9 @@ const CSS = `
 export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, stills, scene, back, soort: X }) {
   const colors = X ? '' : await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const lines = X ? { namen: {}, wereld: {}, studio: {}, nl: [] } : await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
-  const img = new Image(); img.src = 'hout.webp'; await Promise.all([img.decode(), X?.load()]);
+  await X?.load();
+  let kind0; try { kind0 = localStorage.getItem('gezien-kast'); } catch {}
+  const K = LOOKS[kind0] || LOOKS.wit;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div'), left = el('div'), sort = el('select');
   root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', (X ? 'Seriekast' : 'Filmkast') + (who ? ' van ' + who : ''));
@@ -139,7 +150,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     for (cols = 2; ; cols++) { const p = pack(cols); rows = p.rows; if ((rows * PITCH + TOP + FOOT) / (cols * (BAY + WOOD) + 500) > want) continue;
       bays.length = per.length = 0; for (const [c, r, b] of p.out) { const bi = r * cols + c; bays[bi] = b; per[bi] = b.l.map((f) => Object.assign(items0.get(f), { bi })); } break; }
     W = cols * (BAY + WOOD) + WOOD; H = TOP + rows * PITCH + WOOD + FOOT;
-    box = { x: -130, y: -170, w: W + 260, h: H + 370 };
+    box = { x: -70, y: -130, w: W + 140, h: H + 310 };
     fit = Math.min(vw / box.w, (vh - 120) / box.h);
   }
   const bayAt = (bi) => [WOOD + (bi % cols) * (BAY + WOOD), TOP + Math.floor(bi / cols) * PITCH + PITCH - 6];
@@ -155,7 +166,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     c.s = clamp(c.s, fit, MAX);
     const hw = vw / 2 / c.s, hh = (vh - 120) / 2 / c.s;
     c.x = box.w > 2 * hw ? clamp(c.x, box.x + hw, box.x + box.w - hw) : box.x + box.w / 2;
-    c.y = box.h > 2 * hh ? clamp(c.y, box.y + hh, box.y + box.h - hh) : box.y + box.h / 2;
+    c.y = box.h > 2 * hh ? clamp(c.y, box.y - (c.s > fit * 1.15 ? 60 / c.s : 0) + hh, box.y + box.h - hh) : box.y + box.h / 2;
     return c;
   }
   const go = (to, ms = 750) => { intro = false; vx = vy = 0; bound(to); if (calm) { Object.assign(cam, to); need = true; } else fly = { from: { ...cam }, to, t: performance.now(), ms }; hud(to.s); };
@@ -164,13 +175,13 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   let total, count, rank, tally;
   const tell = () => { total = X ? X.count().n : items.length; count = `${total.toLocaleString('nl-NL')} ${X ? (total === 1 ? 'seizoen' : 'seizoenen') : total === 1 ? 'film' : 'films'}`; rank = who ? 'Kast van ' + who : X ? X.count().rank : RANKS.filter(([m]) => items.length >= m).pop()[1]; tally = who ? `${who} heeft ${count} gezien.` : `${count} gezien.`; }; tell();
   // Van dichtbij beginnen: één kolom breed, linksboven. Daarvoor zie je even de hele kast vollopen.
-  const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
+  const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -260 + (vh - 0) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
     const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || (!rated && !X); if (held || z === near) return;
     near = z; say.textContent = !items.length && X ? X.empty : !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? X ? 'Tik op een doos om hem eruit te halen.' : 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.${X?.note() || ''}`;
   }
-  const named = () => cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.n ?? s.l.length}`).join(', ')); named();
+  const named = () => cv.setAttribute('aria-label', `${X ? 'Seriekast' : 'Filmkast'}${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.n ?? s.l.length}`).join(', ')); named();
 
   // ---------- Tekenen ----------
   const cut = new Map();
@@ -180,17 +191,6 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     cut.set(d, t); return t;
   }
   function rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
-  // Houtstructuur: één plaatje, met kleinere versies zodat het van ver niet gaat flikkeren.
-  const RES = 1.6, warm = document.createElement('canvas'), mips = [warm];
-  { warm.width = img.width; warm.height = img.height; const q = warm.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'soft-light'; q.fillStyle = '#ffdca6b0'; q.fillRect(0, 0, img.width, img.height); } // één keer lichter maken, daarna gratis
-  for (let k = 1; k < 6; k++) { const c = document.createElement('canvas'), q = mips[k - 1]; c.width = q.width / 2; c.height = q.height / 2; c.getContext('2d').drawImage(q, 0, 0, c.width, c.height); mips.push(c); }
-  const pats = mips.map((m) => g.createPattern(m, 'repeat')), M = new DOMMatrix();
-  function wood(x, y, w, h, seed = 0, up = false) { // maten in de wereld; up: nerf van boven naar beneden
-    const s = cam.s, l = clamp(Math.floor(-Math.log2(s / RES) + .3), 0, 5), k = s / RES * 2 ** l, X = sx(x), Y = sy(y), ox = seed * 173 % 640, oy = seed * 97 % 320, p = pats[l];
-    if (X > vw || Y > vh || X + w * s < 0 || Y + h * s < 0) return;
-    M.a = up ? 0 : k; M.b = up ? k : 0; M.c = up ? -k : 0; M.d = up ? 0 : k; M.e = X - (up ? oy : ox) * s; M.f = Y - (up ? ox : oy) * s; p.setTransform(M);
-    g.fillStyle = p; g.fillRect(X, Y, w * s + .4, h * s + .4);
-  }
   function fade(x, y, w, h, stops, across) { // verloop in wereldmaten: van boven naar beneden, of opzij
     const s = cam.s, X = sx(x), Y = sy(y), W2 = w * s, H2 = h * s; if (X > vw || Y > vh || X + W2 < 0 || Y + H2 < 0) return;
     const q = across ? g.createLinearGradient(X, 0, X + W2, 0) : g.createLinearGradient(0, Y, 0, Y + H2); stops.forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(X, Y, W2 + .4, H2 + .4);
@@ -199,31 +199,30 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const gloss = document.createElement('canvas'); gloss.width = 28; gloss.height = 380;
   { const q = gloss.getContext('2d'), a = q.createLinearGradient(0, 0, 28, 0); for (const [t, c] of [[0, '#000b'], [.07, '#0006'], [.16, '#fff5'], [.26, '#fff1'], [.55, '#0000'], [.86, '#0005'], [1, '#000c']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 28, 380);
     const b = q.createLinearGradient(0, 0, 0, 380); for (const [t, c] of [[0, '#fff5'], [.008, '#fff2'], [.016, '#0004'], [.03, '#0000'], [.8, '#0000'], [1, '#0007']]) b.addColorStop(t, c); q.fillStyle = b; q.fillRect(0, 0, 28, 380); }
+  const solid = (c, x, y, w, h) => rect(c, sx(x), sy(y), w * cam.s + .4, h * cam.s + .4); // maten in de wereld
   function room() {
-    const s = cam.s, fy = sy(H); rect('#b9a88f', 0, 0, vw, Math.min(vh, fy) + 1); if (fy > vh + 200 * s) return;
-    fade(-9000, H - 150, 20000, 150, [[0, '#e6d9c4'], [.06, '#a8967e'], [.12, '#cbbba3'], [.93, '#b7a68d'], [1, '#5d4e3e']]);
-    if (fy < vh) { wood(wx(0) - 5, H, vw / s + 10, (vh - fy) / s + 5, 3); rect('#28100066', 0, fy, vw, vh - fy); let y = H, h = 34; for (let r = 0; sy(y) < vh && r < 12; r++, h *= 1.4) { rect('#0007', 0, sy(y), vw, Math.max(.6, 2 * s)); y += h; } fade(-9000, H, 20000, 70, [[0, '#0007'], [1, '#0000']]); }
+    const s = cam.s, fy = sy(H); fade(-9000, -3000, 20000, H + 3000, K.wall); if (fy > vh + 200 * s) return;
+    solid(K.skirt, -9000, H - 46, 20000, 46); solid('#0003', -9000, H - 48, 20000, 2);
+    if (fy >= vh) return;
+    fade(-9000, H, 20000, 420, [[0, K.floor[0]], [1, K.floor[1]]]); if (sy(H + 420) < vh) rect(K.floor[1], 0, sy(H + 420), vw, vh);
+    if (K.carpet) { // tapijt met figuurtjes
+      const u = 62; for (let j = 0; j < 12; j++) for (let i = Math.floor(wx(0) / u) - 1; i <= wx(vw) / u + 1; i++) { const h = ((i + 500) * 73856093 ^ (j + 7) * 19349663) >>> 0, x = sx((i + (h % 7) / 9) * u), y = sy(H + 34 + j * 40 + h % 17), z = (9 + h % 6) * s; if (y > vh + z) continue; g.fillStyle = g.strokeStyle = ['#ffcb1f', '#e2483d', '#45b8c9', '#7d8fe0'][(h >> 4) % 4]; g.lineWidth = 3.4 * s; g.beginPath(); if (h % 3 === 0) g.arc(x, y, z * .45, 0, 7), g.fill(); else if (h % 3 === 1) { g.moveTo(x - z, y); g.lineTo(x - z * .3, y - z * .6); g.lineTo(x + z * .3, y + z * .3); g.lineTo(x + z, y - z * .3); g.stroke(); } else { g.moveTo(x, y - z * .7); g.lineTo(x + z * .7, y + z * .5); g.lineTo(x - z * .7, y + z * .5); g.fill(); } }
+    } else { let y = H, h = 40; for (let q = 0; sy(y) < vh && q < 10; q++, h *= 1.5) { solid(K.glow ? '#ffffff0a' : '#ffffff70', -9000, y, 20000, 2); y += h; } fade(0, H, W, 150, [[0, K.glow ? '#fff2cf2c' : '#ffffff90'], [1, '#ffffff00']]); }
+    fade(-40, H, W + 80, 46, [[0, '#0008'], [1, '#0000']]);
   }
-  // Lichtbundel van een spotje: één klein plaatje dat per kolom wordt uitgerekt.
-  const beam = document.createElement('canvas'); beam.width = 96; beam.height = 128;
-  { const q = beam.getContext('2d'), d = q.createImageData(96, 128); for (let i = 0, y = 0; y < 128; y++) for (let x = 0; x < 96; x++, i += 4) { const v = y / 128, u = (x - 47.5) / 48; d.data[i] = 255; d.data[i + 1] = 232; d.data[i + 2] = 186; d.data[i + 3] = 160 * Math.exp(-((u / (.26 + .5 * v)) ** 2) * 1.7) * (1 - v) ** 1.5 * (1 - u * u); } q.putImageData(d, 0, 0); }
-  const middle = (c) => WOOD + c * (BAY + WOOD) + BAY / 2;
-  function spots() { // messing spotjes boven de kroonlijst
-    const s = cam.s; if (sy(-20) < 0) return;
-    for (let c = 0; c < cols; c++) { const x = middle(c); if (sx(x + 90) < 0 || sx(x - 90) > vw) continue; rect('#6e5120', sx(x - 4), sy(-96), 8 * s, 64 * s); fade(x - 78, -112, 156, 30, [[0, '#7d5c24'], [.3, '#f2d794'], [.6, '#b98f42'], [1, '#6e5120']]); rect('#fff3cf', sx(x - 70), sy(-83), 140 * s, 5 * s); }
-  }
-  // Leeg plankvak met hout en schaduw. Per maat één keer gemaakt, daarna alleen nog neergezet.
+  // Metalen staander met gleufjes, waar de planken in hangen.
+  function post(x, y, h) { fade(x, y, WOOD, h, [[0, K.post[0]], [.4, K.post[1]], [1, K.post[2]]], true); if (cam.s > .28) for (let k = Math.ceil(y / 33) * 33; k < y + h; k += 33) solid(K.slot, x + WOOD / 2 - 2, k + 7, 4, 15); }
+  // Leeg plankvak. Per maat één keer gemaakt, daarna alleen nog neergezet.
   const arts = new Map();
   function onto(c, x, y, z, fn) { const was = [g, vw, vh, cam.x, cam.y, cam.s]; g = c.getContext('2d', { alpha: false }); vw = c.width; vh = c.height; cam.s = z; cam.x = x + vw / 2 / z; cam.y = y + vh / 2 / z; try { fn(); } finally { [g, vw, vh, cam.x, cam.y, cam.s] = was; } return c; }
   function shelfArt(v) {
     const z = Math.min(2, cam.s), id = z + '/' + v; let c = arts.get(id); if (c) return c;
     c = document.createElement('canvas'); c.width = Math.ceil((BAY + WOOD) * z); c.height = Math.ceil(PITCH * z);
     onto(c, 0, 0, z, () => { const x = WOOD, h = PITCH - WOOD, y = h;
-      wood(0, 0, WOOD, PITCH, v * 5 + 2, true); fade(0, 0, WOOD, PITCH, [[0, '#ffe0b040'], [.12, '#ffe0b018'], [.5, '#0000'], [1, '#0008']], true);
-      wood(x, 0, BAY, h, v * 3 + 1); fade(x, 0, BAY, h, [[0, '#120804d0'], [.25, '#12080490'], [.65, '#1208046c'], [1, '#12080484']]);
-      fade(x, 0, 16, h, [[0, '#0002'], [1, '#0009']], true); fade(x + BAY - 16, 0, 16, h, [[0, '#0007'], [1, '#0002']], true);
-      wood(x, y - 15, BAY, 15, v * 5); fade(x, y - 15, BAY, 15, [[0, '#0009'], [.5, '#0005'], [1, '#ffd9a022']]);
-      wood(x, y, BAY, WOOD, v * 7 + 5); fade(x, y, BAY, WOOD, [[0, '#ffe6bf80'], [.1, '#ffe6bf28'], [.45, '#0000'], [.85, '#0004'], [1, '#0009']]);
+      post(0, 0, PITCH); fade(x, 0, BAY, h, K.back);
+      if (K.slat) for (let k = 30; k < h - 14; k += 34) { solid(K.slat[0], x, k, BAY, 3); solid(K.slat[1], x, k + 3, BAY, 1.4); }
+      fade(x, 0, 12, h, [[0, '#0003'], [1, '#0000']], true); fade(x + BAY - 12, 0, 12, h, [[0, '#0000'], [1, '#0002']], true); fade(x, 0, BAY, 26, [[0, K.glow ? '#fff1cbb0' : '#0003'], [1, K.glow ? '#fff1cb00' : '#0000']]); if (K.glow) solid('#fff6dd', x + 6, 0, BAY - 12, 3);
+      fade(x, y - 13, BAY, 13, [[0, K.deck[0]], [1, K.deck[1]]]); fade(x, y, BAY, WOOD, K.rail);
     });
     arts.set(id, c); return c;
   }
@@ -255,7 +254,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   }
   // Voorkant van een hoes, met de scherpste afbeelding die er al is.
   let mini = null;
-  const tools = { gloss, font, light };
+  const tools = { gloss, font, light, ghost: K.ghost };
   const sheen = document.createElement('canvas'); sheen.width = 128; sheen.height = 190;
   { const q = sheen.getContext('2d'); let a = q.createLinearGradient(0, 0, 128, 0); for (const [t, c] of [[0, '#000a'], [.012, '#fff5'], [.03, '#fff0'], [.05, '#0004'], [.07, '#0000'], [.985, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
     a = q.createLinearGradient(0, 0, 0, 190); for (const [t, c] of [[0, '#fff6'], [.008, '#0006'], [.16, '#0000'], [.97, '#0000'], [1, '#0008']]) a.addColorStop(t, c); q.fillStyle = a; q.fillRect(0, 0, 128, 190);
@@ -290,43 +289,40 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
     if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in Mijn series.' : 'films een hartje in Mijn films.') : `Je hebt nog geen sterren gegeven. Dat kan in Mijn ${X ? 'series' : 'films'}.`;
   };
-  function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
-  function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft
-    const s = cam.s, z = clamp(10.5 / s, 15, 54), t = b.head === 2 ? `${b.name}, vervolg` : b.total ? `${b.name}  ${b.total}` : b.name; g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = g.measureText(t).width + z * .9 * s, h = z * 1.32 * s, X = sx(x + 12), Y = sy(y + WOOD / 2) - h / 2;
-    rect('#0008', X + 1.5 * s, Y + 3 * s, w, h); rect(b.total ? '#efe2c6' : '#9c8b70', X, Y, w, h); rect('#fff6', X, Y, w, Math.max(.5, s)); g.fillStyle = b.total ? '#2a1a0e' : '#2f2316'; g.fillText(t, X + z * .45 * s, Y + h * .54); return 12 + w / s;
+  // Genrebord boven de eerste plank van een genre, over de hele breedte. Van ver hoger, zodat het leesbaar blijft: dan valt het over de rand van de plank erboven.
+  function card(b, x, y) {
+    const s = cam.s, h = clamp(15 / s, 34, 62), z = h * .66, Y = y - PITCH + WOOD + 36 - h, on = !!b.total, t = b.head === 2 ? `${b.name}, vervolg` : b.name;
+    if (K.glow && on) fade(x, Y + h, BAY, 34, [[0, '#fff1cb66'], [1, '#fff1cb00']]); else solid('#0004', x, Y + h, BAY, 3);
+    solid(on ? K.sign : K.off, x, Y, BAY, h); if (K.glow && on) { solid('#111315', x, Y, BAY, 2.4); solid('#111315', x, Y + h - 2.4, BAY, 2.4); }
+    g.textBaseline = 'middle'; g.fillStyle = on ? K.ink : K.offInk; g.textAlign = 'left'; g.font = `${K.slant || ''}800 ${z * s}px ${font}`; g.fillText(t, sx(x + 14), sy(Y + h * .54)); g.textAlign = 'right'; if (on) { g.fillStyle = K.num; g.fillText(b.total, sx(x + BAY - 14), sy(Y + h * .54)); } return 0;
   }
   // Bordjes voor franchise of regisseur, onder de eerste film van de groep. Alleen als ze leesbaar zijn en passen, anders de achternaam.
-  const wide1 = new Map(), measure = (t) => { let w = wide1.get(t); if (!w) { cg.font = `500 100px ${font}`; wide1.set(t, (w = cg.measureText(t).width / 100)); } return w; };
+  const wide1 = new Map(), measure = (t) => { let w = wide1.get(t); if (!w) { cg.font = `600 100px ${font}`; wide1.set(t, (w = cg.measureText(t).width / 100)); } return w; };
   function signs(b, x, y, from) {
     const s = cam.s; if (s < .4 || !b.marks.length) return; const z = clamp(9.5 / s, 11, 21), h = z * 1.3, Y = sy(y + WOOD / 2) - h * s / 2;
     b.marks.forEach((m, i) => { const off = (m) => 8 + (m.x ?? m.k * step), a = Math.max(off(m), from ? from + 6 : 0), e = i + 1 < b.marks.length ? off(b.marks[i + 1]) - 3 : BAY, t = [m.t.name, m.t.short].find((t) => measure(t) * z + z * .8 <= e - a); if (!t) return;
-      const X = sx(x + a), w = (measure(t) * z + z * .8) * s; if (X > vw || X + w < 0) return; rect('#0007', X + 1, Y + 2 * s, w, h * s); rect('#2a1a10', X, Y, w, h * s); rect('#e8c87855', X, Y, w, Math.max(.5, .8 * s));
-      g.font = `500 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#f0dcae'; g.fillText(t, X + z * .4 * s, Y + h * s * .54); });
+      const X = sx(x + a), w = (measure(t) * z + z * .8) * s; if (X > vw || X + w < 0) return; rect(K.tagLine, X - .8, Y - .8, w + 1.6, h * s + 1.6); rect(K.tag, X, Y, w, h * s);
+      g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = K.tagInk; g.fillText(t, X + z * .4 * s, Y + h * s * .54); });
   }
   const end = (l) => (X && !front && l.length ? l.at(-1).x + l.at(-1).w : l.length * step);
   function paintWorld() {
     const s = cam.s, shown = total; room();
-    // schaduw op de muur, romp van de kast
-    fade(W, 10, 150, H - 10, [[0, '#000a'], [1, '#0000']], true); fade(-60, H - 14, W + 160, 60, [[0, '#000c'], [1, '#0000']]);
-    for (let c = 0; c <= cols; c++) { const x = c * (BAY + WOOD); wood(x, 0, WOOD, H, c * 5 + 2, true); fade(x, 0, WOOD, H, [[0, '#ffe0b040'], [.12, '#ffe0b018'], [.5, '#0000'], [1, '#0008']], true); }
-    // fries en kroonlijst
-    wood(WOOD, 0, W - WOOD * 2, TOP + 18, 3); fade(WOOD, 0, W - WOOD * 2, TOP + 18, [[0, '#000a'], [.16, '#0002'], [.8, '#0000'], [.96, '#0000'], [.97, '#ffe0b030'], [1, '#0005']]);
-    for (const [y, h, o, l] of [[14, 16, 8, [[0, '#0007'], [.6, '#0002'], [1, '#0009']]], [-10, 24, 20, [[0, '#0008'], [.5, '#0000'], [1, '#0007']]], [-34, 24, 36, [[0, '#ffe6bf66'], [.12, '#ffe6bf1c'], [.6, '#0000'], [1, '#0008']]]]) { wood(-o, y, W + o * 2, h, y + 90); fade(-o, y, W + o * 2, h, l); }
-    // koperen plaat met het aantal
-    const pw = 620, px = W / 2 - pw / 2, py = 52, ph = 146; rect('#0008', sx(px + 3), sy(py + 5), pw * s, ph * s); fade(px, py, pw, ph, [[0, '#8f6a2c'], [.28, '#e8c878'], [.45, '#c9a04e'], [.7, '#f0d68e'], [1, '#8a6528']], true); fade(px, py, pw, ph, [[0, '#fff6'], [.05, '#fff0'], [.93, '#0000'], [1, '#0007']]);
-    for (const [a, b] of [[16, 16], [pw - 16, 16], [16, ph - 16], [pw - 16, ph - 16]]) { g.fillStyle = '#6b4c1c'; g.beginPath(); g.arc(sx(px + a), sy(py + b), 6 * s, 0, 7); g.fill(); g.strokeStyle = '#2f1f08'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(sx(px + a - 4), sy(py + b - 2)); g.lineTo(sx(px + a + 4), sy(py + b + 2)); g.stroke(); }
-    g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [o, c] of [[1.6, '#fff1c4a0'], [0, '#3a2609']]) { g.fillStyle = c; g.font = `600 ${82 * s}px ${font}`; g.fillText(`${shown.toLocaleString('nl-NL')} ${X ? (shown === 1 ? 'seizoen' : 'seizoenen') : shown === 1 ? 'film' : 'films'}`, sx(W / 2), sy(py + 58 + o)); g.font = `500 ${36 * s}px ${font}`; g.fillText(rank, sx(W / 2), sy(py + 116 + o)); }
+    fade(W, 30, 60, H - 30, [[0, '#0004'], [1, '#0000']], true);
+    solid(K.back[0][1], 0, 170, W, H - 170); for (let c = 0; c <= cols; c++) post(c * (BAY + WOOD), 170, H - 170);
+    // Het bord bovenop, met het aantal.
+    const by = 12, bh = TOP - 34, t1 = `${shown.toLocaleString('nl-NL')} ${X ? (shown === 1 ? 'seizoen' : 'seizoenen') : shown === 1 ? 'film' : 'films'}`;
+    solid('#0004', -8, by + bh, W + 16, 7); solid(K.head, -8, by, W + 16, bh); if (K.edge) { solid(K.edge, -8, by, W + 16, 9); solid(K.edge, -8, by + bh - 9, W + 16, 9); }
+    if (K.letters) { solid('#111315', -8, by, W + 16, 7); solid('#111315', -8, by + bh - 7, W + 16, 7); for (const k of [.36, .66]) solid('#0000001f', -8, by + bh * k + 14, W + 16, 2); fade(-8, by + bh, W + 16, 60, [[0, '#fff1cb55'], [1, '#fff1cb00']]); fade(-8, by - 60, W + 16, 60, [[0, '#fff1cb00'], [1, '#fff1cb44']]); }
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = K.headInk; g.font = `${K.slant || ''}800 ${98 * s}px ${font}`; g.fillText(K.letters ? t1.toUpperCase() : t1, sx(WOOD + 14), sy(by + 76)); g.fillStyle = K.headDim; g.font = `600 ${42 * s}px ${font}`; g.fillText(rank, sx(WOOD + 17), sy(by + 155));
+    fade(WOOD, TOP - 22, W - WOOD * 2, 22, K.rail);
     const seen = []; for (let bi = 0; bi < cols * rows; bi++) { const [x, y] = bayAt(bi); if (sx(x - WOOD) < vw && sx(x + BAY) > 0 && sy(y - PITCH) < vh && sy(y + WOOD) > 0) seen.push([bi, x, y]); }
     for (const [bi, x, y] of seen) g.drawImage(shelfArt((bi * 7 + Math.floor(bi / cols)) % 3), sx(x - WOOD), sy(y - PITCH + WOOD), (BAY + WOOD) * s + .3, PITCH * s + .3);
-    for (let c = 0; c < cols; c++) { const x = middle(c) - BAY / 2, h = Math.min(1150, H * .6); if (sx(x) < vw && sx(x + BAY) > 0 && sy(-34 + h) > 0) g.drawImage(beam, sx(x), sy(-34), BAY * s, h * s); }
-    for (const [bi, x, y] of seen) { const b = bays[bi]; if (!b) continue; const l = per[bi]; if (!b.l.length) { web(sx(x), sy(y - PITCH + WOOD)); continue; }
-      if (!X || l.some((d) => !d.f.dicht)) fade(x + 6, y - 9, end(l) + (front ? -6 : 10), 8, [[0, '#000c'], [1, '#0000']]);
+    for (const [bi, x, y] of seen) { const b = bays[bi]; if (!b) continue; const l = per[bi]; if (!b.l.length) continue;
+      if (!X || l.some((d) => !d.f.dicht)) fade(x + 6, y - 9, end(l) + (front ? -6 : 10), 8, [[0, K.drop + 'b0'], [1, K.drop + '00']]);
       if (front) { for (const d of l) cover(d); continue; }
-      for (const d of l) spine(d); fade(x, y - PITCH + WOOD, end(l) + 12, 44, [[0, '#0008'], [.35, '#0003'], [1, '#0000']]);
+      for (const d of l) spine(d); 
     }
-    wood(-10, H - FOOT + 6, W + 20, FOOT - 6, 11); fade(-10, H - FOOT + 6, W + 20, FOOT - 6, [[0, '#ffe6bf60'], [.06, '#ffe6bf18'], [.16, '#0006'], [.22, '#0001'], [1, '#0009']]);
-    spots();
+    fade(-6, H - FOOT + 6, W + 12, FOOT - 6, [[0, K.base[0]], [1, K.base[1]]]); solid('#0003', -6, H - 20, W + 12, 20);
   }
   // Tegels: de kast wordt per stukje één keer getekend. Bewegen is daarna alleen nog plaatjes verschuiven.
   const TILE = 512;
@@ -358,11 +354,11 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) {
       const X = px(a * u), Y = py(b * u), w = px((a + 1) * u) - X, h = py((b + 1) * u) - Y; let j = k, t;
       for (; j >= base; j--) { const f = 2 ** (k - j); if ((t = tiles.get(key(j, Math.floor(a / f), Math.floor(b / f))))) { const n = TILE / f; t.t = used; cg.drawImage(t.c, (a - Math.floor(a / f) * f) * n, (b - Math.floor(b / f) * f) * n, n, n, X, Y, w, h); break; } }
-      if (!t) { cg.fillStyle = '#2a1d14'; cg.fillRect(X, Y, w, h); }
+      if (!t) { cg.fillStyle = K.back[2][1]; cg.fillRect(X, Y, w, h); }
     }
     cg.setTransform(dens, 0, 0, dens, 0, 0);
     bays.forEach((b, bi) => { const [x, y] = bayAt(bi), X = sx(x), Y = sy(y); if (X < vw && X > -BAY * cam.s && Y < vh + 20 && Y > -40) signs(b, x, y, b.head ? card(b, x, y) : 0); });
-    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, held.d.w * s, DVD.h * s); cg.restore(); }
+    if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = K.drop + '90'; cg.fillRect(0, -DVD.h * s, held.d.w * s, DVD.h * s); cg.restore(); }
   }
 
   // ---------- Hoezen: klein (snel) en groot (scherp). Alleen het stukje van deze film blijft in het geheugen ----------
@@ -409,7 +405,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     const sleeve = (...k) => { const x = el('div', 'hoes'); x.append(...k, el('div', 'folie')); return x; };
     const info = el('p', 'info'), who = el('p'), txt = el('div', 'tekst'), art = el('div', 'beeld'), foot = el('div', 'voet'), tint = `color-mix(in srgb,${d.a} 38%,#0d0a08)`; art.append(cover()); txt.style.cssText = `position:absolute;inset:0;background:${tint};--c:${tint}`;
     foot.append(el('span', '', [f.m && f.m + ' min', X ? 'Boxset' : 'DVD'].filter(Boolean).join('  ·  ')), el('span', 'code')); txt.append(art, el('h2', '', f.t), el('p', '', X ? X.about(f) : [f.y, f.d.join(' & ')].filter(Boolean).join(', ')), info, foot);
-    const rug = el('canvas'), q = rug.getContext('2d'), z = Math.max(2, 44 / D); rug.width = D * z; rug.height = Hh * z; if (X) X.paint(q, d, 0, 0, rug.width, rug.height, rug.width / d.f.w, d.a, d.b, tools); else paint(q, d, 0, 0, rug.width, rug.height, rug.width / DVD.w); rug.style.cssText = 'width:100%;height:100%;display:block';
+    const rug = el('canvas'), q = rug.getContext('2d'), z = Math.max(2, 44 / D); rug.width = D * z; rug.height = Hh * z; if (X) X.paint(q, d, 0, 0, rug.width, rug.height, rug.width / d.f.w, d.a, d.b, { ...tools, ghost: '#f1efe8' }); else paint(q, d, 0, 0, rug.width, rug.height, rug.width / DVD.w); rug.style.cssText = 'width:100%;height:100%;display:block';
     const disc = el('div', 'schijf'), paper = el('div', 'boekje'); disc.append(cover()); if (X) paper.append(...X.inside(f)); paper.append(el('h2', '', 'Met'), who);
     const clip = (t) => { const x = el('div', 'klem'); x.style.top = t; return x; };
     const lid = group(hd, face('plastic', Ww, Hh, `translateZ(${hd}px)`, sleeve(cover(), ...(X ? X.label(f) : []))), face('plastic r', Ww, Hh, 'rotateY(180deg) translateZ(-.6px)', paper, clip('22%'), clip('73%')), ...rim(hd / 2, true));
@@ -528,7 +524,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + wide / 2), sy(p.y + DVD.h / 2)]; };
   root.rows = () => bays.filter(Boolean).map((b) => b.l.map((f) => f.id));
   root.plan = () => bays.map((b, bi) => ({ genre: b.name, col: bi % cols, row: Math.floor(bi / cols), head: b.head, films: b.l.map((f) => f.id), marks: b.marks.map((m) => [m.t.name, m.k]) })).filter(Boolean);
-  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: items.length && bays.filter(Boolean).length, intro, front, loading });
+  root.state = () => ({ look: Object.keys(LOOKS).find((k) => LOOKS[k] === K), slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: items.length && bays.filter(Boolean).length, intro, front, loading });
   // Alleen de seriekast gebruikt dit: even weg voor meer informatie, en daarna terug waar je was.
   return { close: shut, hide() { if (held) putBack(true); root.hidden = true; }, show() { root.hidden = false; renew(); cv.focus({ preventScroll: true }); } };
 }

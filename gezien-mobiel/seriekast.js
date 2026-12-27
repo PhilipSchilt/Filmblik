@@ -1,13 +1,13 @@
-// Seriekast: dezelfde boekenkast als de filmkast (kast.js), met per seizoen een boxset. Meer afleveringen = een dikkere doos.
+// Seriekast: dezelfde kast als de filmkast (kast.js), met per seizoen een boxset. Meer afleveringen = een dikkere doos.
 // Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje, zoals een personage dat je nog moet vrijspelen.
 // Dikte in millimeters, zoals alle maten in kast.js: van een miniserie tot een seizoen van meer dan veertig afleveringen.
 export const thick = (n) => Math.round(Math.max(26, Math.min(130, 6 + 3 * n)));
-const CREAM = '#f3e6d2', LOCK = '<svg class="slot" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CREAM = '#f1efe8', LOCK = '<svg class="slot" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const CSS = `#kast[hidden]{display:none}#kast .kb>div:last-child{flex-wrap:wrap}#kast .kb>div:last-child button{flex:0 1 auto;padding:0 14px}
 #kast .nr{position:absolute;left:0;right:0;bottom:0;padding:26% 8% 7%;background:linear-gradient(#0000,#000d 60%);color:#fff;font-size:clamp(16px,5cqw,24px);line-height:1.15;font-weight:600;text-align:center}#kast .nr small{display:block;font-size:14px;font-weight:400;margin-top:3px}
-#kast .afl{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px;padding:0;list-style:none}#kast .afl li{width:22px;height:20px;border-radius:3px;background:#2b211722;font-size:12px;line-height:20px;text-align:center}#kast .afl .ja{background:#2f7a45;color:#fff}#kast .boekje{overflow:hidden}#kast .schijf.x{animation:none!important;box-shadow:0 0 0 1px #0008}
+#kast .afl{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px;padding:0;list-style:none}#kast .afl li{width:22px;height:20px;border-radius:3px;background:#2b211722;font-size:12px;line-height:20px;text-align:center}#kast .afl .ja{background:#111;color:#fff}#kast .boekje{overflow:hidden}#kast .schijf.x{animation:none!important;box-shadow:0 0 0 1px #0008}
 #kast .slot{position:absolute;left:50%;top:38%;width:34%;translate:-50% -50%;fill:none;stroke:${CREAM};stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-#kast .dicht .plastic,#kast .dicht .rand,#kast .dicht .rand.v{background:#d8c8ae12;box-shadow:inset 0 0 0 1.5px #f3e6d270}#kast .dicht .rand.v.h::after,#kast .dicht .folie,#kast .dicht .bak{display:none}#kast .dicht .hoes{background:#d8c8ae14}#kast .dicht .hoes>canvas{opacity:.26;filter:grayscale(1)}#kast .dicht .nr{background:none;color:${CREAM}}#kast .dicht .tekst{background:#17110c99!important}#kast .dicht .beeld{opacity:.2;filter:grayscale(1)}#kast.uit:has(.dicht) .slag{opacity:.2}`;
+#kast .dicht .plastic,#kast .dicht .rand,#kast .dicht .rand.v{background:#e8e8e412;box-shadow:inset 0 0 0 1.5px #f1efe870}#kast .dicht .rand.v.h::after,#kast .dicht .folie,#kast .dicht .bak{display:none}#kast .dicht .hoes{background:#e8e8e414}#kast .dicht .hoes>canvas{opacity:.26;filter:grayscale(1)}#kast .dicht .nr{background:none;color:${CREAM}}#kast .dicht .tekst{background:#17110c99!important}#kast .dicht .beeld{opacity:.2;filter:grayscale(1)}#kast.uit:has(.dicht) .slag{opacity:.2}`;
 
 /** x: { el, vers, genres, klein, series, rec, watched, at, seen, who, info, friends, detail, back }. series(): { list: met minstens een geziene aflevering, open: aantal zonder keuze }.
  *  who: naam van een vriend, dan zonder seen. Geeft { close, hide, show }. */
@@ -66,16 +66,16 @@ export async function open(x) {
   }
 
   // ---------- Rug en voorkant ----------
-  function lock(c, x0, y0, z) { c.save(); c.translate(x0 - z / 2, y0 - z / 2); c.scale(z / 24, z / 24); c.strokeStyle = CREAM; c.lineWidth = 1.7; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.roundRect(5, 11, 14, 9.5, 2); c.moveTo(8, 11); c.lineTo(8, 8); c.arc(12, 8, 4, Math.PI, 0); c.lineTo(16, 11); c.stroke(); c.restore(); }
+  function lock(c, x0, y0, z, ink) { c.save(); c.translate(x0 - z / 2, y0 - z / 2); c.scale(z / 24, z / 24); c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.roundRect(5, 11, 14, 9.5, 2); c.moveTo(8, 11); c.lineTo(8, 8); c.arc(12, 8, 4, Math.PI, 0); c.lineTo(16, 11); c.stroke(); c.restore(); }
   const cuts = new Map();
   // x, y, w, h in pixels, s: pixels per millimeter.
-  function paint(c, d, X, Y, w, h, s, A, B, { gloss, font, light }) {
-    const b = d.f, mm = b.w, box = (k, ...r) => { c.fillStyle = k; c.fillRect(...r); }, no = b.dicht, foot = 33 * s, head = Math.min(mm * 1.25, 62) * s, ink = no ? CREAM : light(A) ? '#15100c' : '#fff', inkb = no ? CREAM : light(B) ? '#15100c' : '#fff';
+  function paint(c, d, X, Y, w, h, s, A, B, { gloss, font, light, ghost }) {
+    const b = d.f, mm = b.w, box = (k, ...r) => { c.fillStyle = k; c.fillRect(...r); }, no = b.dicht, foot = 33 * s, head = Math.min(mm * 1.25, 62) * s, ink = no ? ghost : light(A) ? '#15100c' : '#fff', inkb = no ? ghost : light(B) ? '#15100c' : '#fff';
     c.save(); c.beginPath(); c.rect(X, Y, w + .3, h); c.clip();
     if (no) {
-      const q = c.createLinearGradient(X, Y, X + w, Y + h * .4); q.addColorStop(0, '#f3e6d23d'); q.addColorStop(.35, '#f3e6d212'); q.addColorStop(.6, '#f3e6d226'); q.addColorStop(1, '#f3e6d20d'); box(q, X, Y, w, h);
-      const e = Math.max(.8, .7 * s); c.strokeStyle = '#f3e6d2a0'; c.lineWidth = e; c.setLineDash([]); c.strokeRect(X + e, Y + e, w - e * 2, h - e * 2); c.globalAlpha = .8;
-      if (w > 5) lock(c, X + w / 2, Y + head * .5, Math.min(w * .62, 22 * s));
+      const q = c.createLinearGradient(X, Y, X + w, Y + h * .4); q.addColorStop(0, ghost + '3d'); q.addColorStop(.35, ghost + '12'); q.addColorStop(.6, ghost + '26'); q.addColorStop(1, ghost + '0d'); box(q, X, Y, w, h);
+      const e = Math.max(.8, .7 * s); c.strokeStyle = ghost + 'a0'; c.lineWidth = e; c.setLineDash([]); c.strokeRect(X + e, Y + e, w - e * 2, h - e * 2); c.globalAlpha = .8;
+      if (w > 5) lock(c, X + w / 2, Y + head * .5, Math.min(w * .62, 22 * s), ghost);
     } else {
       // Plaatje van de serie bovenop, dan de titel, onderop het seizoen.
       const p = pic(b.i), k = Math.max(w / 100, head / 150), sw = w / k, sh = head / k; box(A, X, Y, w + .3, h); c.drawImage(p, (100 - sw) / 2, (150 - sh) * .22, sw, sh, X, Y, w + .3, head);
@@ -96,11 +96,11 @@ export async function open(x) {
     }
     c.restore(); if (!no && w > 1.6) c.drawImage(gloss, X, Y, w + .3, h);
   }
-  function cover(c, d, X, Y, w, h, s, m, sheen, { font }) {
+  function cover(c, d, X, Y, w, h, s, m, sheen, { font, ghost }) {
     const b = d.f; m ||= pic(b.i);
-    if (b.dicht) { c.save(); c.globalAlpha = .3; c.drawImage(m, X, Y, w, h); c.globalAlpha = 1; c.strokeStyle = '#f3e6d2a0'; c.lineWidth = Math.max(.8, .8 * s); c.strokeRect(X + .5, Y + .5, w - 1, h - 1); lock(c, X + w / 2, Y + h * .4, w * .4); c.restore(); }
+    if (b.dicht) { c.save(); c.globalAlpha = .3; c.drawImage(m, X, Y, w, h); c.globalAlpha = 1; c.strokeStyle = ghost + 'a0'; c.lineWidth = Math.max(.8, .8 * s); c.strokeRect(X + .5, Y + .5, w - 1, h - 1); lock(c, X + w / 2, Y + h * .4, w * .4, ghost); c.restore(); }
     else { c.fillStyle = '#0007'; c.fillRect(X + 2 * s, Y + 3 * s, w, h - 3 * s); c.drawImage(m, X, Y, w, h); }
-    if (w > 30) { const y = Y + h - 25 * s; c.fillStyle = b.dicht ? '#17110cb0' : '#000b'; c.fillRect(X, y, w, 25 * s); c.fillStyle = b.dicht ? CREAM : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px ${font}`; c.fillText('Seizoen ' + b.k, X + w / 2, y + 13 * s); if (b.got && b.got < b.n) { c.fillStyle = '#00e054'; c.fillRect(X, Y + h - 3 * s, w * b.got / b.n, 3 * s); } }
+    if (w > 30) { const y = Y + h - 25 * s; c.fillStyle = b.dicht ? '#111b' : '#000b'; c.fillRect(X, y, w, 25 * s); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px ${font}`; c.fillText('Seizoen ' + b.k, X + w / 2, y + 13 * s); if (b.got && b.got < b.n) { c.fillStyle = '#00e054'; c.fillRect(X, Y + h - 3 * s, w * b.got / b.n, 3 * s); } }
     if (!b.dicht) c.drawImage(sheen, X, Y, w, h);
   }
 

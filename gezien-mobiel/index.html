@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="nl" class="lb"><head><meta charset="utf-8">
+<html lang="nl" class="fh"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Donkere of witte filmstijl met een grote poster. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
+<meta name="claude:search" content="Swipe-app voor films, in het Nederlands, wit en rustig als de website van een filmhuis. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Een donkere en een Tinder-stijl zijn ook te kiezen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
-<meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
-<script>/* Letterboxd-stijl is standaard; '' = Tinder-stijl, 'fh' = Filmhuis-stijl */try{const k=localStorage.getItem('gezien-stijl');if(k===''||k==='fh')document.documentElement.className=k}catch{}</script>
+<script>/* Filmhuis-stijl is standaard; '' = Tinder-stijl, 'lb' = Letterboxd-stijl */try{const k=localStorage.getItem('gezien-stijl');if(k===''||k==='lb')document.documentElement.className=k}catch{}</script>
 <style>
 :root{color-scheme:light;--nav:58px;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff;--heart:#d9573f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -255,6 +255,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .doek span{background-color:#343a3f}.fh .ban .av{box-shadow:none}.fh .ban b{font-weight:800;font-size:23px}
 @media(max-width:350px){.fh .top .pill{padding:0 8px}.fh :is(#rlist,#slist,#srows,.srows) .pic{width:52px}}
 @media(max-width:379px){.fh :is(#acts,#sacts){gap:3px;padding-inline:3px}.fh :is(#acts,#sacts) button::after{font-size:12px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex-basis:51px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:11px}}
+/* Laag scherm: iets minder beeld, zodat je zonder scrollen ziet wat je vrienden ervan vinden */
+@media(max-height:860px) and (max-width:899px){.fh #stage .hero{height:33cqh}.fh #stage .about{padding-top:16px}.fh .about h2{font-size:27px}.fh .about .meta{margin-bottom:10px}.fh .about .tags{margin-bottom:12px}.fh .vonden h3{font-size:19px;padding-bottom:6px;margin-bottom:10px}}
 @media(max-height:620px){.fh{--onder:152px}.fh .txt{padding-top:10px}.fh .txt h2{font-size:21px}.fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{height:52px}}
 @media(min-width:600px){.fh .grid,.fh #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:20px}
  .fh :is(#list,#friends,#buddy,#samen)>div,.fh #smine>div,.fh #series>.kop{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}.fh #series:not([hidden]){padding:0}.fh #series>.kop{padding:0 28px;max-width:1216px}.fh #series>#smine{padding:0 28px 24px}
@@ -350,7 +352,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <div class="tabs"><button data-st="swipe" aria-pressed="true">Swipen</button><button data-st="mine" aria-pressed="false">Mijn series</button></div><p id="sload" role="status"></p></div>
  <div id="sswipe" hidden><div id="sstage" class="podium"><div id="srtip" role="status" hidden></div></div></div>
  <div id="smine" hidden><div>
-   <button id="skastknop" class="kastje" hidden><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h12v30H8z"/><path fill="#b8412c" d="M21 8h17v30H21z"/><path fill="#d9573f" d="M39 8h9v30h-9z"/><path fill="#40bcf4" d="M56 8h22v30H56z"/><path fill="#2a9bd0" d="M79 8h22v30H79z"/></svg><span>Bekijk je seriekast</span></button><p id="skastmsg" role="status" style="margin:0"></p>
+   <button id="skastknop" class="kastje" hidden><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#8b9297" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h12v30H8z"/><path fill="#b8412c" d="M21 8h17v30H21z"/><path fill="#d9573f" d="M39 8h9v30h-9z"/><path fill="#40bcf4" d="M56 8h22v30H56z"/><path fill="#2a9bd0" d="M79 8h22v30H79z"/></svg><span>Bekijk je seriekast</span></button><p id="skastmsg" role="status" style="margin:0"></p>
   <button id="sraten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
   <div class="tabs"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
   <div class="tools"><input id="sq" type="search" placeholder="Zoek een serie" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false">
@@ -368,7 +370,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="sdclose" aria-label="Terug"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></section>
 <section id="list" class="sheet page" hidden aria-label="Mijn films"><div>
  <div class="top"><h2>Mijn films</h2><button id="close" class="pill">Sluiten</button></div>
- <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
+ <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#8b9297" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
  <button id="raten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
  <div id="nosync" class="acc" hidden><p>Je bent hier niet ingelogd. Vrienden zien deze swipes niet.</p><button class="main">Inloggen of account maken</button></div>
  <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
@@ -440,8 +442,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div>
+  <h3>Film- en seriekast</h3>
+  <div class="looks">
+   <button data-kast="wit"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#dfe3e5" d="M0 0h120v130H0z"/><path fill="#f4f6f7" d="M10 30h100v90H10z"/><path fill="#f6bd00" d="M6 10h108v20H6z"/><path fill="#111" d="M10 34h100v7H10z"/><path fill="#40bcf4" d="M14 43h9v30h-9z"/><path fill="#00a846" d="M25 43h9v30h-9z"/><path fill="#ff9010" d="M36 43h9v30h-9z"/><path fill="#7d6bb0" d="M47 43h9v30h-9z"/><path fill="#2a6f97" d="M58 43h9v30h-9z"/><path fill="#b8412c" d="M69 43h9v30h-9z"/><path fill="#d9573f" d="M80 43h9v30h-9z"/><path fill="#aab1b6" d="M6 73h108v5H6z"/><path fill="#111" d="M10 80h100v7H10z"/><path fill="#00a846" d="M14 89h9v30h-9z"/><path fill="#ff9010" d="M25 89h9v30h-9z"/><path fill="#7d6bb0" d="M36 89h9v30h-9z"/><path fill="#2a6f97" d="M47 89h9v30h-9z"/><path fill="#b8412c" d="M58 89h9v30h-9z"/><path fill="#aab1b6" d="M6 119h108v5H6z"/></svg>Filmhuis</button>
+   <button data-kast="jaren"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#21409a" d="M0 0h120v130H0z"/><path fill="#efe7d4" d="M10 30h100v90H10z"/><path fill="#1b3583" stroke="#ffcb1f" stroke-width="2" d="M6 10h108v20H6z"/><path fill="#ffcb1f" d="M10 34h100v7H10z"/><path fill="#40bcf4" d="M14 43h9v30h-9z"/><path fill="#00a846" d="M25 43h9v30h-9z"/><path fill="#ff9010" d="M36 43h9v30h-9z"/><path fill="#7d6bb0" d="M47 43h9v30h-9z"/><path fill="#2a6f97" d="M58 43h9v30h-9z"/><path fill="#b8412c" d="M69 43h9v30h-9z"/><path fill="#d9573f" d="M80 43h9v30h-9z"/><path fill="#2f53bd" d="M6 73h108v5H6z"/><path fill="#ffcb1f" d="M10 80h100v7H10z"/><path fill="#00a846" d="M14 89h9v30h-9z"/><path fill="#ff9010" d="M25 89h9v30h-9z"/><path fill="#7d6bb0" d="M36 89h9v30h-9z"/><path fill="#2a6f97" d="M47 89h9v30h-9z"/><path fill="#b8412c" d="M58 89h9v30h-9z"/><path fill="#2f53bd" d="M6 119h108v5H6z"/></svg>Jaren 90</button>
+   <button data-kast="avond"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#1b1e21" d="M0 0h120v130H0z"/><path fill="#383d41" d="M10 30h100v90H10z"/><path fill="#fff6de" d="M6 10h108v20H6z"/><path fill="#fff6de" d="M10 34h100v7H10z"/><path fill="#40bcf4" d="M14 43h9v30h-9z"/><path fill="#00a846" d="M25 43h9v30h-9z"/><path fill="#ff9010" d="M36 43h9v30h-9z"/><path fill="#7d6bb0" d="M47 43h9v30h-9z"/><path fill="#2a6f97" d="M58 43h9v30h-9z"/><path fill="#b8412c" d="M69 43h9v30h-9z"/><path fill="#d9573f" d="M80 43h9v30h-9z"/><path fill="#0b0d0e" d="M6 73h108v5H6z"/><path fill="#fff6de" d="M10 80h100v7H10z"/><path fill="#00a846" d="M14 89h9v30h-9z"/><path fill="#ff9010" d="M25 89h9v30h-9z"/><path fill="#7d6bb0" d="M36 89h9v30h-9z"/><path fill="#2a6f97" d="M47 89h9v30h-9z"/><path fill="#b8412c" d="M58 89h9v30h-9z"/><path fill="#0b0d0e" d="M6 119h108v5H6z"/></svg>Avond</button>
+  </div>
   <div id="versie" hidden><h3>Versie</h3><button id="update" class="alt">Zoek naar een update</button><p id="umsg" role="status"></p></div>
-  <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.</p><div id="awaar"></div>
+  <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.<span class="acc"> Met een account gelden ze op al je toestellen.</span></p><div id="awaar"></div>
   <div class="acc"><h3>Je eigen Jellyfin</h3>
   <form id="jf-form"><p>Heb je een Jellyfin-server? Dan komt die tussen je diensten te staan, met de films en series die erop staan.</p>
    <label class="f"><span>Adres van je server</span><input id="jf-url" type="text" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
@@ -638,6 +646,9 @@ const free = (f) => { const d = S.d[f.id]; return !onLB.has(f.id) && (!d || !d[0
 // ---------- Waar te kijken ----------
 // waar.json (tools/waar.mjs): bij welke diensten iets in Nederland staat. W = null: nog niet geladen. mijn: TMDB-nummers van jouw diensten, voor films en series samen.
 let W = null, waarLoad = null, mijn = new Set(store('gezien-diensten') || []);
+// De knop Alleen op mijn diensten bij je watchlist en Samen kijken: een stand voor films en series, die op dit toestel blijft staan.
+let alleen = !!store('gezien-alleen');
+const zetAlleen = (v) => { alleen = !!v; store('gezien-alleen', v ? 1 : 0); };
 const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { W = o; W.n = W.d.length; zetJf(); return W; }).catch(() => (waarLoad = null)));
 // Alleen series hebben seizoenen (f.s). Nummers van films en series overlappen.
 const waar = (f) => { const r = W?.[f.s ? 's' : 'f'][f.id] || [[]]; return W && opJf(f) ? [[W.n, ...r[0]], r[1]] : r; };
@@ -895,6 +906,38 @@ function waarBlok(f) {
 }
 // Je diensten zijn veranderd: wat klaarlag om te swipen, past misschien niet meer.
 const anders = () => { if (Q.m) FILMS.done(); seriesLoad?.then((s) => s.diensten(), () => {}); };
+// ---------- Je diensten bij je account ----------
+// Ook in Claude (wdoc). De nieuwste keuze wint; gezien-diensten-t is de tijd daarvan. Een keuze van voor deze functie heeft geen tijd en telt als 1.
+// Alleen nummers van TMDB gaan mee. Al het andere (je eigen Jellyfin) hoort bij dit toestel.
+let wdoc = null, dienstTimer;
+const dienstT = () => store('gezien-diensten-t') || (store('gezien-diensten')?.some(Number.isInteger) ? 1 : 0);
+const dienstStand = () => ({ k: [...mijn].filter(Number.isInteger).sort((a, b) => a - b), t: dienstT() });
+function bewaarMijn() {
+  const t = Math.max(Date.now(), dienstT() + 1);
+  store('gezien-diensten', [...mijn]); store('gezien-diensten-t', t);
+  if (!test) { clearTimeout(dienstTimer); dienstTimer = setTimeout(stuurDiensten, 600); }
+}
+// Lukt het niet, dan gaat je keuze mee zodra de app weer verbinding heeft of opnieuw opent.
+const stuurDiensten = () => { clearTimeout(dienstTimer); dienstTimer = null; return syncDiensten().catch(() => {}); };
+async function syncDiensten() {
+  if (test) return;
+  const o = dienstStand(), token = A?.token;
+  if (!token) { if (wdoc && o.t) await wdoc.set(o); return; }
+  const r = await rpc('services', { token, o });
+  if (!r?.k) throw new Error('server');
+  if (A?.token === token) neemDiensten(r);
+}
+function neemDiensten(o) {
+  const nu = dienstStand();
+  if (test || !Array.isArray(o?.k) || o.t < nu.t || (o.t === nu.t && (o.t !== 1 || o.k.join() === nu.k.join()))) return;
+  // Twee toestellen met een keuze van voor deze functie: hou ze allebei.
+  const oud = nu.t === 1 ? nu.k : [], k = [...new Set([...o.k, ...oud])], meer = k.length > o.k.length;
+  mijn = new Set([...k, ...[...mijn].filter((x) => !Number.isInteger(x))]);
+  store('gezien-diensten', [...mijn]); store('gezien-diensten-t', o.t);
+  if (meer) bewaarMijn();
+  if (Q.m && !holding && shown === null) FILMS.done(); seriesLoad?.then((s) => { s.diensten(); s.refresh(); }, () => {});
+  if (!$('#account').hidden) mijnDiensten(); if (!$('#list').hidden) list(); if (!$('#samen').hidden) samen();
+}
 // Knoppen om je diensten te kiezen. done: wat er daarna opnieuw moet worden getekend.
 function dienstKeus(done) {
   const box = el('div', 'chips dkeus');
@@ -903,7 +946,7 @@ function dienstKeus(done) {
     const b = el('button'); b.dataset.d = id; b.setAttribute('aria-pressed', mijn.has(id)); b.append(logo(k), naam);
     b.onclick = () => {
       if (!mijn.delete(id)) mijn.add(id);
-      store('gezien-diensten', [...mijn]);
+      bewaarMijn();
       anders(); done(id);
     };
     box.append(b);
@@ -915,7 +958,7 @@ function waarKnop(box, on, set) {
   const b = el('button', '', 'Alleen op mijn diensten'), rij = el('div', 'chips'), again = (v, q) => { set(v); box.querySelector(q)?.focus({ preventScroll: true }); };
   b.dataset.m = 1; b.setAttribute('aria-pressed', !!on); b.onclick = () => { box.open = !on && !mijn.size; again(!on, '[data-m]'); }; rij.append(b); box.replaceChildren(rij);
   if (!on) return;
-  if (!W) { const p = el('p', 'dvraag', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.'); p.setAttribute('role', 'status'); box.append(p); return; }
+  if (!W) { const p = el('p', 'dvraag', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.'); p.setAttribute('role', 'status'); box.append(p); waarLoad?.then(() => { if (W && b.isConnected) set(true); }); return; }
   if (box.open || !mijn.size) {
     box.open = true; box.append(el('p', 'dvraag', 'Welke diensten heb je?'), dienstKeus((id) => again(true, `[data-d="${id}"]`)));
     if (mijn.size) { const k = el('button', 'link', 'Klaar met kiezen'); k.onclick = () => { box.open = false; again(true, '.dnu .link'); }; box.append(k); }
@@ -1196,7 +1239,7 @@ function save() {
   if (lost && !doc) note('Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.');
   dirty = true; clearTimeout(timer); timer = setTimeout(push, 900);
 }
-function localOnly() { doc = lbdoc = vdoc = sdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
+function localOnly() { doc = lbdoc = vdoc = sdoc = wdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
 async function push() {
   if (!doc || !ready || busy || !dirty) return;
   busy = true; dirty = false;
@@ -1238,7 +1281,7 @@ function startTest() {
   closeInfo();
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
-  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] }; mijn = new Set(); leesJf(); watchM = G.m = false;
+  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] }; mijn = new Set(); leesJf(); alleen = false;
   deck = []; hist = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {});
   closePages(); $('#testbar').hidden = false; document.body.classList.add('test');
   rebuild(); draw(); $('#swipe').focus({ preventScroll: true });
@@ -1247,7 +1290,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); leesJf(); watchM = G.m = false; deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); leesJf(); alleen = !!store('gezien-alleen'); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#samen').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -1255,6 +1298,7 @@ function stopTest() {
   if (t.lb) gotLb(t.lb);
   if (t.main) gotMain(...t.main);
   if ('v' in t) gotV(t.v);
+  stuurDiensten();
 }
 $('#tstop').onclick = stopTest;
 document.querySelector('[data-test]').onclick = startTest;
@@ -1387,6 +1431,7 @@ async function pull() {
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
       } else if (dirty) push();
+      stuurDiensten();
       // Wie al een profielfoto had gekozen zonder account, neemt die mee.
       if (!A.av && V.av && !test) await saveFace(V.av).catch(() => {});
       if (JSON.stringify([A.f, A.av]) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
@@ -1456,6 +1501,10 @@ function look(k) {
 }
 look(document.documentElement.className);
 document.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { look(b.dataset.look); try { localStorage.setItem('gezien-stijl', b.dataset.look); } catch {} }));
+// Ontwerp van de film- en seriekast: ook alleen op dit toestel. kast.js leest de keuze bij het openen.
+const kastLook = (k) => document.querySelectorAll('[data-kast]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kast === k));
+{ let k; try { k = localStorage.getItem('gezien-kast'); } catch {} kastLook(['jaren', 'avond'].includes(k) ? k : 'wit'); }
+document.querySelectorAll('[data-kast]').forEach((b) => (b.onclick = () => { kastLook(b.dataset.kast); try { localStorage.setItem('gezien-kast', b.dataset.kast); } catch {} }));
 // Elke keer dat iemand zonder account de app opent: inloggen of een profiel maken. Overslaan mag, tot de volgende keer (herladen telt niet).
 const skipped = (v) => { try { if (v) sessionStorage.setItem('gezien-profiel', 1); else if (v === false) sessionStorage.removeItem('gezien-profiel'); return !!sessionStorage.getItem('gezien-profiel'); } catch { return false; } };
 const asksJoin = () => !A && !test && !globalThis.claude?.use && !skipped();
@@ -1557,7 +1606,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); $('#series').hidden = false; $('#sclose').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
@@ -1585,7 +1634,7 @@ function paintNav() {
 $('#swipe').onclick = () => { if (!holding) closePages(); };
 navTab('ser', openSeries, '#sclose'); navTab('pal', openFriends, '#pclose'); navTab('open', openList, '#close'); navTab('acc', () => openAcc(), '#aclose');
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
-// Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
+// Verborgen extraatje: al je films in de schappen van een videotheek. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
   b.disabled = true; say('');
   try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, stills: (i) => stills(i), scene, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
@@ -1623,8 +1672,11 @@ $('#alogout').onclick = async (e) => {
     clearTimeout(timer);
     await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
     if (store('gezien-series')) await (await loadSeries()).flush();
+    if (dienstT()) await syncDiensten();
     await rpc('logout', { token: A.token });
-    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
+    // Ook de toegang tot je eigen Jellyfin gaat weg. Is die server er even niet, dan houdt dat het uitloggen niet tegen.
+    if (J) await Promise.race([jfVraag(J, '/Sessions/Logout', {}).catch(() => {}), new Promise((k) => setTimeout(k, 2000))]);
+    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-diensten', 'gezien-diensten-t', 'gezien-alleen', 'gezien-jellyfin', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
@@ -1677,14 +1729,15 @@ async function connect() {
   if (id == null) { clearTimeout(slow); return greet(); }
   // Ieder zijn eigen opslag: de eigenaar onder swipes/, anderen in hun privégedeelte.
   const root = id === '' ? 'swipes' : 'data/users/' + id;
-  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd'); vdoc = db.doc(root + '/vrienden'); sdoc = db.doc(root + '/series');
+  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd'); vdoc = db.doc(root + '/vrienden'); sdoc = db.doc(root + '/series'); wdoc = db.doc(root + '/diensten');
+  wdoc.onSnapshot((s) => { if (s.metadata.fromCache) return; const o = s.exists ? s.data() : null; neemDiensten(o); if (dienstT() > (o?.t || 0)) stuurDiensten(); }, () => (wdoc = null));
   vdoc.onSnapshot((s) => { if (!s.metadata.fromCache) gotV(s.exists ? s.data() : null); }, () => (vdoc = null));
   let got = 0;
   const one = (s) => { if (!s.metadata.fromCache && ++got === 2) { clearTimeout(slow); greet(); } };
   lbdoc.onSnapshot((s) => { gotLb(s.exists ? s.data() : null); one(s); }, localOnly);
   doc.onSnapshot((s) => { gotMain(s.exists ? s.data() : {}, s.metadata.fromCache); one(s); }, () => { localOnly(); greet(); });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) push(); else sync(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { push(); if (dienstTimer) stuurDiensten(); } else sync(); });
 
 // ---------- Letterboxd-export inlezen (zip of losse csv), helemaal in de browser ----------
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
@@ -2139,8 +2192,7 @@ const starsOf = (p) => (f) => readRate(p.z, at.get(f.id));
 const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a),
   ...byStars((f) => rated(f.id)) };
 const PAGE = 60;
-// watchM: op je watchlist alleen wat op jouw diensten staat. Geldt tot je de app opnieuw opent.
-let limit = PAGE, rowsNow = [], watchM = false;
+let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
 const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { if (isIntersecting) scherp(b, +b.dataset.i, `url(t/${Math.floor(b.dataset.i / 64)}.webp)`, '800% 800%'); else b.style.backgroundImage = ''; }), { root: $(root), rootMargin: '500px 0px' });
 const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
@@ -2307,8 +2359,8 @@ function list(top) {
   $('#raten').hidden = !mine('seen').length;
   // Zoeken gaat door alle films, ook die je nog niet had geswiped.
   rowsNow = (words.length ? [...films].sort(SORT.pop) : mine(tab)).filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w)));
-  const kies = tab === 'watch' && !words.length, vol = rowsNow.length, m = kies && alleenMijn(watchM);
-  if (kies && (vol || watchM)) waarKnop($('#lwaar'), watchM, metWaar((v) => { watchM = v; if (!$('#list').hidden) list(true); })); else $('#lwaar').replaceChildren();
+  const kies = tab === 'watch' && !words.length, vol = rowsNow.length, m = kies && alleenMijn(alleen);
+  if (kies && (vol || alleen)) waarKnop($('#lwaar'), alleen, metWaar((v) => { zetAlleen(v); if (!$('#list').hidden) list(true); })); else $('#lwaar').replaceChildren();
   if (m) rowsNow = rowsNow.filter(bijMij);
   if (SORT[$('#sort').value]) rowsNow.sort(SORT[$('#sort').value]);
   near.disconnect(); $('#grid').replaceChildren(); grid(0, limit);
@@ -2349,7 +2401,7 @@ $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = t
 $('#xclose').onclick = () => { $('#export').hidden = true; $('#lead').focus(); };
 // ---------- Samen kijken: wat jij en de gekozen vrienden nog willen zien, bij films en series hetzelfde ----------
 // Films rekent dit scherm zelf uit, series doet series.js. more: per blok hoeveel posters er staan.
-const G = { ids: new Set(), kind: 'films', more: [PAGE, PAGE], near: posters('#samen'), n: 0, m: false };
+const G = { ids: new Set(), kind: 'films', more: [PAGE, PAGE], near: posters('#samen'), n: 0 };
 function together(sel) {
   return { old: [], items: films.map((f, i) => {
     const k = now(f.id), who = sel.filter(([, p]) => has(p.w, i)).map(([, p]) => p.n);
@@ -2371,7 +2423,7 @@ async function samen(top) {
   document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === G.kind));
   const sel = all.filter(([id]) => G.ids.has(id)), wat = G.kind;
   if (!sel.length) { $('#guit').replaceChildren(); $('#gwaar').replaceChildren(); return say('Kies een of meer vrienden.'); }
-  waarKnop($('#gwaar'), G.m, metWaar((v) => { G.m = v; if (!box.hidden) samen(true); }));
+  waarKnop($('#gwaar'), alleen, metWaar((v) => { zetAlleen(v); if (!box.hidden) samen(true); }));
   let r;
   if (wat === 'films') r = together(sel);
   else {
@@ -2381,7 +2433,7 @@ async function samen(top) {
     if (!r || (palBad && r.old.length)) { $('#guit').replaceChildren(); return say('De series laden niet. Controleer je verbinding en probeer het opnieuw.'); }
   }
   say(r.old.length ? `In de link van ${r.old.join(' en ')} staan nog geen series. Vraag om een nieuwe link.` : '');
-  const m = alleenMijn(G.m);
+  const m = alleenMijn(alleen);
   const spot = $('#guit').contains(document.activeElement) && document.activeElement.dataset.i, y = box.scrollTop, size = sel.length + 1, open = r.items.filter((x) => x.who.length && !x.seen && (!m || x.mijn())).sort((a, b) => b.who.length - a.who.length || b.v - a.v);
   const both = size === 2 ? 'allebei' : 'allemaal', part = (k, kop, l, leeg) => {
     const g = el('div', 'grid');
@@ -2452,7 +2504,7 @@ try {
   films.forEach((f, i) => at.set(f.id, i));
   // Staat het filter op jouw diensten, dan wacht de eerste film daar even op.
   if (Q.m) await Promise.race([loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
-  rebuild(); draw(); connect().catch(greet); fromHash(); bijgewerkt(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500); setTimeout(jfVanzelf, 3000);
+  rebuild(); draw(); connect().catch(greet); fromHash(); bijgewerkt(); setTimeout(loadMore, 2000); setTimeout(loadWaar, alleen ? 0 : 2500); setTimeout(jfVanzelf, 3000);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>
