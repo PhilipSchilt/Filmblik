@@ -34,6 +34,8 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .more svg,:is(#iclose,#sdclose) svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Meer over de film: schuift over de kaart, de knoppen blijven staan */
 :is(#info,#sinfo){position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
+/* Los geopend ligt er geen kaart onder: dan tot onderaan, ook op een hoog scherm */
+:is(#lib,#sdetail) :is(#info,#sinfo){height:100%}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .hero{position:relative;height:39cqh;cursor:pointer}.hero>div{position:absolute;inset:0;overflow:hidden}.hero .pic{left:0;translate:none;width:100%;top:-4cqh}#info:not([hidden])~.card:not(.fly){visibility:hidden}
 :is(#iclose,#sdclose){position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
@@ -1291,6 +1293,24 @@ if (android && globalThis.CloseWatcher) {
   new MutationObserver(watch).observe(document.body, { subtree: true, attributeFilter: ['hidden'] });
   new MutationObserver(watch).observe(document.body, { childList: true }); // de filmkast komt los in de pagina
 }
+// Een app op je startscherm blijft in het geheugen staan en heeft geen knop om te verversen. Daarom kijkt hij bij openen en terugkomen zelf of er een nieuwe versie is.
+// Niet als je ergens mee bezig bent: dan komt hij de volgende keer. Elke versie wordt één keer geprobeerd, zodat hij nooit blijft herladen.
+const bezig = () => test || holding || $('.card.drag') || $('#kast') || ['#info', '#lib', '#rate', '#sprog', '#tour', '#export', '.sheet:not(.page):not(#join)'].some((x) => $(x + ':not([hidden])'))
+  || [...document.querySelectorAll('input:not([type=checkbox]),textarea')].some((e) => e.value && e.offsetParent);
+let gekeken = 0;
+async function vernieuw() {
+  const t = Date.now();
+  if (globalThis.claude?.use || document.hidden || t - gekeken < 30000) return;
+  gekeken = t;
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), v = Date.parse(r.headers.get('last-modified'));
+    if (!r.ok || !(v > Date.parse(document.lastModified)) || sessionStorage.getItem('gezien-versie') === String(v)) return;
+    if (document.hidden || Date.now() - t > 3000 || bezig()) return void (gekeken = 0);
+    sessionStorage.setItem('gezien-versie', v); location.reload();
+  } catch { gekeken = 0; }
+}
+document.addEventListener('visibilitychange', vernieuw);
+vernieuw();
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
