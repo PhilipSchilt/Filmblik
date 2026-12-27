@@ -437,6 +437,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div>
+  <div id="versie" hidden><h3>Versie</h3><button id="update" class="alt">Zoek naar een update</button><p id="umsg" role="status"></p></div>
   <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.</p><div id="awaar"></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
   <div id="app" hidden><h3>Als app op je telefoon</h3><p id="apphoe"></p><button id="appzet" class="main" hidden>Installeer Tinderboxd</button></div></div>
@@ -1357,7 +1358,7 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
-  myLb(); meCards(); mijnDiensten(); paintApp();
+  myLb(); meCards(); mijnDiensten(); paintApp(); $('#umsg').textContent = '';
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
@@ -1394,19 +1395,45 @@ if (android && globalThis.CloseWatcher) {
 const bezig = () => test || holding || $('.card.drag') || $('#kast') || ['#info', '#lib', '#rate', '#sprog', '#tour', '#export', '.sheet:not(.page):not(#join)'].some((x) => $(x + ':not([hidden])'))
   || [...document.querySelectorAll('input:not([type=checkbox]),textarea')].some((e) => e.value && e.offsetParent);
 let gekeken = 0;
+// Wanneer de nieuwste versie online kwam; NaN als de server dat niet zegt.
+async function nieuwste() { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw 0; return Date.parse(r.headers.get('last-modified')); }
 async function vernieuw() {
   const t = Date.now();
   if (globalThis.claude?.use || document.hidden || t - gekeken < 30000) return;
   gekeken = t;
   try {
-    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), v = Date.parse(r.headers.get('last-modified'));
-    if (!r.ok || !(v > Date.parse(document.lastModified)) || sessionStorage.getItem('gezien-versie') === String(v)) return;
+    const v = await nieuwste();
+    if (!(v > Date.parse(document.lastModified)) || sessionStorage.getItem('gezien-versie') === String(v)) return;
     if (document.hidden || Date.now() - t > 3000 || bezig()) return void (gekeken = 0);
     sessionStorage.setItem('gezien-versie', v); location.reload();
   } catch { gekeken = 0; }
 }
 document.addEventListener('visibilitychange', vernieuw);
 vernieuw();
+// Dezelfde controle met de hand, onder Instellingen. Na het herladen gaat Instellingen weer open, met de melding dat het gelukt is.
+const versieDag = () => new Date(document.lastModified).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+$('#versie').hidden = !!globalThis.claude?.use;
+$('#update').onclick = async () => {
+  const zeg = (t) => ($('#umsg').textContent = t); $('#update').disabled = true; zeg('Even kijken…');
+  try {
+    const v = await nieuwste();
+    if (!v) throw 0;
+    if (v <= Date.parse(document.lastModified)) zeg(`Je hebt de nieuwste versie, van ${versieDag()}.`);
+    else {
+      zeg('Er is een nieuwe versie. Even laden…');
+      // De lijsten en scripts die al geladen zijn, kunnen nog tien minuten oud blijven. Haal ze dus ook opnieuw op.
+      const oud = new Set(performance.getEntriesByType('resource').map((x) => x.name).filter((u) => u.startsWith(location.origin) && /\.js(on)?$/.test(u)));
+      await Promise.all([...oud].map((u) => fetch(u, { cache: 'reload' }).then((r) => r.blob())));
+      sessionStorage.setItem('gezien-update', 1); location.reload(); return;
+    }
+  } catch { zeg('Dat lukt nu niet. Controleer je verbinding en probeer het opnieuw.'); }
+  $('#update').disabled = false;
+};
+function bijgewerkt() {
+  try { if (!sessionStorage.getItem('gezien-update')) return; sessionStorage.removeItem('gezien-update'); } catch { return; }
+  if (bezig()) return;
+  openAcc(); $('#umsg').textContent = `Bijgewerkt. Je hebt nu de versie van ${versieDag()}.`;
+}
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
@@ -2305,7 +2332,7 @@ try {
   films.forEach((f, i) => at.set(f.id, i));
   // Staat het filter op jouw diensten, dan wacht de eerste film daar even op.
   if (Q.m) await Promise.race([loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
-  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500);
+  rebuild(); draw(); connect().catch(greet); fromHash(); bijgewerkt(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>
