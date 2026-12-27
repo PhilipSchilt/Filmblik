@@ -421,7 +421,7 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
     const dt = Math.min(.034, (now - prev) / 1000); prev = now;
     if (fly) { const t = clamp((now - fly.t) / fly.ms, 0, 1), k = both(t), { from: a, to: b } = fly; cam.s = a.s * (b.s / a.s) ** k; const q = Math.abs(b.s - a.s) < .001 ? k : (1 / cam.s - 1 / a.s) / (1 / b.s - 1 / a.s); cam.x = a.x + (b.x - a.x) * q; cam.y = a.y + (b.y - a.y) * q; if (t === 1) fly = null; need = true; }
     else if (Math.abs(vx) + Math.abs(vy) > 8 && !ptr.size) { cam.x -= vx * dt / cam.s; cam.y -= vy * dt / cam.s; vx *= .94; vy *= .94; bound(cam); need = true; }
-    if (intro && now - t0 > 1000 && !lacking(close(), level(close().s)).length) { intro = false; go(close(), 1000); }
+    if (intro && now - t0 > 1000 && (now - t0 > 2000 || !lacking(close(), level(close().s)).length)) { intro = false; go(close(), 1000); }
     if (held) { hand(now, dt); }
     if (calmAt && now > calmAt && !need && !fly) { calmAt = 0; ahead(); }
     // Tegels bijtekenen kost tijd: tijdens het bewegen alleen als er tijd over is.
