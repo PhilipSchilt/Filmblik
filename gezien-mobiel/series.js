@@ -295,15 +295,13 @@ export async function begin(x) {
     else if (label && LABEL[r?.[0]]) { b.append(el('span', 'badge', LABEL[r[0]])); b.setAttribute('aria-label', `${b.title}, ${LABEL[r[0]].toLowerCase()}`); }
     return b;
   }
-  // wm: op je watchlist alleen wat op jouw diensten staat, net als bij de films.
-  let wm = false;
   function mine() {
     const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#smine').scrollTop;
     document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !find && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
     const hits = find ? list.filter(find).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !find && part === 'busy';
-    const kies = !find && part === 'watch', vol = hits.length, m = kies && x.alleenMijn(wm);
-    if (kies && (vol || wm)) x.waarKnop($('#swaar'), wm, x.metWaar((v) => { wm = v; $('#smine').scrollTop = 0; mine(); })); else $('#swaar').replaceChildren();
+    const kies = !find && part === 'watch', vol = hits.length, m = kies && x.alleenMijn(x.alleen());
+    if (kies && (vol || x.alleen())) x.waarKnop($('#swaar'), x.alleen(), x.metWaar((v) => { x.zetAlleen(v); $('#smine').scrollTop = 0; mine(); })); else $('#swaar').replaceChildren();
     if (m) hits.splice(0, vol, ...hits.filter(x.bijMij));
     if (by) hits.sort(by);
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
@@ -465,7 +463,7 @@ export async function begin(x) {
     // De ratingmodus ging aan of uit.
     mode() { later.clear(); if (!x.rmode()) hist = hist.filter((h) => !h.redo); refresh(); },
     // Testmodus aan of uit: andere lijst.
-    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; wm = false; },
+    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; },
     refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
