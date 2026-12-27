@@ -39,6 +39,9 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 #iclose{position:absolute;right:16px;bottom:-24px;width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center}
 .about{padding:18px 18px 120px}.about h2{font-size:27px;font-weight:500;line-height:1.14;margin:0 60px 6px 0;text-wrap:balance}.about h2 span{font-weight:300}.about .meta{color:var(--dim);margin:0 0 14px}
 .about ul{list-style:none;margin:0;padding:0}.about li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.about li small{color:var(--dim);font-size:14px;text-align:right}
+.about .vonden{margin:0 0 18px}.about .vonden h3{margin:0 0 10px}.about .vonden .meta{margin:0}
+.oordeel{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y;margin:0 -18px;padding:0 18px}.oordeel>div{flex:none;width:72px;text-align:center;font-size:14px;line-height:1.25}.oordeel .av{width:60px;margin:0 auto 6px}.oordeel b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oordeel small{display:block;font-size:14px;color:var(--dim);white-space:nowrap}.oordeel .r{color:var(--ink);font-weight:600}.oordeel i{font-style:normal;color:var(--on)}.oordeel .h{color:var(--heart)}
+#kast .kb .oordeel{justify-content:safe center;gap:14px;margin:8px -16px 0;padding:0 16px;pointer-events:auto}#kast .oordeel>div{display:flex;width:auto;margin:0;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:6px;background:#17110cd9;text-align:left}#kast .oordeel .av{width:36px;margin:0}#kast .oordeel>div>span:last-child{max-width:84px}#kast .oordeel small{color:#cbbfae}#kast .oordeel .r{color:#fff}#kast .oordeel i{color:#00e054}#kast .oordeel .h{color:#ff9010}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:var(--soft);border-radius:6px;padding:4px 12px;font-size:14px}
 #info:not([hidden])~#acts{padding-top:28px;background:linear-gradient(#fff0,#fff 55%);border-radius:0 0 12px 12px}#info:not([hidden])~#acts button:not([data-a=seen]){box-shadow:inset 0 0 0 1px #bbb}
 .card.fly{transition:transform .28s ease-in;pointer-events:none;z-index:2}.card.home{transition:transform .2s ease-out}
@@ -683,6 +686,19 @@ function choose(f) {
   if (![...L.s, ...L.w].includes(f.id)) return wrap;
   wrap.append(el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Tinderboxd.')); return wrap;
 }
+// Wat je vrienden van een film vinden: wie sterren gaf eerst, dan wie hem zag, dan wie hem nog wil zien. Niemand: null.
+function verdicts(i) {
+  const l = pals().map(([, p]) => { const s = has(p.s, i), [n, h] = s ? readRate(p.z, i) : [0, 0]; return { p, s, n, h, o: s ? 1 + n * 2 + h : has(p.w, i) ? .5 : 0 }; }).filter((x) => x.o).sort((a, b) => b.o - a.o);
+  if (!l.length) return null;
+  const box = el('div', 'oordeel'); box.setAttribute('role', 'list');
+  box.append(...l.map(({ p, s, n, h }) => {
+    const e = el('div'), t = el('span'), r = el('small', n || h ? 'r' : '');
+    if (n) r.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) r.append(el('i', 'h', '♥')); if (!n && !h) r.textContent = s ? 'gezien' : 'wil zien';
+    e.setAttribute('role', 'listitem'); e.setAttribute('aria-label', `${p.n}: ${s ? 'gezien' : 'wil hem zien'}${n ? `, ${num(n)} sterren` : ''}${h ? ', favoriet' : ''}`);
+    t.append(el('b', '', p.n), r); e.append(avatar(p.av, p.n), t); return e;
+  }));
+  return box;
+}
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
   if (own) { closeInfo(); lib = i; $('#libbox').append($('#info')); $('#lib').hidden = false; }
@@ -701,6 +717,8 @@ async function info(i, own = false) {
     rest.append(el('h3', '', title), ul);
   };
   a.append(h, meta, tags);
+  // Meteen bovenaan, dus nog voordat de beschrijving geladen is.
+  if (pals().length) { const v = el('div', 'vonden'); v.append(el('h3', '', 'Je vrienden'), verdicts(i) || el('p', 'meta', 'Nog niemand heeft deze film gezien of op de watchlist.')); a.append(v); }
   if (own || redo) a.append(choose(f));
   a.append(text, rest);
   box.replaceChildren(hero, a); box.hidden = false; box.scrollTop = 0; x.focus({ preventScroll: true });
@@ -709,14 +727,10 @@ async function info(i, own = false) {
   text.textContent = d ? d[0] || 'Van deze film is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
   if (d?.[3]) text.lang = 'en';
   if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
-  const who = (p) => { const s = el('span', '', p.n); if (p.lbn) s.append(' ', lbLink(p.lbn)); return s; };
-  const gave = (p) => { const [n, h] = readRate(p.z, i); return 'gezien' + (n ? ` ★ ${num(n)}` : '') + (h ? ' ♥' : ''); };
-  const know = pals().map(([, p]) => [who(p), has(p.s, i) ? gave(p) : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
-  if (know.length) rows('Vrienden', know);
-  else {
-    const none = el('p', 'meta', pals().length ? 'Geen van je vrienden heeft deze film op de lijst.' : ''), add = el('button', 'link', 'Voeg vrienden toe om te zien wie deze film kent');
+  if (!pals().length) {
+    const add = el('button', 'link', 'Voeg vrienden toe om te zien wie deze film kent');
     add.style.textAlign = 'left'; add.onclick = openFriends;
-    rest.append(pals().length ? none : add);
+    rest.append(add);
   }
   rows('Met', d?.[2] || []);
   rows('Regie', f.d.map((n) => [n]));
@@ -1184,7 +1198,7 @@ document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAc
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
