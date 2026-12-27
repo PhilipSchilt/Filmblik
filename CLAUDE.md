@@ -1,0 +1,28 @@
+# Tinderboxd
+
+Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. Hier staan alleen de afspraken en valkuilen.
+
+## Werkwijze
+- Teksten in de app en antwoorden aan de eigenaar zijn in het Nederlands, kort en gewoon.
+- Er is alleen `main`. Elke push zet de website live: https://philipschilt.github.io/Tinderboxd/. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
+- De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
+- De app bestaat ook als privé Claude-artifact "Tinderboxd", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
+
+## Niet doen
+- `films.json` nooit herschikken of films eruit halen: vriendenlinks, posterbladen, `info.json` en `kast.json` gaan op volgorde. Alleen achteraan toevoegen (`tools/toevoegen.mjs`) of op dezelfde plek vervangen (`tools/vervangen.mjs`, en het paar in `VERHUISD` in `index.html` zetten).
+- Deze repository is openbaar: geen tokens, exports, swipes of andere persoonlijke gegevens. De Supabase-sleutel in `index.html` is openbaar en mag er staan.
+- De database bevat echte accounts. Test tegen een lokale Postgres en kijk in de echte database hooguit naar aantallen.
+- Letterboxd weigert geautomatiseerd verkeer. Omzeil dat niet.
+- Het uiterlijk van de dvd's in de filmkast is goedgekeurd: niet veranderen zonder vraag.
+- De filmkast moet licht blijven. Eerdere versies met lampen en schaduwen waren te traag.
+
+## Valkuilen
+- `tools/.cache/` staat niet in git. `toevoegen.mjs` haalt de posterpaden dan opnieuw op, `vervangen.mjs` heeft `posters.json` nodig.
+- Heel (TMDB 1381027, daar "Good Boy") heeft met de hand een andere poster: `/tAUbqTPUqLnPWM3AZy2ZPEKSVr7.jpg`. Zet die in `posters.json` voordat je `p/280.webp` of `t/39.webp` opnieuw maakt.
+- Een titel op Letterboxd kan op TMDB anders zijn. Controleer bij toevoegen op regisseur en jaar.
+- `kast.js` wordt geladen met `?v=…`. Een testserver moet het deel na `?` weghalen.
+- `tests/account.js` heeft een lokale Postgres nodig: zie `tests/pg.sh`. Hij duurt ongeveer 95 seconden, de rest is korter. Draai er hooguit vier tegelijk.
+- Een gratis Supabase-project pauzeert na ongeveer een week zonder gebruik.
+
+## Nog nooit getest
+Een echte telefoon of tablet, en de browserextensie met een echte Letterboxd-login.
