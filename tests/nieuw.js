@@ -1,6 +1,6 @@
 // Iemand zonder Letterboxd: welkom, swipen, eenmalige uitleg na 30 films, lijst met uitleg over een account.
 // Slaat de accountvraag over; die staat in account.js.
-const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=1;localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2];
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
