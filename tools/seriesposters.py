@@ -1,5 +1,5 @@
 # Maakt de posterbladen voor series in gezien-mobiel/s/. Draai eerst series.mjs. Vereist: pip install pillow
-#   s/N.webp      4x8 grote posters     s/klein.webp  alle posters klein, 16 naast elkaar
+#   s/N.webp      4x8 grote posters     s/kN.webp  16x16 kleine posters
 import json,os,io,time,urllib.request,concurrent.futures as cf
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -21,4 +21,4 @@ def blad(naam,l,c,r,W,H,q):
 if __name__=='__main__':
     with cf.ThreadPoolExecutor(16) as x:P=list(x.map(get,J))
     for k in range(0,N,32):blad(str(k//32),P[k:k+32],4,8,460,690,58)
-    blad('klein',P,16,(N+15)//16,150,225,60)
+    for k in range(0,N,256):l=P[k:k+256];blad(f'k{k//256}',l,16,(len(l)+15)//16,150,225,60)

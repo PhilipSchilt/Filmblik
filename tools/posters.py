@@ -1,6 +1,7 @@
 # Maakt ontbrekende posterbladen voor gezien-mobiel. Draai eerst films.mjs, uitbreiden.mjs of toevoegen.mjs. Vereist: pip install pillow
 #   b/N.webp  3x6 grote posters, films 0-1997
-#   p/N.webp  222-443: 3x3, films 1998-3995; vanaf 444: 3x6
+#   p/N.webp  222-363: 3x3, films 1998-3275; vanaf 444: 3x6, films vanaf 3996
+#   p/mN.webp 3x6, films 3276-3995
 #   t/N.webp  8x8 kleine posters voor Mijn lijst, alle films op volgorde
 import json,os,io,time,urllib.request,concurrent.futures as cf
 from PIL import Image
@@ -9,7 +10,8 @@ OUT='../gezien-mobiel/'
 J=json.load(open('.cache/posters.json'));N=len(J);os.makedirs('.cache/w500',exist_ok=True)
 for d in 'bpt':os.makedirs(OUT+d,exist_ok=True)
 S=[(f'b/{k}',range(k*18,k*18+18),3,6,460,690,58) for k in range(111)]
-S+=[(f'p/{k}',range(k*9,k*9+9),3,3,460,690,58) for k in range(222,444)]
+S+=[(f'p/{k}',range(k*9,k*9+9),3,3,460,690,58) for k in range(222,364)]
+S+=[(f'p/m{k}',range(3276+k*18,3276+k*18+18),3,6,460,690,58) for k in range(40)]
 S+=[(f'p/{444+k}',range(3996+k*18,min(N,3996+k*18+18)),3,6,460,690,58) for k in range((N-3996+17)//18)]
 S+=[(f't/{k}',range(k*64,min(N,k*64+64)),8,8,150,225,60) for k in range((N+63)//64)]
 # De laatste bladen kunnen half gevuld zijn en worden daarom altijd opnieuw gemaakt.

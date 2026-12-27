@@ -111,15 +111,17 @@ export async function begin(x) {
     return list.map((f, i) => [f, i]).filter(([f, i]) => free(f) && fits(f) && !deck.includes(i)).map(([f, i]) => [score(f, i), i]).sort((a, b) => b[0] - a[0]).slice(0, n).map((a) => a[1]);
   }
 
-  // ---------- Posters: s/N.webp 4x8 groot, s/klein.webp 16 naast elkaar ----------
-  const rows = Math.ceil(list.length / 16);
+  // ---------- Posters: s/N.webp 4x8 groot, s/kN.webp klein, 16x16 ----------
+  // Per klein blad 256 series; het laatste kan korter zijn.
+  const rows = (k) => Math.min(16, Math.ceil(list.length / 16) - k * 16), klein = (k) => `s/k${k}.webp${x.vers()}`;
   function poster(i) {
     const p = el('div', 'pic'), k = i % 32;
     Object.assign(p.style, { backgroundImage: `url(s/${Math.floor(i / 32)}.webp)`, backgroundSize: '400% 800%', backgroundPosition: `${(k % 4) * 100 / 3}% ${Math.floor(k / 4) * 100 / 7}%` });
     return p;
   }
   function small(e, i) {
-    Object.assign(e.style, { backgroundImage: `url(s/klein.webp${x.vers()})`, backgroundSize: `1600% ${rows * 100}%`, backgroundPosition: `${(i % 16) * 100 / 15}% ${rows > 1 ? Math.floor(i / 16) * 100 / (rows - 1) : 0}%` });
+    const k = Math.floor(i / 256), n = rows(k);
+    Object.assign(e.style, { backgroundImage: `url(${klein(k)})`, backgroundSize: `1600% ${n * 100}%`, backgroundPosition: `${(i % 16) * 100 / 15}% ${n > 1 ? Math.floor(i % 256 / 16) * 100 / (n - 1) : 0}%` });
     return e;
   }
   const years = (f) => (f.e === f.y ? String(f.y) : `${f.y}–${f.e || 'nu'}`);
@@ -331,7 +333,7 @@ export async function begin(x) {
     b.disabled = true; say('');
     try {
       const m = await import('./seriekast.js' + x.vers());
-      kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, friends: chips, sprite: 's/klein.webp' + x.vers(), rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
+      kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, friends: chips, klein, rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
         series() { const seen = list.filter((f) => r(f)?.[0] === 'seen'), l = seen.filter((f) => watched(f, r(f))); return { list: l, open: seen.length - l.length }; } });
     } catch { document.querySelector('#kast')?.remove(); kast = null; say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
     b.disabled = false;

@@ -594,9 +594,9 @@ function best(n) {
 }
 
 // ---------- Kaarten: 9 posters per beeldvel ----------
-// Grote bladen: 3x6 posters, alleen films 1998-3995 staan 3x3 (een artifact mag maximaal 512 bestanden hebben).
-const warm = new Map(), tall = (i) => i < 1998 || i >= 3996;
-const sheet = (i) => (i < 1998 ? `b/${Math.floor(i / 18)}` : i < 3996 ? `p/${Math.floor(i / 9)}` : `p/${444 + Math.floor((i - 3996) / 18)}`) + '.webp';
+// Grote bladen: 3x6 posters, alleen films 1998-3275 staan 3x3 (een artifact mag maximaal 512 bestanden hebben).
+const warm = new Map(), tall = (i) => i < 1998 || i >= 3276;
+const sheet = (i) => (i < 1998 ? `b/${Math.floor(i / 18)}` : i < 3276 ? `p/${Math.floor(i / 9)}` : i < 3996 ? `p/m${Math.floor((i - 3276) / 18)}` : `p/${444 + Math.floor((i - 3996) / 18)}`) + '.webp';
 function preload(i) { const u = sheet(i); if (!warm.has(u)) { const m = new Image(); m.src = u; warm.set(u, m); } }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function poster(i) {
