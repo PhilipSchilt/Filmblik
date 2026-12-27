@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="nl" class="lb"><head><meta charset="utf-8">
+<html lang="nl" class="fh"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Donkere of witte filmstijl met een grote poster. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
+<meta name="claude:search" content="Swipe-app voor films, in het Nederlands, wit en rustig als de website van een filmhuis. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Een donkere en een Tinder-stijl zijn ook te kiezen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
-<meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
-<script>/* Letterboxd-stijl is standaard; '' = Tinder-stijl, 'fh' = Filmhuis-stijl */try{const k=localStorage.getItem('gezien-stijl');if(k===''||k==='fh')document.documentElement.className=k}catch{}</script>
+<script>/* Filmhuis-stijl is standaard; '' = Tinder-stijl, 'lb' = Letterboxd-stijl */try{const k=localStorage.getItem('gezien-stijl');if(k===''||k==='lb')document.documentElement.className=k}catch{}</script>
 <style>
 :root{color-scheme:light;--nav:58px;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff;--heart:#d9573f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -253,6 +253,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .doek span{background-color:#343a3f}.fh .ban .av{box-shadow:none}.fh .ban b{font-weight:800;font-size:23px}
 @media(max-width:350px){.fh .top .pill{padding:0 8px}.fh :is(#rlist,#slist,#srows,.srows) .pic{width:52px}}
 @media(max-width:379px){.fh :is(#acts,#sacts){gap:3px;padding-inline:3px}.fh :is(#acts,#sacts) button::after{font-size:12px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex-basis:51px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:11px}}
+/* Laag scherm: iets minder beeld, zodat je zonder scrollen ziet wat je vrienden ervan vinden */
+@media(max-height:860px) and (max-width:899px){.fh #stage .hero{height:33cqh}.fh #stage .about{padding-top:16px}.fh .about h2{font-size:27px}.fh .about .meta{margin-bottom:10px}.fh .about .tags{margin-bottom:12px}.fh .vonden h3{font-size:19px;padding-bottom:6px;margin-bottom:10px}}
 @media(max-height:620px){.fh{--onder:152px}.fh .txt{padding-top:10px}.fh .txt h2{font-size:21px}.fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{height:52px}}
 @media(min-width:600px){.fh .grid,.fh #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:20px}
  .fh :is(#list,#friends,#buddy,#samen)>div,.fh #smine>div,.fh #series>.kop{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}.fh #series:not([hidden]){padding:0}.fh #series>.kop{padding:0 28px;max-width:1216px}.fh #series>#smine{padding:0 28px 24px}
