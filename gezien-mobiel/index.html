@@ -358,7 +358,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div>
   <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.</p><div id="awaar"></div>
-  <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button></div>
+  <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
+  <div id="app" hidden><h3>Als app op je telefoon</h3><p id="apphoe"></p><button id="appzet" class="main" hidden>Installeer Tinderboxd</button></div></div>
  <div id="invoer"><h3>Letterboxd en andere sites</h3>
  <p>Haal je films en sterren van Letterboxd, IMDb, MovieMeter, Trakt of een andere site hierheen. Van IMDb komen ook je series mee.</p>
  <button id="haal" class="alt" style="margin-bottom:8px">Importeren</button>
@@ -1258,9 +1259,37 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
-  myLb(); meCards(); mijnDiensten();
+  myLb(); meCards(); mijnDiensten(); paintApp();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
+}
+// ---------- Als app op je telefoon ----------
+// Android geeft een eigen installatievraag (beforeinstallprompt). Op een iPhone kan het alleen met de hand, en krijgt de app een eigen, lege opslag.
+let install = null;
+const android = /Android/.test(navigator.userAgent), iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function paintApp() {
+  $('#app').hidden = !!globalThis.claude?.use || isApp() || !(install || android || iphone);
+  $('#appzet').hidden = !install;
+  $('#apphoe').innerHTML = install ? 'Tinderboxd krijgt dan een eigen icoon en opent zonder adresbalk.'
+    : iphone ? 'Open deze pagina in Safari, tik op <b>Deel</b> (soms eerst op de drie puntjes) en kies <b>Zet op beginscherm</b>. ' + (A ? 'Log daarna in de app in, dan staat je lijst er meteen.' : 'Maak eerst een account en log daarna in de app in. Anders begin je daar met een lege lijst.')
+    : 'Open het menu van je browser (drie puntjes of streepjes) en kies <b>Toevoegen aan startscherm</b> of <b>App installeren</b>.';
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install = e; paintApp(); });
+addEventListener('appinstalled', () => { install = null; $('#app').hidden = true; });
+$('#appzet').onclick = async () => { const e = install; install = null; try { await e.prompt(); await e.userChoice; } catch {} paintApp(); };
+// De terugknop van Android sluit eerst wat open staat, net als Escape. Pas op het swipescherm verlaat je de app.
+if (android && globalThis.CloseWatcher) {
+  const LAGEN = ['.sheet:not(#join)', '#info', '#lib', '#rate', '#tour'].map((x) => x + ':not([hidden])').join() + ',#kast';
+  let w = null;
+  const watch = () => {
+    if (!document.querySelector(LAGEN)) { w?.destroy(); w = null; return; }
+    if (w) return;
+    w = new CloseWatcher();
+    w.onclose = () => { w = null; document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); setTimeout(watch); };
+  };
+  new MutationObserver(watch).observe(document.body, { subtree: true, attributeFilter: ['hidden'] });
+  new MutationObserver(watch).observe(document.body, { childList: true }); // de filmkast komt los in de pagina
 }
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
