@@ -284,7 +284,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   side.onclick = turn;
   sort.onchange = () => {
     if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
-    if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in Mijn series.' : 'films een hartje in Mijn films.') : `Je hebt nog geen sterren gegeven. Dat kan in Mijn ${X ? 'series' : 'films'}.`;
+    if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in de Videotheek.' : 'films een hartje in de Videotheek.') : `Je hebt nog geen sterren gegeven. Dat kan in de Videotheek.`;
   };
   // Genrebord boven de eerste plank van een genre, over de hele breedte. Van ver hoger, zodat het leesbaar blijft: dan valt het over de rand van de plank erboven.
   function card(b, x, y) {

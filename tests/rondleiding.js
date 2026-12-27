@@ -9,7 +9,7 @@ const lijst={d:Object.fromEntries(V.slice(0,20).map((f,i)=>[f.id,['seen',i+1]]))
  const vis=(p,s)=>p.locator(s).isVisible(),aan=p=>p.waitForSelector('#tour:not([hidden])'),uit=async(p,m)=>{await p.waitForTimeout(900);assert(!await vis(p,'#tour'),m)},kop=p=>p.textContent('#th'),keuzes=p=>p.evaluate(()=>Object.keys(JSON.parse(localStorage['gezien-v1']||'{"d":{}}').d).length);
  // De uitleg past in beeld, bedekt niet wat er oplicht, en wat oplicht ligt echt onder het gat.
  const past=async(p,wat)=>{await p.waitForTimeout(320);const f=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),a=r('#tspot'),b=r('#tbox'),o=[];if(b.left<0||b.top<0||b.right>innerWidth||b.bottom>innerHeight)o.push('uitleg buiten beeld');if(a.left<0||a.right>innerWidth||a.width<40||a.height<40)o.push('gat klopt niet');if(!(b.bottom<=a.top||b.top>=a.bottom))o.push('uitleg over het gat');const e=document.querySelector('#tbox');if(e.scrollHeight>e.clientHeight+1)o.push('uitleg moet schuiven');return o});assert.deepEqual(f,[],wat)};
- const ALLES=['Swipe door de films','Ratingmodus','Vrienden','Mijn films'];
+ const ALLES=['Swipe door de films','Ratingmodus','Vrienden','Videotheek'];
  await Promise.all([
  // nieuwe gebruiker: pas na het startscherm; daarna elke opening opnieuw, tot 'Volgende keer overslaan'
  (async()=>{const p=await open();await p.waitForSelector('#join:not([hidden])');await uit(p,'niet over het startscherm');await p.click('#jno');await aan(p);
