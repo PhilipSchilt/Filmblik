@@ -389,8 +389,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   // ---------- Aanraken ----------
   const ptr = new Map();
   let hover = null, hoverT;
-  let moved = 0, lastT = 0, start = 0, far = 7, from0 = [0, 0];
-  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; start = e.timeStamp; from0 = [e.clientX, e.clientY]; far = e.pointerType === 'mouse' ? 6 : 16; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; if (ptr.size === 1 && !fly) ready(under(e.clientX, e.clientY)); vx = vy = 0; fly = null; lastT = e.timeStamp; });
+  let moved = 0, lastT = 0, far = 7, from0 = [0, 0];
+  on(cv, 'pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); if (!ptr.size) { moved = 0; from0 = [e.clientX, e.clientY]; far = e.pointerType === 'mouse' ? 6 : 16; } else moved = 99; ptr.set(e.pointerId, [e.clientX, e.clientY]); intro = false; if (ptr.size === 1 && !fly) ready(under(e.clientX, e.clientY)); vx = vy = 0; fly = null; lastT = e.timeStamp; });
   on(cv, 'pointermove', (e) => {
     const p = ptr.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') { const d = under(e.clientX, e.clientY); if (d !== hover) { hover = d; clearTimeout(hoverT); if (d) hoverT = setTimeout(ready, 90, d); } } return; }
     const x = e.clientX, y = e.clientY, dx = x - p[0], dy = y - p[1];
@@ -398,14 +398,14 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     else { const o = [...ptr].find(([id]) => id !== e.pointerId)[1], a = Math.hypot(p[0] - o[0], p[1] - o[1]), b = Math.hypot(x - o[0], y - o[1]); cam.x -= dx / 2 / cam.s; cam.y -= dy / 2 / cam.s; zoom(b / Math.max(20, a), (x + o[0]) / 2, (y + o[1]) / 2); }
     ptr.set(e.pointerId, [x, y]); lastT = e.timeStamp;
   });
-  const up = (e) => { if (!ptr.delete(e.pointerId)) return; if (e.timeStamp - lastT > 80) vx = vy = 0; if (e.type === 'pointerup' && !ptr.size && moved <= far && e.timeStamp - start < 900) tap(e.clientX, e.clientY); };
+  const up = (e) => { if (!ptr.delete(e.pointerId)) return; if (e.timeStamp - lastT > 80) vx = vy = 0; if (e.type === 'pointerup' && !ptr.size && moved <= far) tap(e.clientX, e.clientY); };
   on(cv, 'pointerup', up); on(cv, 'pointercancel', up);
   on(cv, 'wheel', (e) => { e.preventDefault(); if (e.ctrlKey || !e.deltaX) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); else { cam.x += e.deltaX / cam.s; cam.y += e.deltaY / cam.s; bound(cam); need = true; } }, { passive: false });
   function tap(x, y) {
     if (held) return;
     const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && bi < bays.length, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
     if (!inside) return cam.s > fit * 1.15 && go(home());
-    const [bx, by] = bayAt(bi), b = bays[bi], k = Math.floor((X - bx - 8) / step), d = per[bi][Math.min(k, k <= per[bi].length + 1 ? per[bi].length - 1 : 1e9)];
+    const [bx, by] = bayAt(bi), b = bays[bi], k = Math.floor((X - bx - 8) / step), d = per[bi][Math.min(k, !front && k <= per[bi].length + 1 ? per[bi].length - 1 : 1e9)];
     if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(per[bi].length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
     if (d && k >= 0) take(d); else if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`;
   }
@@ -417,7 +417,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   on(root, 'pointerup', drop); on(root, 'pointercancel', drop);
   shade.onclick = () => { if (held && performance.now() - held.t > 500) putBack(); }; // niet de klik van dezelfde tik
 
-  function shut() { cancelAnimationFrame(raf); stop.abort(); root.remove(); back?.(); }
+  function shut() { cancelAnimationFrame(raf); stop.abort(); root.remove(); for (const { c } of tiles.values()) c.width = 0; for (const c of arts.values()) c.width = 0; tiles.clear(); arts.clear(); // geheugen meteen vrij, want telefoons hebben daar weinig van
+    back?.(); }
   bye.onclick = () => (held ? putBack() : shut()); all.onclick = () => go(home());
   cv.tabIndex = 0;
   on(window, 'keydown', (e) => {
@@ -428,7 +429,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     const st = 90 / cam.s, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
     if (mv) { e.preventDefault(); go({ x: cam.x + mv[0], y: cam.y + mv[1], s: cam.s }, 200); } else if (e.key === '+' || e.key === '=') zoom(1.3, vw / 2, vh / 2); else if (e.key === '-') zoom(1 / 1.3, vw / 2, vh / 2); else if (e.key === 'Enter') tap(vw / 2, vh / 2);
   }, { capture: true });
-  on(window, 'resize', () => { const was = cam.s <= fit * 1.15; layout(); if (was) Object.assign(cam, home()); bound(cam); pose(); need = true; });
+  on(window, 'online', () => { failed.clear(); calmAt = 1; });
+  on(window, 'resize', () => { if (fly) { Object.assign(cam, fly.to); fly = null; } const was = cam.s <= fit * 1.15; layout(); if (was) Object.assign(cam, home()); bound(cam); pose(); need = true; });
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + wide / 2), sy(p.y + DVD.h / 2)]; };

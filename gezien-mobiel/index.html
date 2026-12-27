@@ -12,7 +12,7 @@
 :root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -328,6 +328,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // In de testmodus gaat alles naar het geheugen. 'test' bewaart zolang de echte lijst.
 let test = null, mem = {};
 const store = (k, v) => { if (test) { if (v === undefined) return mem[k] ?? null; mem[k] = v; return true; } try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return null; } };
+store.raw = (k) => JSON.parse(localStorage.getItem(k) || 'null');
 let films = [], at = new Map(), deck = [], hist = [], prof, base, tab = 'seen';
 // d: {filmId: [keuze, tijd]}, keuze '' = teruggezet. w: gewichten, wt: tijd daarvan.
 let S = { d: {}, w: { ...PRIOR }, wt: 0, ...store(KEY) };
@@ -336,6 +337,8 @@ let L = { s: [], w: [], n: 0, t: 0, ...store('gezien-lb') }, onLB = new Set(), l
 // Een keuze die je na het inlezen maakt, gaat boven wat er op je Letterboxd staat. lbSeen en lbWatch: wat er dan overblijft.
 const over = (id) => S.d[id]?.[1] > L.t;
 const now = (id) => { const k = S.d[id]?.[0]; return lbSeen.has(id) ? 'seen' : lbWatch.has(id) && k !== 'seen' ? 'watch' : k; };
+// Een nieuwe keuze is altijd nieuwer dan de vorige, ook als de klok van een ander toestel voorloopt.
+const stamp = (id) => Math.max(Date.now(), (S.d[id]?.[1] || 0) + 1, L.t + 1);
 // Filter: g = genres, e = periodes, d = regisseurs.
 let Q = { g: [], e: [], d: [], ...store('gezien-filter') };
 
@@ -352,7 +355,7 @@ function rebuild() {
   lbSeen = new Set(L.s.filter((id) => !over(id) || S.d[id][0] === 'seen')); lbWatch = new Set(L.w.filter((id) => !over(id) || S.d[id][0] === 'watch'));
   onLB = new Set([...lbSeen, ...lbWatch]);
   const seen = new Set(lbSeen), no = [];
-  for (const id in S.d) { const a = S.d[id][0]; if (a === 'seen') seen.add(+id); else if (a === 'no') no.push(+id); }
+  for (const id in S.d) { const a = S.d[id][0]; if (a === 'seen') seen.add(+id); else if (a === 'no' && !onLB.has(+id)) no.push(+id); }
   const get = (ids) => [...ids].map((id) => films[at.get(id)]).filter(Boolean), good = get(seen);
   base ??= shares(films);
   const mine = shares(good);
@@ -381,7 +384,7 @@ const votes = (f) => f.b || f.v;
 const known = (f) => clamp((Math.log(votes(f) + 1) - 8) / 1.2, -4, 2.5);
 function tastes() {
   const rows = [];
-  for (const id in S.d) { const k = S.d[id][0], f = films[at.get(+id)]; if (f && (k === 'seen' || k === 'no')) rows.push([1.5 * known(f), k === 'seen' ? 1 : 0, f.g]); }
+  for (const id in S.d) { const k = now(+id), f = films[at.get(+id)]; if (f && (k === 'seen' || k === 'no')) rows.push([1.5 * known(f), k === 'seen' ? 1 : 0, f.g]); }
   const t = new Map(), sig = (z) => 1 / (1 + Math.exp(-z));
   if (!rows.length) return t;
   // Eerst hoeveel deze persoon in het algemeen heeft gezien, daarna per genre de afwijking daarvan.
@@ -627,7 +630,7 @@ function act(a) {
   setTimeout(() => { if (a === 'seen') milestone(); askAccount(); }, 320);
 }
 function put(f, a) {
-  S.d[f.id] = [a, Date.now()]; S.wt = Date.now();
+  S.d[f.id] = [a, stamp(f.id)]; S.wt = Math.max(Date.now(), S.wt + 1);
   rebuild(); save();
 }
 function undo() {
@@ -644,6 +647,9 @@ let doc = null, lbdoc = null, ready = false, busy = false, dirty = false, timer,
 const note = (t) => { $('#note').hidden = !t; $('#note').textContent = t; };
 function save() {
   if (test) return;
+  // Een ander tabblad kan ondertussen ook hebben bewaard: per film wint de nieuwste keuze.
+  const disk = store(KEY)?.d || {};
+  for (const id in disk) if (!S.d[id] || disk[id][1] > S.d[id][1]) S.d[id] = disk[id];
   lost = !store(KEY, S);
   if (lost && !doc) note('Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.');
   dirty = true; clearTimeout(timer); timer = setTimeout(push, 900);
@@ -773,6 +779,13 @@ async function pull() {
   } catch { again = setTimeout(sync, 15000); }
 }
 addEventListener('online', sync);
+// Twee tabbladen open: neem over wat het andere bewaart. Wie daar in- of uitlogt, begint hier opnieuw, zodat er geen lijst van een ander blijft staan.
+addEventListener('storage', (e) => {
+  if (e.storageArea !== localStorage) return;
+  if (!globalThis.claude?.use && (e.key === null || e.key === 'gezien-account')) { let t = null; try { t = store.raw('gezien-account')?.token; } catch {} if ((t || null) !== (A?.token || null)) return location.reload(); }
+  if (test || !e.newValue) return;
+  try { if (e.key === KEY) merge(JSON.parse(e.newValue)); else if (e.key === 'gezien-lb') gotLb(JSON.parse(e.newValue)); } catch {}
+});
 // Wie naar zijn vrienden kijkt, ziet hun nieuwe films vanzelf verschijnen.
 setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) sync(); }, 20000);
 const ERR = { gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
@@ -974,7 +987,7 @@ async function unzip(b) {
     const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), o = v.getUint32(p + 42, true);
     const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
     p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
-    const m = name.match(/^(?:letterboxd-[^/]*\/)?(watched|watchlist|profile)\.csv$/);
+    const m = name.match(/^(?:(?!(?:deleted|orphaned|likes|lists)\/)[^/]+\/)?(watched|watchlist|profile)\.csv$/);
     if (!m) continue;
     const st = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), raw = new Blob([b.subarray(st, st + size)]);
     out[m[1]] = await (how ? new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))) : raw).text();
@@ -1002,12 +1015,14 @@ function matcher() {
 async function readExport(file) {
   const b = new Uint8Array(await file.arrayBuffer());
   let x;
-  if (b[0] === 0x50 && b[1] === 0x4b) x = await unzip(b);
+  if (b[0] === 0x50 && b[1] === 0x4b) {
+    try { x = await unzip(b); } catch { throw new Error(globalThis.DecompressionStream ? 'Dit zipbestand is beschadigd. Download je export opnieuw.' : 'Deze browser kan het zipbestand niet openen. Pak het uit en kies watched.csv.'); }
+  }
   else x = { [/watchlist/i.test(file.name) ? 'watchlist' : 'watched']: new TextDecoder().decode(b) };
   const read = matcher(), s = read(x.watched), w = read(x.watchlist);
   if (!s.n && !w.n) throw new Error('Hier staan geen films in. Kies het zipbestand uit je Letterboxd-export.');
   // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
-  const t = Date.now(), kept = [...L.s, ...L.w].filter(over);
+  const t = Math.max(Date.now(), L.t + 1), kept = [...L.s, ...L.w].filter(over);
   for (const id of kept) S.d[id] = [S.d[id][0], t + 1];
   L = { s: x.watched ? s.ids : L.s, w: x.watchlist ? w.ids : L.w, n: x.watched ? s.n : L.n, t };
   store('gezien-lb', L); if (kept.length) save();
@@ -1309,7 +1324,7 @@ function expo() {
 }
 // Alles bij elkaar: eerst je swipes (nieuwste eerst), dan wat al op je Letterboxd stond.
 function mine(a) {
-  const ls = lbSeen, sw = of(a).filter((f) => a === 'seen' || !ls.has(f.id)), has = new Set(sw.map((f) => f.id));
+  const ls = lbSeen, sw = of(a).filter((f) => now(f.id) === a), has = new Set(sw.map((f) => f.id));
   const extra = a === 'seen' ? [...ls] : a === 'watch' ? [...lbWatch].filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
   return [...sw, ...extra.filter((id) => !has.has(id) && at.has(id)).map((id) => films[at.get(id)])];
 }
@@ -1461,7 +1476,7 @@ addEventListener('keydown', (e) => {
   if (!$('#mile').hidden) { if (esc) $('#mgo').click(); return; }
   if (!$('#welcome').hidden) return;
   if (shown !== null && (esc || ['ArrowUp', 'ArrowDown'].includes(e.key))) { if (esc) closeInfo(); return; }
-  if (e.repeat || e.ctrlKey || e.metaKey) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const a = { ArrowRight: 'seen', ArrowLeft: 'no', ArrowUp: 'watch', ArrowDown: 'skip' }[e.key];
   if (a) { e.preventDefault(); act(a); } else if (back || e.key.toLowerCase() === 'z') undo();
 });

@@ -73,6 +73,8 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/profiel.js
     node tests/kast.js
     node tests/toetsen.js
+    node tests/fouten.js
+    node tests/willekeurig.js 40 1   # klikt 40 seconden willekeurig rond, startgetal 1
     node tests/nederlands.js
     node tests/titels.js
     node tests/zoeken.js
