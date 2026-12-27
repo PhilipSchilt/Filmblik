@@ -87,7 +87,7 @@ input[type=search],input[type=text],input[type=password]{width:100%;height:46px;
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
 #welcome>div,#join>div,#mile>div,#ask>div,#lbask>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#join h2,#mile h2,#ask h2,#lbask h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#join .main,#mile .main,#ask .main,#lbask .main{width:100%;margin:8px 0}
 #legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid var(--edge);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
-#lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+#import{z-index:6}#lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 /* Sterren en hartjes */
@@ -324,6 +324,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div></div>
+ <div id="invoer"><h3>Films importeren</h3>
+ <p>Haal je films en sterren van Letterboxd, IMDb, MovieMeter, Trakt of een andere site hierheen.</p>
+ <button id="haal2" class="alt">Importeren</button></div>
  <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
   <p id="awhy"></p>
@@ -988,7 +991,7 @@ $('#askgo').onclick = () => { $('#ask').hidden = true; openAcc(true); };
 function openAcc(login) {
   closeInfo();
   login = login === true;
-  $('#look').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
+  $('#look').hidden = $('#invoer').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
@@ -1162,8 +1165,9 @@ document.querySelectorAll('.imp').forEach((box) => {
   pick.append(...SITES.map(([n], k) => { const b = el('button', '', n); b.onclick = () => show(k); return b; }));
   box.append(pick, body, file, msg, small); show(0);
 });
-$('#haal').onclick = () => { document.querySelectorAll('.imsg').forEach((e) => (e.textContent = '')); $('#import').hidden = false; $('#import').scrollTop = 0; $('#mclose').focus(); };
-$('#mclose').onclick = () => { $('#import').hidden = true; list(); $('#haal').focus(); };
+let from = null;
+$('#haal').onclick = $('#haal2').onclick = (e) => { from = e.currentTarget; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = '')); $('#import').hidden = false; $('#import').scrollTop = 0; $('#mclose').focus(); };
+$('#mclose').onclick = () => { $('#import').hidden = true; if (!$('#list').hidden) list(); from?.focus(); };
 document.querySelectorAll('[data-zip]').forEach((i) => (i.onchange = async () => {
   const say = (t) => document.querySelectorAll('.imsg').forEach((e) => (e.textContent = t)), f = i.files;
   if (!f.length) return;
@@ -1638,6 +1642,7 @@ addEventListener('keydown', (e) => {
   const esc = e.key === 'Escape' || back;
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
+  if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
   if (!$('#rate').hidden) {
@@ -1651,7 +1656,6 @@ addEventListener('keydown', (e) => {
   if (!$('#buddy').hidden) { if (esc) $('#bclose').click(); return; }
   if (!$('#people').hidden) { if (esc) $('#oclose').click(); return; }
   if (!$('#friends').hidden) { if (esc) $('#pclose').click(); return; }
-  if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#export').hidden) { if (esc) $('#xclose').click(); return; }
   if (!$('#list').hidden) { if (esc) $('#close').click(); return; }
   if (!$('#fsheet').hidden) { if (esc) closeFilter(); return; }
