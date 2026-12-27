@@ -287,10 +287,12 @@ export async function begin(x) {
     };
     paint(); li.append(b, plus); return li;
   }
-  function tile(f) {
+  // label: zet er ook op wat je had gekozen.
+  function tile(f, label) {
     const i = at.get(f.id), b = small(el('button'), i), r = rec(f);
     b.dataset.i = i; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? `, ${x.num(r[4])} sterren` : '') + (r[5] ? ', favoriet' : '') : '')); b.onclick = () => open(i);
     if (r?.[0] === 'seen' && (r[4] || r[5])) { const s = el('span', 'badge'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); b.append(s); }
+    else if (label && LABEL[r?.[0]]) { b.append(el('span', 'badge', LABEL[r[0]])); b.setAttribute('aria-label', `${b.title}, ${LABEL[r[0]].toLowerCase()}`); }
     return b;
   }
   function mine() {
@@ -300,7 +302,7 @@ export async function begin(x) {
     const hits = find ? list.filter(find).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !find && part === 'busy';
     if (by) hits.sort(by);
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
-    $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map(tile)));
+    $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map((f) => tile(f, !!find))));
     $('#snone').hidden = hits.length > 0;
     $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
     $('#smine').scrollTop = y;
@@ -311,21 +313,21 @@ export async function begin(x) {
   // Een serie die je net sterren gaf, blijft staan tot je van tabblad wisselt, zodat de lijst niet verspringt.
   let rate = 'todo', rated = [];
   const rsets = () => { const l = list.filter((f) => pick(f) === 'seen').sort((a, b) => rec(b)[1] - rec(a)[1]), by = orders(rec).stars; return { todo: l.filter((f) => !rec(f)[4]), done: l.filter((f) => rec(f)[4]).sort(by), fav: l.filter((f) => rec(f)[5]).sort(by) }; };
-  function rcount() { const s = rsets(); document.querySelectorAll('[data-sr]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.sr === rate); b.replaceChildren({ todo: 'Zonder sterren', done: 'Met sterren', fav: 'Favorieten' }[b.dataset.sr] + ' ', el('span', '', s[b.dataset.sr].length)); }); return s; }
+  function rcount() { const s = rsets(); document.querySelectorAll('[data-sr]').forEach((b) => { b.setAttribute('aria-pressed', !$('#srq').value.trim() && b.dataset.sr === rate); b.replaceChildren({ todo: 'Zonder sterren', done: 'Met sterren', fav: 'Favorieten' }[b.dataset.sr] + ' ', el('span', '', s[b.dataset.sr].length)); }); return s; }
   function rater(top) {
     const box = $('#srater'), y = top ? 0 : box.scrollTop, s = rcount(), find = matches($('#srq').value);
-    rated = top ? s[rate].filter(find || (() => true)) : rated.filter((f) => pick(f) === 'seen');
+    rated = top ? (find ? list.filter((f) => pick(f) === 'seen' && find(f)) : s[rate]) : rated.filter((f) => pick(f) === 'seen');
     $('#slist').replaceChildren(...rated.map((f) => {
       const li = el('li'), i = at.get(f.id), p = small(el('div', 'pic'), i), d = el('div'), o = el('button', 'open', f.t + ' ');
       o.append(el('small', '', years(f))); o.dataset.i = i; o.onclick = p.onclick = () => detail(i); d.append(o, stars(f, rcount)); li.append(p, d); return li;
     }));
     $('#srnone').hidden = rated.length > 0; $('#srhalf').hidden = !rated.length; $('#srhalf').textContent = x.half;
-    $('#srnone').textContent = find ? 'Geen serie gevonden in deze lijst.' : { todo: s.done.length ? 'Al je geziene series hebben sterren.' : 'Je hebt nog geen series gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een serie.' }[rate];
+    $('#srnone').textContent = find ? 'Geen geziene serie gevonden met deze naam.' : { todo: s.done.length ? 'Al je geziene series hebben sterren.' : 'Je hebt nog geen series gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een serie.' }[rate];
     box.scrollTop = y;
   }
   $('#sraten').onclick = () => { rate = 'todo'; $('#srq').value = ''; $('#srater').hidden = false; rater(true); $('#srclose').focus(); };
   $('#srclose').onclick = () => { $('#srater').hidden = true; mine(); ($('#sraten').hidden ? $('#sclose') : $('#sraten')).focus({ preventScroll: true }); };
-  document.querySelectorAll('[data-sr]').forEach((b) => (b.onclick = () => { rate = b.dataset.sr; rater(true); }));
+  document.querySelectorAll('[data-sr]').forEach((b) => (b.onclick = () => { rate = b.dataset.sr; $('#srq').value = ''; rater(true); }));
   $('#srq').oninput = () => rater(true);
   // ---------- Seriekast: een boxset per gezien seizoen ----------
   // o: eigen kast of die van een vriend. Bij een vriend (who) kun je niets vrijspelen.
@@ -340,7 +342,6 @@ export async function begin(x) {
   }
   const ownKast = (b, m) => openKast(b, (t) => (m.textContent = t), { from: rec, seen: (f, s) => put(f, { s, e: f.s[s - 1] }), back() { kast = null; refresh(); (b.isConnected ? b : stage.querySelector('.kastje'))?.focus({ preventScroll: true }); } });
   $('#skastknop').onclick = (e) => ownKast(e.currentTarget, $('#skastmsg'));
-  $('#simp').onclick = (e) => x.importing(e.currentTarget);
 
   // ---------- Series van een vriend, op diens pagina ----------
   let palPart = 'busy', palFind = '', palSort = 'pop';
@@ -365,16 +366,25 @@ export async function begin(x) {
     knop.append($('#skastknop svg').cloneNode(true), el('span', '', 'Bekijk de seriekast van ' + p.n)); knop.hidden = !seen.length; msg.setAttribute('role', 'status'); msg.style.margin = 0;
     knop.onclick = () => openKast(knop, (t) => (msg.textContent = t), { from: r, out: true, who: p.n, back() { kast = null; (knop.isConnected ? knop : $('#bseries .kastje'))?.focus({ preventScroll: true }); } });
     const paint = () => {
-      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.bp === palPart));
-      const find = matches(palFind), l = sets[palPart].filter(find || (() => true)).sort(orders(r)[palSort]);
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !palFind.trim() && b.dataset.bp === palPart));
+      const find = matches(palFind), l = (find ? Object.values(sets).flat().filter(find) : [...sets[palPart]]).sort(orders(r)[palSort]);
       rows.replaceChildren(...l.map((f) => palRow(f, r(f)))); none.hidden = l.length > 0;
       none.textContent = find ? 'Geen serie gevonden in deze lijst.' : !seen.length && !sets.watch.length ? `${p.n} heeft nog geen series gekozen.` : { busy: `${p.n} is nu met geen enkele serie bezig.`, done: `${p.n} heeft nog geen serie helemaal gezien.`, watch: `De watchlist met series van ${p.n} is leeg.` }[palPart];
     }, none = el('p', 'meta');
-    for (const k in sets) { const b = el('button', '', PARTS[k] + ' '); b.dataset.bp = k; b.append(el('span', '', sets[k].length)); b.onclick = () => { palPart = k; paint(); }; tabs.append(b); }
+    for (const k in sets) { const b = el('button', '', PARTS[k] + ' '); b.dataset.bp = k; b.append(el('span', '', sets[k].length)); b.onclick = () => { palPart = k; palFind = q.value = ''; paint(); }; tabs.append(b); }
     const now = document.activeElement, had = box.contains(now) && (now.matches('input') ? { sel: 'input' } : now.matches('select') ? { sel: 'select' } : now.dataset), y = $('#buddy').scrollTop;
     paint(); box.replaceChildren(knop, msg, tabs, tools, rows, none);
     if (had) (had.sel ? box.querySelector(had.sel) : had.i ? box.querySelector(`[data-i="${had.i}"]`) : had.bp ? box.querySelector(`[data-bp="${had.bp}"]`) : knop)?.focus({ preventScroll: true });
     $('#buddy').scrollTop = top ? 0 : y;
+  }
+  // Voor Samen kijken (index.html): per serie wie hem wil zien, en of iemand hem al kent. old: vrienden van wie we geen series hebben.
+  function together(ids) {
+    const l = x.pals().filter(([id]) => ids.has(id)), have = l.filter((p) => p[2]);
+    return { old: l.filter((p) => !p[2]).map(([, p]) => p.n), items: list.map((f) => {
+      const who = have.filter(([, , r]) => r[f.id]?.[0] === 'watch').map(([, p]) => p.n);
+      if (pick(f) === 'watch') who.unshift('Jij');
+      return { who, seen: pick(f) === 'seen' || have.some(([, , r]) => r[f.id]?.[0] === 'seen'), v: votes(f), tile: () => { const b = tile(f); b.onclick = () => detail(at.get(f.id), true); return b; } };
+    }) };
   }
   // Wie van je vrienden deze serie kent, en hoe ver die is.
   const chips = (i) => {
@@ -419,7 +429,7 @@ export async function begin(x) {
     group('Met', d?.[2] || []); group('Bedacht door', f.c.map((n) => [n]));
     group('Seizoenen', f.s.map((n, k) => [`Seizoen ${k + 1}`, count(n)]));
   }
-  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`#bseries [data-i="${i}"]`) || $('#bclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
+  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
 
   // ---------- Scherm ----------
   // Bij het swipen staan bovenin dezelfde knoppen als bij de films, bij Mijn series staat daar Sluiten.
@@ -440,7 +450,7 @@ export async function begin(x) {
   };
   $('#sfilter').onclick = () => { if (!holding) x.filter(SERIES); };
   // Wat er van een ander toestel binnenkomt, verandert niets aan een venster dat openstaat.
-  function refresh() { if (!$('#buddy').hidden && $('#sdetail').hidden) x.buddy(); if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
+  function refresh() { if (!($('#buddy').hidden && $('#samen').hidden) && $('#sdetail').hidden) x.buddy(); if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
   read();
   return {
     open() { kast?.close(); shown = null; show(tab); sync(); home().focus({ preventScroll: true }); },
@@ -448,7 +458,7 @@ export async function begin(x) {
     mode() { later.clear(); if (!x.rmode()) hist = hist.filter((h) => !h.redo); refresh(); },
     // Testmodus aan of uit: andere lijst.
     reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; },
-    refresh, friend, flush: () => push(),
+    refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
       if (!$('#sprog').hidden) {

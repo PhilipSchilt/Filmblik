@@ -27,9 +27,11 @@ Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelog
 
 De vriendenlijst toont per vriend een banner met diens favoriete films: eerst hartjes, dan de hoogste sterren, aangevuld met bekende films die diegene heeft gezien. Iedereen kiest een profielfoto uit bekende filmpersonages. Die staan in `gezichten.webp` en `gezichten.json`, uit de posters gesneden door `tools/profielfotos.py`; daar voeg je ook nieuwe toe. Bij een account staat de keuze online (`database/profielfoto.sql`, draaien na `sterren.sql`), anders gaat hij mee in de vriendenlink. Wie niets kiest, krijgt een vast plaatje bij zijn naam. De beelden zijn van de filmstudio's: vervang ze of regel toestemming voordat je met de app geld verdient.
 
-Na het startscherm volgt een rondleiding langs de knoppen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
+Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
 
-Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.js`): kies een of meer vrienden en zie welke films of series jullie allemaal op de watchlist hebben, en daaronder wat sommigen willen zien en niemand van jullie nog heeft gezien.
+
+Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in Mijn films en Mijn series gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
 Series staan helemaal los van de films, achter de knop Series: eigen swipen, eigen lijst (`series.js`, `series.json`, `seriesinfo.json`) en eigen posters (`s/`). Per serie houd je bij tot en met welke aflevering je hebt gezien; komt er een seizoen bij, dan staat een serie die je bij had vanzelf weer bij Bezig. De seriekast is een eigen kast met een boxset per seizoen, dikker naarmate er meer afleveringen in zitten. Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje. Hij gebruikt dezelfde kast als de films: `kast.js` tekent de kast en laat je zoomen, draaien en openen, `seriekast.js` levert alleen de indeling en de dozen (via `soort`). Verander je `kast.js`, bekijk dan beide kasten. Swipen, het filter, de ratingmodus, Mijn series, sterren geven en een geopende serie werken en ogen net als bij de films; houd dat gelijk. De ratingmodus geldt voor allebei: staat hij uit, dan vraagt een geziene serie alleen hoe ver je bent. Het filterscherm is hetzelfde scherm (`openFilter` in `index.html`), maar series onthouden een eigen keuze. Uit een IMDb-export komen series mee, op IMDb-nummer. Hoe ver je bent staat daar niet in, dus dat kies je zelf. Bij een account staan series ook online (`database/series.sql`, draaien na `profielfoto.sql`). Vrienden zien van elkaar welke series ze hebben gezien of willen zien, hoe ver ze zijn en hun sterren, maar niet wat iemand op niet gezien zette (`database/vriendenseries.sql`, draaien na `series.sql`). In een vriendenlink zonder account gaan series ook mee, zonder sterren. Ook `series.json` niet herschikken: de posters gaan op volgorde.
 
@@ -41,7 +43,7 @@ Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of 
 
 Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 
-In de testmodus (Mijn films > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
+In de testmodus (Instellingen > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
 
@@ -106,6 +108,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/nieuw.js
     node tests/lijst.js
     node tests/vrienden.js
+    node tests/samen.js
     node tests/overzetten.js
     node tests/importeren.js
     PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql en vriendenseries.sql uit database/
