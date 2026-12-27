@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl" class="lb"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Witte, sobere filmhuisstijl met een grote poster en ronde knoppen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode of regisseur. Leest een Letterboxd-export in en maakt CSV-bestanden om te importeren.">
+<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Donkere of witte filmstijl met een grote poster. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode of regisseur. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
 <meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
@@ -23,8 +23,8 @@ body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,bod
 h1{font-size:clamp(19px,5.7vw,23px);font-weight:500;line-height:1;margin:0}
 #note{margin:0 16px 6px;font-size:14px;color:var(--red)}
 main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
-#stage{flex:1;position:relative;container-type:size}
-.card,#acts{position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh)}
+.podium{flex:1;position:relative;container-type:size}
+.card,:is(#acts,#sacts){position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh)}
 .card{height:min(100cqh,170cqw);border-radius:12px;background:#111;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;container-type:size;will-change:transform}
 .pic{position:absolute;top:0;left:50%;translate:-50% 0;width:max(100cqw,66.67cqh);aspect-ratio:2/3;background:0 0/300% 300% no-repeat}
 .txt{position:absolute;inset:auto 0 0;padding:110px 18px 104px;background:linear-gradient(#0000,#000000b8 42%,#000000f0)}
@@ -43,17 +43,17 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .oordeel{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y;margin:0 -18px;padding:0 18px}.oordeel>div{flex:none;width:72px;text-align:center;font-size:14px;line-height:1.25}.oordeel .av{width:60px;margin:0 auto 6px}.oordeel b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oordeel small{display:block;font-size:14px;color:var(--dim);white-space:nowrap}.oordeel .r{color:var(--ink);font-weight:600}.oordeel i{font-style:normal;color:var(--on)}.oordeel .h{color:var(--heart)}
 #kast .kb .oordeel{justify-content:safe center;gap:14px;margin:8px -16px 0;padding:0 16px;pointer-events:auto}#kast .oordeel>div{display:flex;width:auto;margin:0;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:6px;background:#17110cd9;text-align:left}#kast .oordeel .av{width:36px;margin:0}#kast .oordeel>div>span:last-child{max-width:84px}#kast .oordeel small{color:#cbbfae}#kast .oordeel .r{color:#fff}#kast .oordeel i{color:#00e054}#kast .oordeel .h{color:#ff9010}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.tags span{background:var(--soft);border-radius:6px;padding:4px 12px;font-size:14px}
-#info:not([hidden])~#acts{padding-top:28px;background:linear-gradient(#fff0,#fff 55%);border-radius:0 0 12px 12px}#info:not([hidden])~#acts button:not([data-a=seen]){box-shadow:inset 0 0 0 1px #bbb}
+#info:not([hidden])~:is(#acts,#sacts){padding-top:28px;background:linear-gradient(#fff0,#fff 55%);border-radius:0 0 12px 12px}#info:not([hidden])~:is(#acts,#sacts) button:not([data-a=seen]){box-shadow:inset 0 0 0 1px #bbb}
 .card.fly{transition:transform .28s ease-in;pointer-events:none;z-index:2}.card.home{transition:transform .2s ease-out}
 .stamp{position:absolute;top:28px;padding:7px 14px;border-radius:6px;font-size:25px;font-weight:500;line-height:1.1;opacity:0;background:#fff;color:#000}
 .stamp.seen{left:20px;rotate:-9deg;background:var(--red);color:#fff}.stamp.no{right:20px;rotate:9deg}
 .stamp.watch,.stamp.skip{left:50%;translate:-50% 0}.stamp.watch{top:auto;bottom:210px}
-#acts{top:auto;bottom:max(0px,100cqh - 170cqw);z-index:3;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3.4cqw,16px);padding:0 10px 20px;pointer-events:none}
-#acts button{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-#acts button.big{width:64px;height:64px}#acts button:active{scale:.92}#acts button:disabled{opacity:.5}
-#acts .big[data-a=seen]{background:var(--red);color:#fff}
-#acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#acts .big svg{width:30px;height:30px}
-@media(max-width:350px),(max-height:620px){#acts{gap:6px;padding:0 6px 16px}#acts button{width:44px;height:44px}#acts button.big{width:58px;height:58px}}
+:is(#acts,#sacts){top:auto;bottom:max(0px,100cqh - 170cqw);z-index:3;display:flex;justify-content:center;align-items:center;gap:clamp(8px,3.4cqw,16px);padding:0 10px 20px;pointer-events:none}
+:is(#acts,#sacts) button{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+:is(#acts,#sacts) button.big{width:64px;height:64px}:is(#acts,#sacts) button:active{scale:.92}:is(#acts,#sacts) button:disabled{opacity:.5}
+:is(#acts,#sacts) .big[data-a=seen]{background:var(--red);color:#fff}
+:is(#acts,#sacts) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}:is(#acts,#sacts) .big svg{width:30px;height:30px}
+@media(max-width:350px),(max-height:620px){:is(#acts,#sacts){gap:6px;padding:0 6px 16px}:is(#acts,#sacts) button{width:44px;height:44px}:is(#acts,#sacts) button.big{width:58px;height:58px}}
 /* Watchlist: kaart blijft even liggen met een duidelijke bevestiging */
 .saved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:60px;background:#000000a6;font-size:27px;font-weight:500;animation:in .1s ease-out}
 .saved svg{width:112px;height:112px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pop .24s cubic-bezier(.2,1.5,.5,1)}
@@ -114,14 +114,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 /* Sterren en hartjes */
 #rmode{flex:none;width:44px;padding:0;display:grid;place-items:center}#rmode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#rmode[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--onink)}#rmode[aria-pressed=true] svg{fill:currentColor}
 /* Geen kaart: alleen Terug, onderaan */
-#stage:has(.empty) #acts{bottom:0!important}#stage:has(.empty) #acts [data-a]{display:none}
+.podium:has(.empty) :is(#acts,#sacts){bottom:0!important}.podium:has(.empty) :is(#acts,#sacts) [data-a]{display:none}
 /* Opnieuw langs geziene films: alleen Terug, Overslaan en Sterren */
 #acts svg.r{display:none}.redo #acts svg.r{display:block}.redo #acts button:has(.r) svg:not(.r),.redo #acts [data-a=watch],.redo #acts [data-a=skip]{display:none}.redo #acts [data-a=seen] svg{fill:currentColor}
 #rtip{position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
 .stars{display:flex;touch-action:pan-y}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
 .heart{width:44px}.heart svg{width:25px;height:25px}.heart[aria-pressed=true] svg{fill:var(--heart)}.give{display:flex;align-items:center;margin:0 0 16px -4px}
-#rate{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0009;animation:in .12s ease-out}
-#rate>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;outline:0;animation:up .18s ease-out}
+#rate,#sprog{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0009;animation:in .12s ease-out}
+#rate>div,#sprog>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;outline:0;animation:up .18s ease-out}
 #rwhat{display:flex;align-items:center;gap:14px}#rwhat .pic,#rlist .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#rwhat h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;overflow-wrap:anywhere}#rwhat p{margin:2px 0 0;color:var(--dim);font-size:14px}
 #rate .stars{justify-content:center;margin:12px 0 4px}#rate .half-uitleg{margin:0 0 12px;text-align:center}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
 #rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rate .heart{width:auto;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--edge);border-radius:8px}#rate .heart[aria-pressed=true]{border-color:var(--heart)}
@@ -139,7 +139,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #tbox .tick{margin-top:8px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
 @media(max-height:620px){:root{--nav:50px}}
 @media(max-height:560px){.txt h2{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}#tspot{transition:none}}
+@media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div,#sprog,#sprog>div{animation:none}#tspot{transition:none}}
 .bg,svg.l{display:none}
 .looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}#account .looks button{margin:0;padding:10px 10px 12px;border:1.5px solid var(--edge);border-radius:10px;font-size:15px}#account .looks [aria-pressed=true]{border:3px solid var(--red);padding:8.5px 8.5px 10.5px}
 .looks svg{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:6px}
@@ -173,22 +173,31 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb .card.fly{transition:transform .28s ease-in,background-color .12s}.lb .card.home{transition:transform .2s ease-out,background-color .12s}
 .lb .stamp{z-index:2;border-radius:4px;background:#ff9010;color:#14181c;font-weight:800}.lb .stamp.seen{background:#00e054;color:#14181c}.lb .stamp.watch{background:#40bcf4}.lb .stamp.skip{background:#cde}
 .lb .saved{z-index:2;background:#14181cd9;color:#fff;font-weight:700}.lb .saved svg.l{fill:none;stroke:#40bcf4}
-.lb #acts{bottom:calc(max(0px,100cqh - 186cqw) + 10px);width:calc(min(100cqw,72cqh) - 20px);height:86px;padding:0 4px;gap:0;background:#456;border-radius:4px;justify-content:space-around;pointer-events:auto}
-.lb #acts button,.lb #acts button.big{width:auto;flex:1 1 0;height:86px;border-radius:0;background:none!important;box-shadow:none!important;align-content:center;gap:7px;color:#abc}
-.lb #acts button::after{content:attr(data-l);font-size:12.5px;line-height:1;color:#cde;white-space:nowrap}
-.lb #acts svg,.lb #acts .big svg{width:32px;height:32px}.lb #acts #undo svg,.lb #acts [data-a=skip] svg{width:25px;height:32px}
+.lb :is(#acts,#sacts){bottom:calc(max(0px,100cqh - 186cqw) + 10px);width:calc(min(100cqw,72cqh) - 20px);height:86px;padding:0 4px;gap:0;background:#456;border-radius:4px;justify-content:space-around;pointer-events:auto}
+.lb :is(#acts,#sacts) button,.lb :is(#acts,#sacts) button.big{width:auto;flex:1 1 0;height:86px;border-radius:0;background:none!important;box-shadow:none!important;align-content:center;gap:7px;color:#abc}
+.lb :is(#acts,#sacts) button::after{content:attr(data-l);font-size:12.5px;line-height:1;color:#cde;white-space:nowrap}
+.lb :is(#acts,#sacts) svg,.lb :is(#acts,#sacts) .big svg{width:32px;height:32px}.lb :is(#acts,#sacts) :is(#undo,#sundo) svg,.lb :is(#acts,#sacts) [data-a=skip] svg{width:25px;height:32px}
 .lb svg.l{display:block}.lb svg.t{display:none}
-.lb #acts [data-a=seen] svg{color:#00e054;fill:#00e054;stroke:none}.lb #acts [data-a=watch] svg{color:#40bcf4}.lb #acts [data-a=no] svg{color:#ff9010;stroke-width:2.6}
+.lb :is(#acts,#sacts) [data-a=seen] svg{color:#00e054;fill:#00e054;stroke:none}.lb :is(#acts,#sacts) [data-a=watch] svg{color:#40bcf4}.lb :is(#acts,#sacts) [data-a=no] svg{color:#ff9010;stroke-width:2.6}
 .lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
-.lb #info:not([hidden])~#acts{padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
+.lb #info:not([hidden])~:is(#acts,#sacts){padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
 @media(max-height:620px){.lb .txt h2{font-size:21px}}
-@media(max-width:350px),(max-height:620px){.lb #acts button::after{font-size:11px}}
+@media(max-width:350px),(max-height:620px){.lb :is(#acts,#sacts) button::after{font-size:11px}}
 @media(max-width:350px){.lb .top .pill,.lb header .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}header{gap:6px;padding-left:12px}header .pill{padding:0 10px;font-size:14px}#rmode{width:40px}}
+/* Series: eigen scherm met swipen en Mijn series */
+#series:not([hidden]){display:flex;flex-direction:column;overflow:hidden;padding-left:0;padding-right:0;padding-bottom:0}#series>div{width:100%;margin:0 auto}
+#series>.kop{flex:none;padding:0 16px}#series>#sswipe{overflow-x:clip;flex:1;min-height:0;max-width:none;display:flex;padding:8px}#series>#smine{flex:1;min-height:0;max-width:none;overflow:auto;padding:0 16px 24px}#smine>div{max-width:620px;margin:auto}#sload:empty{display:none}#sload{color:var(--dim);padding:24px 0;text-align:center;margin:0}
+#srows{list-style:none;margin:0;padding:0}#srows li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}#srows .open{flex:1;display:flex;align-items:center;gap:14px;padding:10px 0;text-align:left;line-height:1.3}#srows .open>span:last-child{flex:1}#srows .pic,#swhat .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#srows b,#srows small{display:block;overflow-wrap:anywhere}#srows small{color:var(--dim);font-size:14px}
+.balk{display:block;height:5px;margin-top:7px;border-radius:3px;background:var(--hole);overflow:hidden}.balk i{display:block;height:100%;background:var(--red)}#srows .plus{flex:none;min-width:56px;border-radius:8px;padding:0 12px;background:var(--btn);color:var(--btnink);font-weight:500}
+#swhat{display:flex;align-items:center;gap:14px}#swhat h2{font-size:20px;line-height:1.2;overflow-wrap:anywhere}#swhat p{margin:2px 0 0;color:var(--dim);font-size:14px}#sprog>div{max-height:100%;overflow:auto}#sask h3{margin:16px 0 10px}#sgo{width:100%}
+.ver select{width:100%;height:46px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;padding:0 10px}.stap{display:flex;align-items:center;gap:10px;margin:10px 0}.stap span{flex:1;text-align:center}.stap button{flex:none;width:52px;height:46px;border:1px solid var(--edge);border-radius:8px;font-size:22px}.ver input{display:block;width:100%;height:32px;margin:0 0 10px;accent-color:var(--red)}.ver .meta{color:var(--dim);font-size:14px;margin:12px 0}
+.skop{display:flex;gap:16px;align-items:flex-end;margin:8px 0 18px}.skop .pic{position:relative;flex:none;left:0;translate:none;width:min(38%,150px);border-radius:6px}.skop h2{font-size:26px;line-height:1.14;overflow-wrap:anywhere}.skop p{margin:6px 0 0;color:var(--dim)}#sinfo .tags{margin-top:18px}#sinfo ul{list-style:none;margin:0;padding:0}#sinfo li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}#sinfo li small{color:var(--dim);font-size:14px;text-align:right}
+@media(max-width:380px){#nav button{font-size:11px}}
 </style></head><body>
 <header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
-<main><div id="stage"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
+<main><div id="stage" class="podium"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
  <div id="info" role="dialog" aria-label="Over deze film" tabindex="-1" hidden></div>
  <div id="acts">
   <button id="undo" disabled aria-label="Ongedaan maken" title="Ongedaan maken (Backspace)" data-l="Terug"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
@@ -200,6 +209,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></main>
 <nav id="nav" aria-label="Menu">
  <button id="swipe" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.500" width="12" height="17" rx="2"/><path d="M5 6.500 3.600 7a1.500 1.500 0 0 0-.9 1.900l3.300 9.300"/></svg>Swipen</button>
+ <button id="ser"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12.500" rx="2"/><path d="m8 2.800 4 4.200 4-4.200"/></svg>Series</button>
  <button id="pal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M15.500 4.700a3.600 3.600 0 0 1 0 6.600M18 14.600c2 .8 3.200 2.600 3.500 5.400"/></svg>Vrienden</button>
  <button id="open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9.300h5M3 14.700h5M16 9.300h5M16 14.700h5"/></svg>Mijn films</button>
  <button id="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Instellingen</button>
@@ -270,6 +280,21 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <input id="dq" type="search" placeholder="Zoek een regisseur" aria-label="Zoek een regisseur" autocomplete="off" spellcheck="false">
  <ul id="dirs" class="hits"></ul>
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
+</div></section>
+<section id="series" class="sheet page" hidden aria-label="Series">
+ <div class="kop"><div class="top"><h2>Series</h2><button id="sclose" class="pill">Sluiten</button></div>
+  <div class="tabs"><button data-st="swipe" aria-pressed="true">Swipen</button><button data-st="mine" aria-pressed="false">Mijn series</button></div><p id="sload" role="status"></p></div>
+ <div id="sswipe" hidden><div id="sstage" class="podium"></div></div>
+ <div id="smine" hidden><div>
+  <div class="tools"><input id="sq" type="search" placeholder="Zoek in alle series" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false"></div>
+  <div class="tabs" style="margin-bottom:12px"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
+  <button id="skastknop" class="kastje" hidden><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h12v30H8z"/><path fill="#b8412c" d="M21 8h17v30H21z"/><path fill="#d9573f" d="M39 8h9v30h-9z"/><path fill="#40bcf4" d="M56 8h22v30H56z"/><path fill="#2a9bd0" d="M79 8h22v30H79z"/></svg><span>Bekijk je seriekast</span></button><p id="skastmsg" role="status" style="margin:0"></p>
+  <ul id="srows"></ul><div id="sgrid" class="grid"></div><p id="snone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
+  <button id="simp" class="alt" style="margin-top:20px">Series importeren van IMDb</button>
+ </div></div>
+</section>
+<section id="sdetail" class="sheet page" hidden aria-label="Over deze serie"><div>
+ <div class="top"><span></span><button id="sdclose" class="pill">Terug</button></div><div id="sinfo"></div>
 </div></section>
 <section id="list" class="sheet page" hidden aria-label="Mijn films"><div>
  <div class="top"><h2>Mijn films</h2><button id="close" class="pill">Sluiten</button></div>
@@ -409,6 +434,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <div id="rate" hidden><div role="dialog" aria-modal="true" aria-label="Wat vond je ervan?" tabindex="-1">
  <div id="rwhat"></div><div id="rstars"></div><div id="rbtns"><button id="rgo" class="main">Overslaan</button></div>
 </div></div>
+<div id="sprog" hidden><div role="dialog" aria-modal="true" aria-label="Hoe ver ben je?" tabindex="-1"><div id="sask"></div><button id="sgo" class="main">Klaar</button></div></div>
 <div id="tour" hidden><div id="tspot"></div><div id="tbox" role="dialog" aria-modal="true" aria-labelledby="th" aria-describedby="tp" tabindex="-1">
  <div class="top"><h2 id="th"></h2><button id="tend" aria-label="Rondleiding sluiten" title="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
  <p id="tp" aria-live="polite"></p><div id="tstars" aria-hidden="true" hidden></div>
@@ -621,7 +647,7 @@ function draw() {
     if (n != null) top.before(card(n, true));
   }
   $('#undo').disabled = !hist.length;
-  document.querySelectorAll('[data-a]').forEach((b) => (b.disabled = i == null));
+  document.querySelectorAll('#acts [data-a]').forEach((b) => (b.disabled = i == null));
   next.forEach(preload);
   const n2 = Q.g.length + Q.e.length + Q.d.length;
   $('#filter').textContent = n2 ? `Filter (${n2})` : 'Filter'; $('#filter').classList.toggle('on', n2 > 0);
@@ -792,20 +818,21 @@ const num = (n) => (Math.floor(n) || '') + (n % 1 ? '½' : '');
 function rate(f, n, h) { S.r[f.id] = [n, Math.max(Date.now(), (S.r[f.id]?.[1] || 0) + 1), h ? 1 : 0]; save(); }
 // Vijf sterren en een hartje. Nog een keer op dezelfde ster maakt er een halve van, en daarna weg. Vegen over de sterren gaat per halve.
 const HALF = 'Voor een halve ster tik je nog een keer op dezelfde ster, of veeg je over de sterren.';
-function giver(f, done) {
-  const row = el('div', 'stars'), heart = el('button', 'heart'), change = (n, h) => { rate(f, n, h); paint(); done?.(); };
+// get en set: waar de sterren staan. Series (series.js) hebben hun eigen plek.
+function giver(f, done, get = (g) => rated(g.id), set = rate) {
+  const row = el('div', 'stars'), heart = el('button', 'heart'), change = (n, h) => { set(f, n, h); paint(); done?.(); };
   row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Sterren voor ' + f.t);
   for (let k = 1; k < 6; k++) {
     const b = el('button');
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}"/><path class="on" d="${STAR}"/></svg>`;
-    b.onclick = () => { const [n, h] = rated(f.id); change(n === k ? k - .5 : n === k - .5 ? 0 : k, h); };
+    b.onclick = () => { const [n, h] = get(f); change(n === k ? k - .5 : n === k - .5 ? 0 : k, h); };
     row.append(b);
   }
   heart.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>`;
   heart.setAttribute('aria-label', 'Favoriet'); heart.title = 'Favoriet';
-  heart.onclick = () => { const [n, h] = rated(f.id); change(n, !h); };
+  heart.onclick = () => { const [n, h] = get(f); change(n, !h); };
   const paint = (m) => {
-    const [n0, h] = rated(f.id), n = m ?? n0;
+    const [n0, h] = get(f), n = m ?? n0;
     [...row.children].forEach((b, k) => {
       const v = n === k + .5 ? n : k + 1;
       b.className = n >= k + 1 ? 'full' : n > k ? 'half' : ''; b.setAttribute('aria-pressed', n === v); b.setAttribute('aria-label', num(v) + (v > 1 ? ' sterren' : ' ster'));
@@ -821,7 +848,7 @@ function giver(f, done) {
     if (drag === null) { if (Math.abs(e.clientX - from) < 10) return; row.setPointerCapture(e.pointerId); }
     paint(drag = at(e.clientX));
   };
-  row.onpointerup = () => { if (drag !== null) { dragged = true; setTimeout(() => (dragged = false)); change(drag, rated(f.id)[1]); } from = drag = null; };
+  row.onpointerup = () => { if (drag !== null) { dragged = true; setTimeout(() => (dragged = false)); change(drag, get(f)[1]); } from = drag = null; };
   row.onpointercancel = () => { from = drag = null; paint(); };
   row.onpointerleave = () => { if (drag === null) from = null; };
   row.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
@@ -876,7 +903,7 @@ function save() {
   if (lost && !doc) note('Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.');
   dirty = true; clearTimeout(timer); timer = setTimeout(push, 900);
 }
-function localOnly() { doc = lbdoc = vdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
+function localOnly() { doc = lbdoc = vdoc = sdoc = null; note(lost ? 'Bewaren lukt niet in deze browser. Haal je lijst op voordat je sluit.' : ''); }
 async function push() {
   if (!doc || !ready || busy || !dirty) return;
   busy = true; dirty = false;
@@ -919,7 +946,7 @@ function startTest() {
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
   S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] };
-  deck = []; hist = []; later.clear();
+  deck = []; hist = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {});
   $('#list').hidden = $('#export').hidden = true; $('#testbar').hidden = $('#welcome').hidden = false; document.body.classList.add('test');
   $('#lbsteps').hidden = true; $('#haslb').setAttribute('aria-expanded', false); $('#welcome').scrollTop = 0; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = ''));
   rebuild(); draw(); $('#nolb').focus();
@@ -928,7 +955,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear();
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -945,6 +972,7 @@ const TOUR = [
   ['#acts', 'Swipe door de films', 'Veeg de poster naar rechts als je de film hebt gezien, naar links als dat niet zo is, en omhoog voor je watchlist. Deze knoppen doen hetzelfde. Tik op de poster voor meer over de film.'],
   ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je dan tot 5 sterren, ook halve, en een hartje voor je favorieten.'],
   ['#filter', 'Filter', 'Kies een genre, periode of regisseur, of zoek een film op titel.'],
+  ['#ser', 'Series', 'Series staan los van de films. Swipe ze hier en houd bij tot welke aflevering je bent.'],
   ['#pal', 'Vrienden', 'Voeg vrienden toe en kijk welke films zij hebben gezien.'],
   ['#open', 'Mijn films', 'Hier vind je alles terug wat je hebt geswiped. Met Swipen, links onderin, ga je weer verder. We kijken even binnen.'],
   ['#lead', 'Letterboxd en andere sites', 'Zet je films in één keer op Letterboxd. Met de knop eronder haal je films van IMDb of een andere site hierheen.', 1],
@@ -1180,8 +1208,18 @@ function openAcc(login) {
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
 // ---------- Balk onderin ----------
-const TABS = { pal: ['#friends', '#buddy', '#people'], open: ['#list', '#rater', '#export'], acc: ['#account'] };
-const closePages = () => { closeInfo(); for (const x of Object.values(TABS).flat()) $(x).hidden = true; };
+// Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
+let seriesLoad = null, sdoc = null;
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, importing: openImport })).catch((e) => { seriesLoad = null; throw e; }));
+async function openSeries() {
+  closePages(); $('#series').hidden = false; $('#sclose').focus({ preventScroll: true });
+  if (!seriesLoad) $('#sload').textContent = 'Series laden…';
+  try { const s = await loadSeries(); $('#sload').textContent = ''; if (!$('#series').hidden) s.open(); }
+  catch { $('#sload').textContent = 'De series laden niet. Controleer je verbinding en probeer het opnieuw.'; }
+}
+$('#sclose').onclick = () => { $('#series').hidden = true; $('#ser').focus(); };
+const TABS = { ser: ['#series', '#sdetail'],  pal: ['#friends', '#buddy', '#people'], open: ['#list', '#rater', '#export'], acc: ['#account'] };
+const closePages = () => { closeInfo(); $('#sprog').hidden = true; for (const x of Object.values(TABS).flat()) $(x).hidden = true; };
 // Nog een keer op dezelfde knop: van een scherm daaronder terug naar het begin, en vanaf het begin terug naar het swipen.
 function navTab(k, show, close) {
   $('#' + k).onclick = () => { if (holding) return; const [root, ...sub] = TABS[k]; if (!$(root).hidden && sub.every((x) => $(x).hidden)) $(close).click(); else show(); };
@@ -1193,7 +1231,7 @@ function paintNav() {
 }
 { const o = new MutationObserver(paintNav); document.querySelectorAll('.sheet').forEach((e) => o.observe(e, { attributeFilter: ['hidden'] })); }
 $('#swipe').onclick = () => { if (!holding) closePages(); };
-navTab('pal', openFriends, '#pclose'); navTab('open', openList, '#close'); navTab('acc', () => openAcc(), '#aclose');
+navTab('ser', openSeries, '#sclose'); navTab('pal', openFriends, '#pclose'); navTab('open', openList, '#close'); navTab('acc', () => openAcc(), '#aclose');
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
@@ -1233,8 +1271,9 @@ $('#alogout').onclick = async (e) => {
   try {
     clearTimeout(timer);
     await doc.set(JSON.parse(JSON.stringify(S))); if (L.t) await lbdoc.set(L); await vdoc.set(V);
+    if (store('gezien-series')) await (await loadSeries()).flush();
     await rpc('logout', { token: A.token });
-    for (const k of [KEY, 'gezien-lb', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
+    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
   } catch { say('Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.'); b.disabled = false; }
@@ -1287,7 +1326,7 @@ async function connect() {
   if (id == null) { clearTimeout(slow); return greet(); }
   // Ieder zijn eigen opslag: de eigenaar onder swipes/, anderen in hun privégedeelte.
   const root = id === '' ? 'swipes' : 'data/users/' + id;
-  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd'); vdoc = db.doc(root + '/vrienden');
+  doc = db.doc(root + '/main'); lbdoc = db.doc(root + '/letterboxd'); vdoc = db.doc(root + '/vrienden'); sdoc = db.doc(root + '/series');
   vdoc.onSnapshot((s) => { if (!s.metadata.fromCache) gotV(s.exists ? s.data() : null); }, () => (vdoc = null));
   let got = 0;
   const one = (s) => { if (!s.metadata.fromCache && ++got === 2) { clearTimeout(slow); greet(); } };
@@ -1303,7 +1342,7 @@ const lbTitle = (f) => (f.n === 'nl' && f.o) || f.t;
 const vers = () => (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified));
 async function readExport(list) {
   const { lees, parseCsv } = await import('./importeer.js' + vers()).catch(() => { throw new Error('Het inlezen laadt niet. Controleer je verbinding en probeer het opnieuw.'); });
-  const x = await lees(await Promise.all([...list].map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }))), films, VERHUISD);
+  const x = await lees(await Promise.all([...list].map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }))), films, VERHUISD, async () => (await loadSeries()).list);
   if (x.lb) {
     // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
     const t = Math.max(Date.now(), L.t + 1), kept = [...L.s, ...L.w].filter(over), { s, w, n } = x.lb;
@@ -1325,17 +1364,20 @@ async function readExport(list) {
     }
     save();
   }
+  if (x.series?.found) (await loadSeries()).take(x.series);
   deck = []; hist = []; refresh();
   // Uit profile.csv alleen de gebruikersnaam; de rest (zoals het e-mailadres) blijft ongebruikt.
   const [h = [], row = []] = parseCsv(x.profile || ''), name = lbName(row[h.indexOf('Username')]);
   if (name && !test && !globalThis.claude?.use) { try { localStorage.setItem('gezien-lbnaam', name); } catch {} if (A) await linkLb(); }
   const telt = (n) => n + (n === 1 ? ' film' : ' films');
-  return `Ingelezen${x.site && ' van ' + x.site}: ${telt(x.found)}${x.r.size ? `, waarvan ${x.r.size} met sterren` : ''}.${x.missed ? ` ${telt(x.missed)} ${x.missed === 1 ? 'staat' : 'staan'} niet in Tinderboxd.` : ''}`;
+  const z = x.series, reeks = !z ? '' : z.error ? ' De series laden nu niet. Probeer het later opnieuw.' : `${z.found ? ` ${z.found} ${z.found === 1 ? 'serie staat' : 'series staan'} nu bij Series. Kies daar hoe ver je bent.` : ''}${z.missed ? ` ${z.missed} ${z.missed === 1 ? 'serie staat' : 'series staan'} niet in Tinderboxd.` : ''}`;
+  if (z && !x.n) return `Ingelezen van IMDb.${reeks}`;
+  return `Ingelezen${x.site && ' van ' + x.site}: ${telt(x.found)}${x.r.size ? `, waarvan ${x.r.size} met sterren` : ''}.${x.missed ? ` ${telt(x.missed)} ${x.missed === 1 ? 'staat' : 'staan'} niet in Tinderboxd.` : ''}${reeks}`;
 }
 // Uitleg per site: naam, link, tekst op de knop, wat je daar doet, en wat erbij hoort te staan.
 const SITES = [
   ['Letterboxd', 'https://letterboxd.com/settings/data/', 'Inloggen bij Letterboxd', 'Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.', 'Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.'],
-  ['IMDb', 'https://www.imdb.com/list/ratings/', 'Open je ratings op IMDb', 'Log in en kies <b>Export</b>. Download het bestand zodra het klaarstaat en kom hier terug. Je watchlist exporteer je op dezelfde manier vanaf je watchlist.', 'Exporteren kan alleen op de website van IMDb, niet in de app. Je kunt beide bestanden tegelijk kiezen.'],
+  ['IMDb', 'https://www.imdb.com/list/ratings/', 'Open je ratings op IMDb', 'Log in en kies <b>Export</b>. Download het bestand zodra het klaarstaat en kom hier terug. Je watchlist exporteer je op dezelfde manier vanaf je watchlist. Je series komen mee en staan daarna bij <b>Series</b>.', 'Exporteren kan alleen op de website van IMDb, niet in de app. Je kunt beide bestanden tegelijk kiezen.'],
   ['MovieMeter', 'https://www.moviemeter.nl/my/export', 'Open je export op MovieMeter', 'Vraag daar je stemmen op. Je krijgt een bericht als het bestand klaarstaat, soms pas de volgende dag.', ''],
   ['Trakt', 'https://trakt.tv/settings/data', 'Open je export op Trakt', 'Kies <b>Export now</b>. Je krijgt een mail met een zipbestand. Kom daarna hier terug.', 'Series slaan we over.'],
   ['Andere site', '', '', 'Kies een csv-bestand met per film een titel en een jaartal. Staat er ook een cijfer bij, dan nemen we dat over als sterren. Bestanden van MovieLens en Simkl werken ook.', ''],
@@ -1359,8 +1401,9 @@ document.querySelectorAll('.imp').forEach((box) => {
   box.append(pick, body, file, msg, small); show(0);
 });
 let from = null;
-$('#haal').onclick = $('#haal2').onclick = (e) => { from = e.currentTarget; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = '')); $('#import').hidden = false; $('#import').scrollTop = 0; $('#mclose').focus(); };
-$('#mclose').onclick = () => { $('#import').hidden = true; if (!$('#list').hidden) list(); from?.focus(); };
+function openImport(b) { from = b; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = '')); $('#import').hidden = false; $('#import').scrollTop = 0; $('#mclose').focus(); }
+$('#haal').onclick = $('#haal2').onclick = (e) => openImport(e.currentTarget);
+$('#mclose').onclick = () => { $('#import').hidden = true; if (!$('#list').hidden) list(); if (!$('#series').hidden) seriesLoad?.then((s) => s.refresh(), () => {}); from?.focus(); };
 document.querySelectorAll('[data-zip]').forEach((i) => (i.onchange = async () => {
   const say = (t) => document.querySelectorAll('.imsg').forEach((e) => (e.textContent = t)), f = i.files;
   if (!f.length) return;
@@ -1912,7 +1955,7 @@ $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
 $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
 $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').focus(); };
 $('#undo').onclick = undo;
-document.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
+document.querySelectorAll('#acts [data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
   // Backspace is 'terug': sluit wat open staat, of haalt je laatste swipe terug. Niet terwijl je typt.
   const back = e.key === 'Backspace' && !e.target.closest?.('input,textarea');
@@ -1930,6 +1973,7 @@ addEventListener('keydown', (e) => {
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
   if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
+  if (!$('#series').hidden) { if (seriesLoad && !$('#sload').textContent) seriesLoad.then((s) => s.key(e, esc, back), () => {}); else if (esc) $('#sclose').click(); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
   if (!$('#rate').hidden) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;

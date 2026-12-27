@@ -10,6 +10,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Niet doen
 - `films.json` nooit herschikken of films eruit halen: vriendenlinks, posterbladen, `info.json` en `kast.json` gaan op volgorde. Alleen achteraan toevoegen (`tools/toevoegen.mjs`) of op dezelfde plek vervangen (`tools/vervangen.mjs`, en het paar in `VERHUISD` in `index.html` zetten).
+- `series.json` ook nooit herschikken: de posters in `s/` gaan op volgorde. Sterren van series staan apart, want TMDB-nummers van films en series overlappen.
 - Deze repository is openbaar: geen tokens, exports, swipes of andere persoonlijke gegevens. De Supabase-sleutel in `index.html` is openbaar en mag er staan.
 - De database bevat echte accounts. Test tegen een lokale Postgres en kijk in de echte database hooguit naar aantallen.
 - Letterboxd weigert geautomatiseerd verkeer. Omzeil dat niet.
