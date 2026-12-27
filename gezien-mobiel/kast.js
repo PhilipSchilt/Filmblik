@@ -7,19 +7,19 @@ const RANKS = [[0, 'Lege kast'], [1, 'Eerste plankje'], [50, 'Filmkast'], [200, 
 const AUTEURS = new Set(['Quentin Tarantino', 'Christopher Nolan', 'Martin Scorsese', 'David Fincher', 'Wes Anderson', 'Stanley Kubrick', 'Alfred Hitchcock', 'David Lynch', 'Paul Thomas Anderson', 'Joel & Ethan Coen', 'Denis Villeneuve', 'Darren Aronofsky', 'Yorgos Lanthimos', 'Edgar Wright', 'Guy Ritchie', 'M. Night Shyamalan', 'Pedro Almodóvar', 'Woody Allen', 'Tim Burton', 'Akira Kurosawa', 'Ingmar Bergman', 'Lars von Trier', 'Wong Kar-Wai']);
 // De ontwerpen, te kiezen onder Instellingen (localStorage 'gezien-kast'). Alle verschillen staan hier, zodat de film- en de seriekast vanzelf hetzelfde zijn.
 const LOOKS = {
-  wit: { wall: [[0, '#eef0f1'], [1, '#dfe3e5']], skirt: '#c3c9cd', floor: ['#c9cfd2', '#b3babe'], post: ['#ffffff', '#dfe3e6', '#c4cace'], slot: '#8f979c', back: [[0, '#cfd5d8'], [.2, '#e3e7e9'], [1, '#edf0f1']], deck: ['#c9cfd2', '#f6f7f8'], rail: [[0, '#ffffff'], [.12, '#eceeef'], [.85, '#d9dde0'], [1, '#a9b0b5']], base: ['#e9ecee', '#c6ccd0'],
+  wit: { name: 'Filmhuis', wall: [[0, '#eef0f1'], [1, '#dfe3e5']], skirt: '#c3c9cd', floor: ['#c9cfd2', '#b3babe'], post: ['#ffffff', '#dfe3e6', '#c4cace'], slot: '#8f979c', back: [[0, '#cfd5d8'], [.2, '#e3e7e9'], [1, '#edf0f1']], deck: ['#c9cfd2', '#f6f7f8'], rail: [[0, '#ffffff'], [.12, '#eceeef'], [.85, '#d9dde0'], [1, '#a9b0b5']], base: ['#e9ecee', '#c6ccd0'],
     sign: '#111111', ink: '#ffffff', num: '#f6bd00', off: '#8b9297', offInk: '#ffffff', tag: '#ffffff', tagInk: '#111111', tagLine: '#aab1b6', head: '#f6bd00', headInk: '#111111', headDim: '#111111', ghost: '#4a545b', drop: '#5a656c' },
-  jaren: { wall: [[0, '#21409a'], [1, '#1b3583']], skirt: '#ffcb1f', floor: ['#20306b', '#182553'], post: ['#3f63c9', '#2b4db1', '#1d378a'], slot: '#10235f', back: [[0, '#d3c8ae'], [.2, '#e9e0ca'], [1, '#efe7d4']], slat: ['#a99d82', '#fffaf0'], deck: ['#cfc4a8', '#fbf6ea'], rail: [[0, '#5a7be0'], [.12, '#2f53bd'], [.85, '#2747a6'], [1, '#162c72']], base: ['#2b4db1', '#1d378a'],
+  jaren: { name: 'Jaren 90', wall: [[0, '#21409a'], [1, '#1b3583']], skirt: '#ffcb1f', floor: ['#20306b', '#182553'], post: ['#3f63c9', '#2b4db1', '#1d378a'], slot: '#10235f', back: [[0, '#d3c8ae'], [.2, '#e9e0ca'], [1, '#efe7d4']], slat: ['#a99d82', '#fffaf0'], deck: ['#cfc4a8', '#fbf6ea'], rail: [[0, '#5a7be0'], [.12, '#2f53bd'], [.85, '#2747a6'], [1, '#162c72']], base: ['#2b4db1', '#1d378a'],
     sign: '#ffcb1f', ink: '#1b3583', num: '#c8261c', off: '#c9bb8d', offInk: '#54606f', tag: '#ffffff', tagInk: '#1b2f73', tagLine: '#c8261c', head: '#1b3583', headInk: '#ffcb1f', headDim: '#ffffff', edge: '#ffcb1f', slant: 'italic ', carpet: true, ghost: '#3e4a66', drop: '#4b3f22' },
-  avond: { wall: [[0, '#1b1e21'], [1, '#24282b']], skirt: '#0d0f10', floor: ['#17191b', '#0c0d0e'], post: ['#3a4046', '#23272b', '#131618'], slot: '#07080a', back: [[0, '#8b8371'], [.1, '#5b5850'], [.45, '#383b3d'], [1, '#2a2e31']], deck: ['#1a1d1f', '#4a5056'], rail: [[0, '#5b636a'], [.1, '#2a2f33'], [.85, '#1d2124'], [1, '#07080a']], base: ['#24282c', '#121416'],
+  avond: { name: 'Avond', wall: [[0, '#1b1e21'], [1, '#24282b']], skirt: '#0d0f10', floor: ['#17191b', '#0c0d0e'], post: ['#3a4046', '#23272b', '#131618'], slot: '#07080a', back: [[0, '#8b8371'], [.1, '#5b5850'], [.45, '#383b3d'], [1, '#2a2e31']], deck: ['#1a1d1f', '#4a5056'], rail: [[0, '#5b636a'], [.1, '#2a2f33'], [.85, '#1d2124'], [1, '#07080a']], base: ['#24282c', '#121416'],
     sign: '#fff6de', ink: '#141414', num: '#141414', off: '#59594f', offInk: '#d2d0c4', glow: true, tag: '#111315', tagInk: '#f6bd00', tagLine: '#4a5056', head: '#fffaf0', headInk: '#141414', headDim: '#a5281b', letters: true, ghost: '#f1efe8', drop: '#000000' },
   // De houten kast van vroeger. Hoe die eruitziet, staat in huiskamer.js.
-  huiskamer: { file: 'huiskamer.js', pitch: 238, back: [0, 0, [1, '#2a1d14']], ghost: '#f3e6d2', tagInk: '#f0dcae', tagBold: 500, drop: '#0c0603' },
+  huiskamer: { name: 'Huiskamer', file: 'huiskamer.js', pitch: 238, back: [0, 0, [1, '#2a1d14']], ghost: '#f3e6d2', tagInk: '#f0dcae', tagBold: 500, drop: '#0c0603' },
 };
 const CSS = `
 #kast{position:fixed;inset:0;z-index:9;background:#111;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #kast canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-3px}
-#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt{flex-wrap:wrap;gap:8px}#kast .kt div{display:flex;gap:8px}#kast select{pointer-events:auto;min-height:44px;max-width:170px;padding:0 10px;border:1px solid #aab1b6;border-radius:6px;background:#fff;color:#111;font:600 15px/1.2 inherit;font-family:inherit}
+#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt{flex-wrap:wrap;gap:8px}#kast .kt div{display:flex;gap:8px;min-width:0}#kast .kt select{min-width:0}#kast select{pointer-events:auto;min-height:44px;max-width:170px;padding:0 10px;border:1px solid #aab1b6;border-radius:6px;background:#fff;color:#111;font:600 15px/1.2 inherit;font-family:inherit}
 #kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #aab1b6;background:#fff;color:#111;font-weight:600;font-size:15px}#kast .kt button{padding:0 13px}#kast button:active{background:#111;color:#fff}
 #kast .kb{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;color:#fff}
 #kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#111e;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
@@ -50,17 +50,22 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const colors = X ? '' : await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const lines = X ? { namen: {}, wereld: {}, studio: {}, nl: [] } : await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
   await X?.load();
+  // K is het gekozen ontwerp. Je kunt het in de kast zelf wisselen, dus alles wat ervan afhangt staat in dress() en build().
+  let K, PITCH, oud, huis;
+  async function dress(name) {
+    const k = Object.hasOwn(LOOKS, name ?? '') ? LOOKS[name] : LOOKS.wit, m = k.file && (await import('./' + k.file + new URL(import.meta.url).search)); // met dezelfde ?v= als dit bestand
+    await m?.laad(); K = k; PITCH = k.pitch || 264; oud = m;
+  }
   let kind0; try { kind0 = localStorage.getItem('gezien-kast'); } catch {}
-  // Het extra bestand krijgt dezelfde ?v= als dit bestand.
-  const K = Object.hasOwn(LOOKS, kind0 ?? '') ? LOOKS[kind0] : LOOKS.wit, PITCH = K.pitch || 264, oud = K.file && (await import('./' + K.file + new URL(import.meta.url).search));
-  await oud?.laad();
+  try { await dress(kind0); } catch { await dress('wit'); }
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div'), left = el('div'), sort = el('select');
+  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div'), left = el('div'), sort = el('select'), looks = el('select'), css = el('style');
   root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', (X ? 'Seriekast' : 'Filmkast') + (who ? ' van ' + who : ''));
   cv.setAttribute('role', 'img'); say.setAttribute('role', 'status'); acts.hidden = true; all.hidden = true;
   for (const [v, t] of [['', 'Per genre'], ...(X?.sorts || []), ['fav', 'Favorieten eerst'], ['stars', 'Hoogste rating']]) sort.append(Object.assign(el('option', '', t), { value: v }));
   sort.setAttribute('aria-label', 'Volgorde in de kast'); sort.hidden = !rated || !seen.length;
-  left.append(bye, sort); right.append(side, all); top.append(left, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS + (X?.css || '') + (oud?.css || '')), cv, shade, top, bar); document.body.append(root);
+  for (const k in LOOKS) looks.append(Object.assign(el('option', '', LOOKS[k].name), { value: k })); looks.setAttribute('aria-label', 'Stijl van de kast'); looks.value = Object.keys(LOOKS).find((k) => LOOKS[k] === K);
+  left.append(bye, sort); right.append(side, all, looks); top.append(left, right); side.hidden = !seen.length; bar.append(say, acts); root.append(css, cv, shade, top, bar); document.body.append(root);
   const cg = cv.getContext('2d', { alpha: false }), font = getComputedStyle(document.body).fontFamily, stop = new AbortController(), on = (o, k, f, x) => o.addEventListener(k, f, { signal: stop.signal, ...x });
 
   // ---------- Indeling: elk genre heeft een eigen kolom, met daarin de films per franchise of regisseur ----------
@@ -111,7 +116,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const bays = [];
   // Twee standen: ruggen of voorkanten.
   let front = false, step = DVD.w, wide = DVD.w, PER1 = PER;
-  let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, slow = 0;
+  let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, pad = 0, slow = 0;
   const items = [], tiles = new Map(), per = []; let base = null;
   const items0 = new Map(), know = () => { items0.clear(); for (const [f, d] of seen.map((f) => { const i = X ? f.i : at.get(f.id), c = X ? X.color(f) : colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; return [f, { f, i, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), h: (f.id * 2654435761 >>> 0) % 997 }]; })) items0.set(f, d); }; know();
   function arrange() {
@@ -152,7 +157,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
       bays.length = per.length = 0; for (const [c, r, b] of p.out) { const bi = r * cols + c; bays[bi] = b; per[bi] = b.l.map((f) => Object.assign(items0.get(f), { bi })); } break; }
     W = cols * (BAY + WOOD) + WOOD; H = TOP + rows * PITCH + WOOD + FOOT;
     box = oud ? { x: -130, y: -170, w: W + 260, h: H + 370 } : { x: -70, y: -130, w: W + 140, h: H + 310 };
-    fit = Math.min(vw / box.w, (vh - 120) / box.h);
+    pad = vw < 560 ? 44 : 0; fit = Math.min(vw / box.w, (vh - 120 - pad) / box.h); // op een telefoon staan de knoppen in twee rijen
   }
   const bayAt = (bi) => [WOOD + (bi % cols) * (BAY + WOOD), TOP + Math.floor(bi / cols) * PITCH + PITCH - 6];
   const place = (d) => { const [x, y0] = bayAt(d.bi), y = y0 - 7 - d.back, last = !X && !front && d.k === per[d.bi].length - 1 && d.k > 1 && d.k < PER - 4; return { x: x + (front ? 3 : 8) + d.x + (last ? 25 : 0), y: y - DVD.h, tilt: last ? -.13 : 0 }; };
@@ -160,14 +165,14 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   // ---------- Camera ----------
   const cam = { x: 0, y: 0, s: 1 };
   let fly = null, vx = 0, vy = 0, need = true, raf = 0, t0 = performance.now(), prev = t0, held = null;
-  const home = () => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 + 0, s: fit });
+  const home = () => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 - pad / 2 / fit, s: fit });
   const MAX = 2.6;
   const THIN = X ? 24 : DVD.w, clear = (s) => (front ? wide * s >= 44 : THIN * s >= 11); // groot genoeg om er een te pakken
   function bound(c) {
     c.s = clamp(c.s, fit, MAX);
     const hw = vw / 2 / c.s, hh = (vh - 120) / 2 / c.s;
     c.x = box.w > 2 * hw ? clamp(c.x, box.x + hw, box.x + box.w - hw) : box.x + box.w / 2;
-    c.y = box.h > 2 * hh ? clamp(c.y, box.y - (!oud && c.s > fit * 1.15 ? 60 / c.s : 0) + hh, box.y + box.h - hh) : box.y + box.h / 2;
+    c.y = box.h > 2 * hh ? clamp(c.y, box.y - (!oud && c.s > fit * 1.15 ? 60 / c.s : 0) + hh, box.y + box.h - hh) : box.y + box.h / 2 - pad / 2 / c.s;
     return c;
   }
   const go = (to, ms = 750) => { intro = false; vx = vy = 0; bound(to); if (calm) { Object.assign(cam, to); need = true; } else fly = { from: { ...cam }, to, t: performance.now(), ms }; hud(to.s); };
@@ -179,7 +184,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: oud ? -150 + (vh - 60) / 2 / s : -260 + vh / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
-    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || (!rated && !X); if (held || z === near) return;
+    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; looks.hidden = !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || (!rated && !X); if (held || z === near) return;
     near = z; say.textContent = !items.length && X ? X.empty : !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? X ? 'Tik op een doos om hem eruit te halen.' : 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.${X?.note() || ''}`;
   }
   const named = () => cv.setAttribute('aria-label', `${X ? 'Seriekast' : 'Filmkast'}${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.n ?? s.l.length}`).join(', ')); named();
@@ -202,7 +207,8 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     const b = q.createLinearGradient(0, 0, 0, 380); for (const [t, c] of [[0, '#fff5'], [.008, '#fff2'], [.016, '#0004'], [.03, '#0000'], [.8, '#0000'], [1, '#0007']]) b.addColorStop(t, c); q.fillStyle = b; q.fillRect(0, 0, 28, 380); }
   const solid = (c, x, y, w, h) => rect(c, sx(x), sy(y), w * cam.s + .4, h * cam.s + .4); // maten in de wereld
   // De houten kast tekent met dezelfde pen en camera, ook als er op een tegel wordt getekend.
-  const huis = oud?.maak({ get g() { return g; }, get vw() { return vw; }, get vh() { return vh; }, cam, sx, sy, wx, rect, fade }, { BAY, WOOD, PITCH, TOP, FOOT, font });
+  const pen = { get g() { return g; }, get vw() { return vw; }, get vh() { return vh; }, cam, sx, sy, wx, rect, fade };
+  function build() { css.textContent = CSS + (X?.css || '') + (oud?.css || ''); huis = oud?.maak(pen, { BAY, WOOD, PITCH, TOP, FOOT, font }); } build();
   function room() {
     if (huis) return huis.room(H);
     const s = cam.s, fy = sy(H); fade(-9000, -3000, 20000, H + 3000, K.wall); if (fy > vh + 200 * s) return;
@@ -289,9 +295,23 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
   }
   function again() { intro = false; fly = null; vx = vy = 0; hover = null; arrange(); layout(); Object.assign(cam, items.length ? close() : home()); near = null; hud(cam.s); need = true; }
   side.onclick = turn;
+  // Andere stijl: de kast wordt opnieuw opgebouwd, en je blijft bij dezelfde film of doos kijken.
+  looks.onchange = async () => {
+    const name = looks.value; looks.disabled = true;
+    try { await dress(name); } catch { say.textContent = 'Deze stijl laadt nu niet. Probeer het opnieuw.'; looks.value = Object.keys(LOOKS).find((k) => LOOKS[k] === K); return; } finally { looks.disabled = false; }
+    if (!root.isConnected) return;
+    if (held) putBack(true);
+    if (fly) Object.assign(cam, fly.to); intro = false; fly = null; vx = vy = 0; hover = null;
+    const far = (d) => { const p = place(d); return Math.hypot(p.x - cam.x, p.y - cam.y); };
+    const whole = cam.s <= fit * 1.15, d = whole || !items.length ? null : items.reduce((a, b) => (far(b) < far(a) ? b : a)), p = d && place(d), dx = p && cam.x - p.x, dy = p && cam.y - p.y;
+    for (const c of arts.values()) c.width = 0; arts.clear(); wide1.clear(); tools.ghost = K.ghost; build(); layout();
+    if (d) { const q = place(d); cam.x = q.x + dx; cam.y = q.y + dy; bound(cam); } else Object.assign(cam, home());
+    near = null; hud(cam.s); need = true; calmAt = performance.now() + 500;
+    try { localStorage.setItem('gezien-kast', name); } catch {} dispatchEvent(new Event('gezien-kast'));
+  };
   sort.onchange = () => {
     if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
-    if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in Mijn series.' : 'films een hartje in Mijn films.') : `Je hebt nog geen sterren gegeven. Dat kan in Mijn ${X ? 'series' : 'films'}.`;
+    if (['fav', 'stars'].includes(mode) && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef ' + (X ? 'series een hartje in de Videotheek.' : 'films een hartje in de Videotheek.') : `Je hebt nog geen sterren gegeven. Dat kan in de Videotheek.`;
   };
   // Genrebord boven de eerste plank van een genre, over de hele breedte. Van ver hoger, zodat het leesbaar blijft: dan valt het over de rand van de plank erboven.
   function card(b, x, y) {
@@ -428,7 +448,7 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() }; if (!held.pic) plain();
     const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || (navigator.onLine !== false && blobs.has(sheet(d.i)[0]) && plan()); });
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
-    root.classList.add('uit'); shade.after(shadow, e); say.textContent = X ? X.say(f) : `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = true; acts.replaceChildren();
+    root.classList.add('uit'); shade.after(shadow, e); say.textContent = X ? X.say(f) : `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = looks.hidden = true; acts.replaceChildren();
     if (rated) { const [n, h] = rated(f); if (n || h) say.textContent += ` ${'★'.repeat(n)}${n % 1 ? '½' : ''}${h ? ' ♥' : ''}`; }
     bar.querySelector('.oordeel')?.remove(); const v = verdicts?.(d.i); if (v) acts.before(v);
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
