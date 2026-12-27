@@ -278,7 +278,7 @@ export async function open({ films, seen, who, rated, at, genres, sheet, more, b
   side.onclick = turn;
   sort.onchange = () => {
     if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
-    if (mode && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef films een hartje in Mijn lijst.' : 'Je hebt nog geen sterren gegeven. Dat kan in Mijn lijst.';
+    if (mode && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = who ? `${who} heeft nog geen ${mode === 'fav' ? 'favorieten' : 'sterren gegeven'}.` : mode === 'fav' ? 'Je hebt nog geen favorieten. Geef films een hartje in Mijn films.' : 'Je hebt nog geen sterren gegeven. Dat kan in Mijn films.';
   };
   function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
   function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft

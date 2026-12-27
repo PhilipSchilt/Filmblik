@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
 <script>/* Letterboxd-stijl is standaard; '' = Tinder-stijl gekozen */try{if(localStorage.getItem('gezien-stijl')==='')document.documentElement.className=''}catch{}</script>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff;--heart:#d9573f}
+:root{color-scheme:light;--nav:58px;--bg:#fff;--ink:#000;--dim:#6b6b6b;--line:#e4e4e4;--red:#d9573f;--field:#fff;--edge:#bbb;--btn:#000;--btnink:#fff;--on:#000;--onink:#fff;--soft:#f0f0f0;--hole:#e4e4e4;--link:#d9573f;--both:#d9573f;--bothink:#fff;--heart:#d9573f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
@@ -50,12 +50,18 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 #acts button.big{width:64px;height:64px}#acts button:active{scale:.92}#acts button:disabled{opacity:.5}
 #acts .big[data-a=seen]{background:var(--red);color:#fff}
 #acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#acts .big svg{width:30px;height:30px}
+@media(max-width:350px),(max-height:620px){#acts{gap:6px;padding:0 6px 16px}#acts button{width:44px;height:44px}#acts button.big{width:58px;height:58px}}
 /* Watchlist: kaart blijft even liggen met een duidelijke bevestiging */
 .saved{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:60px;background:#000000a6;font-size:27px;font-weight:500;animation:in .1s ease-out}
 .saved svg{width:112px;height:112px;fill:#fff;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;animation:pop .24s cubic-bezier(.2,1.5,.5,1)}
 @keyframes in{from{opacity:0}}@keyframes pop{from{transform:scale(.4)}}
 .empty{position:absolute;inset:0;bottom:96px;overflow:auto;display:grid;place-content:safe center;text-align:center;padding:24px;color:var(--dim)}
-.sheet{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:calc(2px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+/* Balk onderin. Schermen uit de balk (.page) laten hem staan; de rest, en alles boven het welkomstscherm (.vol), bedekt hem. */
+#nav{flex:none;height:var(--nav);display:flex;justify-content:center;border-top:1px solid var(--line)}
+#nav button{flex:1;max-width:200px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;line-height:1;color:var(--dim)}#nav button:focus-visible{outline-offset:-3px}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav [aria-current]{color:var(--red);font-weight:500}
+body:not(.vol) .page{z-index:5;bottom:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:24px}
 .sheet>div{max-width:620px;margin:auto}.top{padding:6px 0;display:flex;align-items:center;justify-content:space-between}.top h2{white-space:nowrap}@media(max-width:350px){.top .pill{padding:0 9px;font-size:13px}.two button{font-size:14px}}
 .sheet h2{font-size:23px;font-weight:500;margin:0}
 h3{font-size:19px;font-weight:500;margin:26px 0 8px}
@@ -68,16 +74,16 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
-.kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
+.kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
-label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:7}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
+label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
-.incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}.top .pill+.pill{margin-left:0}.top>span{display:flex;gap:8px}
-#lbask{z-index:6}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#pals a,#info li a{overflow-wrap:anywhere}
-#lib{position:fixed;inset:0;z-index:6;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
+.incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}
+#lbask{z-index:7}#lbask>div>button{width:100%}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#pals a,#info li a{overflow-wrap:anywhere}
+#lib{position:fixed;inset:0;z-index:7;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#libbox{position:relative;height:100%;container-type:size}#lib .about{padding-bottom:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1px solid var(--edge);border-radius:22px;padding:0 15px;font-size:15px}.chips [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
 #picked:not(:empty){margin-bottom:10px}
 input[type=search],input[type=text],input[type=password]{width:100%;height:46px;font:300 16px Lexend,system-ui,sans-serif;border:1px solid var(--edge);border-radius:8px;padding:0 14px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
@@ -108,6 +114,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
 #rnone{color:var(--dim);padding:24px 0;text-align:center}
 #grid button,#bgrid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
+@media(max-height:620px){:root{--nav:50px}}
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}}
 .bg,svg.l{display:none}
@@ -152,9 +159,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb #info{border-radius:4px}.lb .about{color:#bcd}.lb .about h2{font-size:28px}.lb .hero .pic{-webkit-mask:linear-gradient(#000 25%,#0000 62%);mask:linear-gradient(#000 25%,#0000 62%)}.lb #iclose{border-radius:4px;background:#2c3440}
 .lb #info:not([hidden])~#acts{padding-top:0;background:#456;border-radius:4px;box-shadow:0 -14px 24px 12px #14181c,0 11px 0 10px #14181c}
 @media(max-height:620px){.lb .txt h2{font-size:21px}}
+@media(max-width:350px),(max-height:620px){.lb #acts button::after{font-size:11px}}
 @media(max-width:350px){.lb .top .pill,.lb header .pill{font-size:11.5px;letter-spacing:.03em;padding:0 9px}header{gap:6px;padding-left:12px}header .pill{padding:0 10px;font-size:14px}#rmode{width:40px}}
 </style></head><body>
-<header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button><button id="open" class="pill">Mijn lijst</button></header>
+<header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
 <main><div id="stage"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
@@ -167,6 +175,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <button data-a="skip" aria-label="Weet niet" title="Weet niet" data-l="Weet niet"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.6 3.6 0 1 1 5.4 3.1c-1.3.8-1.9 1.4-1.9 2.9M12 19.2v.1"/></svg></button>
  </div>
 </div></main>
+<nav id="nav" aria-label="Menu">
+ <button id="pal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M15.500 4.700a3.600 3.600 0 0 1 0 6.600M18 14.600c2 .8 3.200 2.600 3.500 5.400"/></svg>Vrienden</button>
+ <button id="open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9.300h5M3 14.700h5M16 9.300h5M16 14.700h5"/></svg>Mijn films</button>
+ <button id="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Instellingen</button>
+</nav>
 <section id="welcome" class="sheet" hidden aria-label="Welkom"><div>
  <h2>Welke films heb je gezien?</h2>
  <p>Swipe door bekende films en bouw je eigen filmlijst.</p>
@@ -200,10 +213,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
  <h2><span id="milen"></span> films gezien</h2>
- <p>Je filmlijst groeit. Je vindt hem altijd terug onder <b>Mijn lijst</b>.</p>
+ <p>Je filmlijst groeit. Je vindt hem altijd terug onder <b>Mijn films</b>.</p>
  <p>Wil je hem ergens bewaren? Zet hem dan op Letterboxd, een gratis site en app waarop je bijhoudt wat je hebt gezien. Dat kan ook later.</p>
  <button id="mgo" class="main">Verder swipen</button>
- <button id="mlist">Naar mijn lijst</button>
+ <button id="mlist">Naar mijn films</button>
 </div></section>
 <section id="ask" class="sheet" hidden role="dialog" aria-label="Account maken"><div>
  <h2>Raak je lijst niet kwijt</h2>
@@ -234,9 +247,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <ul id="dirs" class="hits"></ul>
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
-<section id="list" class="sheet" hidden aria-label="Mijn lijst"><div>
- <div class="top"><h2>Mijn lijst</h2><span><button id="acc" class="pill">Instellingen</button><button id="close" class="pill">Sluiten</button></span></div>
- <div class="two" style="margin-top:8px"><button id="lead">Zet op Letterboxd</button><button id="pal">Vrienden</button></div>
+<section id="list" class="sheet page" hidden aria-label="Mijn films"><div>
+ <div class="top"><h2>Mijn films</h2><button id="close" class="pill">Sluiten</button></div>
+ <button id="lead" class="alt" style="margin:8px 0">Zet op Letterboxd</button>
  <button id="haal" class="alt" style="margin-bottom:8px">Importeren van IMDb of een andere site</button>
  <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
  <button id="raten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
@@ -246,13 +259,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
  <div id="grid" class="grid"></div><p id="none" hidden></p><div id="end"></div>
 </div></section>
-<section id="rater" class="sheet" hidden aria-label="Sterren geven"><div>
+<section id="rater" class="sheet page" hidden aria-label="Sterren geven"><div>
  <div class="top"><h2>Sterren geven</h2><button id="rclose" class="pill">Terug</button></div>
  <div class="tabs"><button data-r="todo"></button><button data-r="done"></button><button data-r="fav"></button></div>
  <div class="tools"><input id="rq" type="search" placeholder="Zoek een film" aria-label="Zoek een geziene film" autocomplete="off" spellcheck="false"></div>
  <ul id="rlist"></ul><p id="rnone" hidden></p><div id="rend"></div>
 </div></section>
-<section id="export" class="sheet" hidden aria-label="Letterboxd"><div>
+<section id="export" class="sheet page" hidden aria-label="Letterboxd"><div>
  <div class="top"><h2>Letterboxd</h2><button id="xclose" class="pill">Terug</button></div>
  <h3>Naar Letterboxd</h3>
  <p class="new">Letterboxd is een gratis site en app waarop je bijhoudt welke films je hebt gezien. Zo zet je je lijst erop:</p>
@@ -287,8 +300,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p>Haal je films en sterren van een andere site hierheen. Wat je hier zelf al hebt gekozen, blijft staan.</p>
  <div class="imp"></div>
 </div></section>
-<section id="friends" class="sheet" hidden aria-label="Vrienden"><div>
- <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Terug</button></div>
+<section id="friends" class="sheet page" hidden aria-label="Vrienden"><div>
+ <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Sluiten</button></div>
  <p id="pintro"></p>
  <div id="padd" class="acc"><button class="alt" data-acc>Inloggen of account maken</button><p class="small">Met een account hoeft je vriend geen link terug te sturen, en blijven jullie lijsten vanzelf actueel.</p></div>
  <label class="f" id="pname"><span>Jouw naam</span><input id="myname" type="text" maxlength="24" autocomplete="given-name"></label>
@@ -304,14 +317,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <h3>Jouw vrienden</h3>
  <ul id="pals"></ul>
 </div></section>
-<section id="people" class="sheet" hidden aria-label="Vrienden zoeken"><div>
+<section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
  <div class="top"><h2>Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
  <p>Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films.</p>
  <input id="oq" type="search" placeholder="Zoek op naam" aria-label="Zoek op naam" autocomplete="off" spellcheck="false">
  <p id="omsg" role="status"></p>
  <ul id="folk"></ul>
 </div></section>
-<section id="buddy" class="sheet" hidden aria-label="Films van je vriend"><div>
+<section id="buddy" class="sheet page" hidden aria-label="Films van je vriend"><div>
  <div class="top" id="btop"><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
  <button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
@@ -321,7 +334,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p id="bkey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Hebben jullie allebei gezien</p>
  <div id="bgrid" class="grid"></div><p id="bnone" hidden></p><div id="bend"></div>
 </div></section>
-<section id="account" class="sheet" hidden aria-label="Account"><div>
+<section id="account" class="sheet page" hidden aria-label="Account"><div>
 <div class="top"><h2 id="atitle">Instellingen</h2><button id="aclose" class="pill">Terug</button></div>
  <div id="look"><h3>Uitstraling</h3>
   <div class="looks">
@@ -555,7 +568,7 @@ function draw() {
   st.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
   if (i == null) {
     const filtered = Q.g.length + Q.e.length + Q.d.length, e = el('div', 'empty', filtered ? 'Geen films meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle films gehad. Bekijk je lijst en zet ze op Letterboxd.');
-    if (!filtered) { const l = el('button', 'main', 'Bekijk mijn lijst'); l.style.marginTop = '18px'; l.onclick = () => $('#open').click(); e.append(l); if (!test) { const b = el('button', 'go', 'Probeer de testmodus'); b.onclick = startTest; e.append(b); } }
+    if (!filtered) { const l = el('button', 'main', 'Bekijk mijn films'); l.style.marginTop = '18px'; l.onclick = () => $('#open').click(); e.append(l); if (!test) { const b = el('button', 'go', 'Probeer de testmodus'); b.onclick = startTest; e.append(b); } }
     // Klaar met swipen: de filmkast staat dan meteen op het startscherm.
     const all = mine('seen');
     if (all.length) { const k = el('button', 'kastje'), m = el('p'); m.setAttribute('role', 'status'); k.append($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk je filmkast')); k.onclick = () => openKast(k, (t) => (m.textContent = t), all); e.append(k, m); }
@@ -886,7 +899,7 @@ async function rpc(fn, args) {
 }
 function expired() {
   A = null; keepA(); localOnly();
-  note('Je bent uitgelogd. Log opnieuw in via Mijn lijst > Instellingen, dan wordt alles weer online bewaard.');
+  note('Je bent uitgelogd. Log opnieuw in via Instellingen, dan wordt alles weer online bewaard.');
 }
 // Wat vrienden zien, gaat steeds mee. In de testmodus niet, want dan staat er een andere lijst klaar.
 async function up(o) {
@@ -1023,8 +1036,10 @@ $('#nosync button').onclick = () => openAcc(true);
 $('#askno').onclick = () => { $('#ask').hidden = true; };
 $('#askgo').onclick = () => { $('#ask').hidden = true; openAcc(true); };
 function openAcc(login) {
-  closeInfo();
   login = login === true;
+  // Inloggen ligt over het scherm waar je was; Instellingen is een eigen scherm in de balk.
+  if (login) closeInfo(); else closePages();
+  $('#account').classList.toggle('page', !login); $('#aclose').textContent = login ? 'Terug' : 'Sluiten';
   $('#look').hidden = $('#invoer').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
@@ -1034,7 +1049,19 @@ function openAcc(login) {
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
-$('#acc').onclick = () => openAcc();
+// ---------- Balk onderin ----------
+const TABS = { pal: ['#friends', '#buddy', '#people'], open: ['#list', '#rater', '#export'], acc: ['#account'] };
+const closePages = () => { closeInfo(); for (const x of Object.values(TABS).flat()) $(x).hidden = true; };
+// Nog een keer op dezelfde knop: van een scherm daaronder terug naar het begin, en vanaf het begin terug naar het swipen.
+function navTab(k, show, close) {
+  $('#' + k).onclick = () => { if (holding) return; const [root, ...sub] = TABS[k]; if (!$(root).hidden && sub.every((x) => $(x).hidden)) $(close).click(); else show(); };
+}
+function paintNav() {
+  for (const k in TABS) { const b = $('#' + k); if (TABS[k].some((x) => !$(x).hidden)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  document.body.classList.toggle('vol', !$('#welcome').hidden);
+}
+{ const o = new MutationObserver(paintNav); document.querySelectorAll('.sheet').forEach((e) => o.observe(e, { attributeFilter: ['hidden'] })); }
+navTab('pal', openFriends, '#pclose'); navTab('open', openList, '#close'); navTab('acc', () => openAcc(), '#aclose');
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
@@ -1044,7 +1071,7 @@ async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
 $('#bkast').onclick = () => { const p = pals().find(([id]) => id === B.id)?.[1]; if (p) openKast($('#bkast'), (t) => { $('#bkmsg').textContent = t; $('#bkmsg').hidden = !t; }, films.filter((f, i) => has(p.s, i)), p.n, p.z ? starsOf(p) : null); };
-$('#aclose').onclick = () => { $('#account').hidden = true; };
+$('#aclose').onclick = () => { $('#account').hidden = true; if ($('#account').classList.contains('page')) $('#acc').focus(); };
 // join: vanaf het startscherm in plaats van het accountscherm.
 async function enter(fn, join) {
   const [form, name, pw, msg] = (join ? ['#jform', '#jn', '#jp', '#jmsg'] : ['#ain', '#an', '#ap', '#amsg']).map($), say = (t) => (msg.textContent = t), bs = (join ? $('#join') : form).querySelectorAll('button');
@@ -1358,9 +1385,8 @@ function friends() {
   if (!$('#people').hidden) folk();
   relink();
 }
-function openFriends() { closeInfo(); $('#buddy').hidden = $('#people').hidden = true; $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
-$('#pal').onclick = openFriends;
-$('#pclose').onclick = () => { $('#friends').hidden = true; if (!$('#list').hidden) { list(); $('#pal').focus(); } };
+function openFriends() { closePages(); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+$('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); relink(); };
 $('#send').onclick = async () => {
   const say = (t) => ($('#smsg').textContent = t), text = `${(!test && A?.name) || V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
@@ -1676,7 +1702,7 @@ $('#sort').onchange = $('#lq').oninput = () => list(true);
 document.querySelectorAll('[data-b]').forEach((b) => (b.onclick = () => { B.tab = b.dataset.b; buddy(true); }));
 $('#bsort').onchange = $('#bq').oninput = () => buddy(true);
 $('#bclose').onclick = () => { $('#buddy').hidden = true; friends(); ($('#people').hidden ? $('#pclose') : $('#oclose')).focus(); };
-$('#open').onclick = () => { if (holding) return; closeInfo(); if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); };
+function openList() { closePages(); if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); }
 $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
 $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
 $('#xclose').onclick = () => { $('#export').hidden = true; list(); $('#lead').focus(); };
