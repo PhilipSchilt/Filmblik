@@ -25,6 +25,8 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
+Na het startscherm volgt een rondleiding langs de knoppen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
+
 Onderin staat een balk met Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
 In Mijn films, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
@@ -95,6 +97,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/importeren.js
     PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql en sterren.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
+    node tests/rondleiding.js
     node tests/extensie.js
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
