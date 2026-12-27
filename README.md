@@ -27,7 +27,7 @@ Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelog
 
 Na het startscherm volgt een rondleiding langs de knoppen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
 
-Onderin staat een balk met Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Onderin staat een balk met Swipen, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
 In Mijn films, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
 
