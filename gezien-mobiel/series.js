@@ -1,7 +1,7 @@
 // Series: een eigen onderdeel naast de films, met een eigen lijst (series.json) en eigen keuzes ('gezien-series').
 // index.html geeft in begin() mee wat gedeeld is. TMDB-nummers van series en films overlappen, dus de keuzes blijven gescheiden.
 //
-// series.json, per serie: id (TMDB), i (IMDb), t, o, y (eerste jaar), e (laatste jaar, 0 = loopt nog), v (stemmen), g, n, l (land),
+// series.json, per serie: id (TMDB), i (IMDb), t, o, y (eerste jaar), e (laatste jaar, 0 = loopt nog), v (stemmen), b (Nederlandse series: stemmen waarmee de app rekent), g, n, l (land),
 //   c (makers), s (uitgezonden afleveringen per seizoen), m (minuten), r (lijkt op, plekken in series.json).
 //   De posters staan op volgorde in s/: alleen achteraan toevoegen.
 // Keuzes: { id: [keuze, tijd, seizoen, aflevering, sterren, hartje] }. Seizoen en aflevering: tot en met daar gezien. Seizoen 0 = onbekend.
@@ -10,6 +10,7 @@ const LABEL = { seen: 'Gezien', watch: 'Watchlist', no: 'Niet gezien', skip: 'We
 const GENRES = { 10759: 'Actie en avontuur', 16: 'Animatie', 35: 'Komedie', 80: 'Misdaad', 99: 'Documentaire', 18: 'Drama', 10751: 'Familie', 10762: 'Kinderen', 9648: 'Mysterie', 10764: 'Reality', 10765: 'Sciencefiction en fantasy', 10766: 'Soap', 10768: 'Oorlog en politiek', 37: 'Western' };
 const MONTH = 30 * 864e5;
 const count = (n) => n + (n === 1 ? ' aflevering' : ' afleveringen');
+const votes = (f) => f.b || f.v;
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
 
 // ---------- Hoe ver ben je? ----------
@@ -92,7 +93,7 @@ export async function begin(x) {
     const like = new Map(), taste = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
     for (const f of list) { const k = pick(f), w = k === 'seen' || k === 'watch' ? 1 : k === 'no' ? -.4 : 0; if (w) { f.r.forEach((i) => add(like, i, w)); f.g.forEach((g) => add(taste, g, w)); } }
     const last = [...deck, ...hist.slice(-3).map((h) => h.i)].map((i) => list[i]);
-    const score = (f, i) => Math.log(f.v + 1) + .5 * Math.max(-2, Math.min(3, like.get(i) || 0)) + .6 * Math.tanh(f.g.reduce((s, g) => s + (taste.get(g) || 0), 0) / 10)
+    const score = (f, i) => Math.log(votes(f) + 1) + .5 * Math.max(-2, Math.min(3, like.get(i) || 0)) + .6 * Math.tanh(f.g.reduce((s, g) => s + (taste.get(g) || 0), 0) / 10)
       - .25 * last.reduce((s, o) => s + o.g.filter((g) => f.g.includes(g)).length / (f.g.length || 1), 0);
     return list.map((f, i) => [f, i]).filter(([f, i]) => free(f) && !deck.includes(i)).map(([f, i]) => [score(f, i), i]).sort((a, b) => b[0] - a[0]).slice(0, n).map((a) => a[1]);
   }
@@ -261,7 +262,7 @@ export async function begin(x) {
     const p = parts(), words = $('#sq').value.trim().split(/\s+/).map(norm).filter(Boolean), y = $('#smine').scrollTop;
     document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !words.length && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
-    const hits = words.length ? list.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => b.v - a.v) : p[part], asRows = !words.length && part === 'busy';
+    const hits = words.length ? list.filter((f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); }).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !words.length && part === 'busy';
     $('#skastknop').hidden = !!words.length || !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map(tile)));
     $('#snone').hidden = hits.length > 0;
