@@ -115,12 +115,12 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 /* Opnieuw langs geziene films: alleen Terug, Overslaan en Sterren */
 #acts svg.r{display:none}.redo #acts svg.r{display:block}.redo #acts button:has(.r) svg:not(.r),.redo #acts [data-a=watch],.redo #acts [data-a=skip]{display:none}.redo #acts [data-a=seen] svg{fill:currentColor}
 #rtip{position:absolute;z-index:4;left:0;right:0;top:10px;margin:auto;width:fit-content;max-width:92%;padding:9px 14px;border-radius:8px;background:var(--on);color:var(--onink);font-size:14px;text-align:center;pointer-events:none}
-.stars{display:flex}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
+.stars{display:flex;touch-action:pan-y}.stars button,.heart{flex:none;width:36px;display:grid;place-items:center}.stars svg,.heart svg{width:28px;height:28px;fill:var(--hole);stroke:none}.stars svg .on{fill:var(--red)}.stars .half .on{clip-path:inset(0 50% 0 0)}.stars button:not(.full,.half) .on{display:none}
 .heart{width:44px}.heart svg{width:25px;height:25px}.heart[aria-pressed=true] svg{fill:var(--heart)}.give{display:flex;align-items:center;margin:0 0 16px -4px}
 #rate{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0009;animation:in .12s ease-out}
 #rate>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;outline:0;animation:up .18s ease-out}
 #rwhat{display:flex;align-items:center;gap:14px}#rwhat .pic,#rlist .pic{position:relative;flex:none;left:0;translate:none;width:52px;border-radius:4px}#rwhat h2{font-size:20px;font-weight:500;line-height:1.2;margin:0;overflow-wrap:anywhere}#rwhat p{margin:2px 0 0;color:var(--dim);font-size:14px}
-#rate .stars{justify-content:center;margin:12px 0}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
+#rate .stars{justify-content:center;margin:12px 0 4px}#rate .half-uitleg{margin:0 0 12px;text-align:center}#rate .stars button{width:min(56px,19%);min-height:56px}#rate .stars svg{width:44px;height:44px}
 #rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rate .heart{width:auto;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--edge);border-radius:8px}#rate .heart[aria-pressed=true]{border-color:var(--heart)}
 #raten{min-height:46px}#raten svg{width:96px}#raten path{fill:var(--red)}
 #rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
@@ -284,7 +284,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="top"><h2>Sterren geven</h2><button id="rclose" class="pill">Terug</button></div>
  <div class="tabs"><button data-r="todo"></button><button data-r="done"></button><button data-r="fav"></button></div>
  <div class="tools"><input id="rq" type="search" placeholder="Zoek een film" aria-label="Zoek een geziene film" autocomplete="off" spellcheck="false"></div>
- <ul id="rlist"></ul><p id="rnone" hidden></p><div id="rend"></div>
+ <p id="rhalf" class="small"></p><ul id="rlist"></ul><p id="rnone" hidden></p><div id="rend"></div>
 </div></section>
 <section id="export" class="sheet page" hidden aria-label="Letterboxd"><div>
  <div class="top"><h2>Letterboxd</h2><button id="xclose" class="pill">Terug</button></div>
@@ -776,25 +776,41 @@ function put(f, a) {
 const STAR = 'M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z', HEART = 'M12 20.500C5.500 15.900 2.500 12.400 2.500 8.700 2.500 5.900 4.700 3.800 7.300 3.800c1.900 0 3.700 1.100 4.700 2.900 1-1.800 2.800-2.900 4.700-2.900 2.600 0 4.800 2.100 4.800 4.900 0 3.700-3 7.200-9.500 11.800z';
 const num = (n) => (Math.floor(n) || '') + (n % 1 ? '½' : '');
 function rate(f, n, h) { S.r[f.id] = [n, Math.max(Date.now(), (S.r[f.id]?.[1] || 0) + 1), h ? 1 : 0]; save(); }
-// Vijf sterren en een hartje. Nog een keer op dezelfde ster haalt hem weg. Halve sterren komen alleen van Letterboxd.
+// Vijf sterren en een hartje. Nog een keer op dezelfde ster maakt er een halve van, en daarna weg. Vegen over de sterren gaat per halve.
+const HALF = 'Voor een halve ster tik je nog een keer op dezelfde ster, of veeg je over de sterren.';
 function giver(f, done) {
   const row = el('div', 'stars'), heart = el('button', 'heart'), change = (n, h) => { rate(f, n, h); paint(); done?.(); };
   row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Sterren voor ' + f.t);
   for (let k = 1; k < 6; k++) {
     const b = el('button');
     b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}"/><path class="on" d="${STAR}"/></svg>`;
-    b.setAttribute('aria-label', k === 1 ? '1 ster' : k + ' sterren');
-    b.onclick = () => { const [n, h] = rated(f.id); change(n === k ? 0 : k, h); };
+    b.onclick = () => { const [n, h] = rated(f.id); change(n === k ? k - .5 : n === k - .5 ? 0 : k, h); };
     row.append(b);
   }
   heart.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>`;
   heart.setAttribute('aria-label', 'Favoriet'); heart.title = 'Favoriet';
   heart.onclick = () => { const [n, h] = rated(f.id); change(n, !h); };
-  const paint = () => {
-    const [n, h] = rated(f.id);
-    [...row.children].forEach((b, k) => { b.className = n >= k + 1 ? 'full' : n > k ? 'half' : ''; b.setAttribute('aria-pressed', Math.ceil(n) === k + 1); });
+  const paint = (m) => {
+    const [n0, h] = rated(f.id), n = m ?? n0;
+    [...row.children].forEach((b, k) => {
+      const v = n === k + .5 ? n : k + 1;
+      b.className = n >= k + 1 ? 'full' : n > k ? 'half' : ''; b.setAttribute('aria-pressed', n === v); b.setAttribute('aria-label', num(v) + (v > 1 ? ' sterren' : ' ster'));
+    });
     heart.setAttribute('aria-pressed', !!h);
   };
+  // Vegen: pas bij loslaten telt het. Links van de eerste ster is geen sterren. Omhoog of omlaag blijft scrollen.
+  let from = null, drag = null, dragged = false;
+  const at = (x) => { const a = row.firstChild.getBoundingClientRect(), z = row.lastChild.getBoundingClientRect(); return Math.max(0, Math.min(10, Math.ceil((x - a.left) / (z.right - a.left) * 10))) / 2; };
+  row.onpointerdown = (e) => { if (e.isPrimary && !e.button) { from = e.clientX; drag = null; dragged = false; } };
+  row.onpointermove = (e) => {
+    if (from === null || !e.isPrimary) return;
+    if (drag === null) { if (Math.abs(e.clientX - from) < 10) return; row.setPointerCapture(e.pointerId); }
+    paint(drag = at(e.clientX));
+  };
+  row.onpointerup = () => { if (drag !== null) { dragged = true; setTimeout(() => (dragged = false)); change(drag, rated(f.id)[1]); } from = drag = null; };
+  row.onpointercancel = () => { from = drag = null; paint(); };
+  row.onpointerleave = () => { if (drag === null) from = null; };
+  row.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
   paint();
   return { row, heart };
 }
@@ -815,7 +831,7 @@ function askRate(i, done) {
   $('#rtip').hidden = true;
   t.append(el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')));
   g.heart.append(el('span', '', 'Favoriet')); label();
-  $('#rwhat').replaceChildren(poster(i), t); $('#rstars').replaceChildren(g.row); $('#rbtns').replaceChildren(g.heart, $('#rgo'));
+  $('#rwhat').replaceChildren(poster(i), t); $('#rstars').replaceChildren(g.row, el('p', 'small half-uitleg', HALF)); $('#rbtns').replaceChildren(g.heart, $('#rgo'));
   if (redo) later.add(f.id);
   rateDone = done; rateAt = performance.now(); $('#rate').hidden = false; $('#rate>div').focus({ preventScroll: true });
 }
@@ -913,7 +929,7 @@ document.querySelector('[data-test]').onclick = startTest;
 // [wat er oplicht, kop, uitleg, in Mijn lijst]. Wat niet in beeld staat, valt weg.
 const TOUR = [
   ['#acts', 'Swipe door de films', 'Veeg de poster naar rechts als je de film hebt gezien, naar links als dat niet zo is, en omhoog voor je watchlist. Deze knoppen doen hetzelfde. Tik op de poster voor meer over de film.'],
-  ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je dan 1 tot 5 sterren, en een hartje voor je favorieten.'],
+  ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je dan tot 5 sterren, ook halve, en een hartje voor je favorieten.'],
   ['#filter', 'Filter', 'Kies een genre, periode of regisseur, of zoek een film op titel.'],
   ['#pal', 'Vrienden', 'Voeg vrienden toe en kijk welke films zij hebben gezien.'],
   ['#open', 'Mijn films', 'Hier vind je alles terug wat je hebt geswiped. Met Swipen, links onderin, ga je weer verder. We kijken even binnen.'],
@@ -1745,7 +1761,7 @@ function rater(top) {
   if (top) { R.limit = PAGE; R.rows = sets[R.tab].filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w))); }
   else R.rows = R.rows.filter((f) => now(f.id) === 'seen');
   rcount(sets); $('#rlist').replaceChildren(); rrows(0, R.limit);
-  $('#rnone').hidden = R.rows.length > 0;
+  $('#rnone').hidden = R.rows.length > 0; $('#rhalf').hidden = !R.rows.length; $('#rhalf').textContent = HALF;
   $('#rnone').textContent = words.length ? 'Geen film gevonden in deze lijst.' : { todo: sets.done.length ? 'Al je geziene films hebben sterren.' : 'Je hebt nog geen films gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een film.' }[R.tab];
   box.scrollTop = y;
 }
