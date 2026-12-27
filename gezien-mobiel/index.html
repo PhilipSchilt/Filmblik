@@ -68,7 +68,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
-#bkast{display:block;width:100%;min-height:46px;margin:6px 0 14px;padding:8px 14px;border-radius:8px;background:#5a3722;color:#f3e6d2;font-weight:500;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -3px 0 #0004}#bkast:active{background:#6f4730}#bkast[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
+.kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 #apl{display:flex;align-items:center;gap:10px;min-height:44px}#apl input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
@@ -273,7 +273,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="buddy" class="sheet" hidden aria-label="Films van je vriend"><div>
  <div class="top" id="btop"><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
- <button id="bkast"></button><p id="bkmsg" role="status" hidden></p>
+ <button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
  <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
  <div class="tools"><input id="bq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in deze lijst" autocomplete="off" spellcheck="false">
   <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option></select></div>
@@ -1405,7 +1405,7 @@ function buddy(top) {
   if (top) B.limit = PAGE;
   B.own = new Set(mine('seen').map((f) => f.id));
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
-  $('#btop h2').textContent = p.n; $('#bkast').textContent = 'Bekijk de filmkast van ' + p.n; $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
+  $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
   document.querySelectorAll('[data-b]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.b === B.tab);
     b.replaceChildren({ all: 'Gezien', both: 'Allebei', new: 'Jij nog niet' }[b.dataset.b] + ' ', el('span', '', sets[b.dataset.b].length));
