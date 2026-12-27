@@ -1,6 +1,6 @@
 // Tikken op de kaart: informatie openen, sluiten en swipen. Slepen mag het niet openen.
 // Slaat de accountvraag over; die staat in account.js.
-const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=1;localStorage['gezien-vraag']??=999}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json')),I=JSON.parse(fs.readFileSync(P+'/info.json'));
 assert.equal(F.length,I.length,'info.json hoort evenveel films te hebben als films.json');
