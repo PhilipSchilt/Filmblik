@@ -23,17 +23,17 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
-Onder Mijn lijst > Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Onderin staat een balk met Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
-In Mijn lijst, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
+In Mijn films, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
 
-Met de ster bovenin zet je de ratingmodus aan: na elke film die je op gezien zet, geef je sterren en eventueel een hartje. In Mijn lijst staat Geef sterren, voor films die je al had gezien. In de filmkast kies je bovenin de volgorde: per genre, favorieten eerst of hoogste rating. Sterren en hartjes staan in `r` bij je lijst en bij een account ook online (`database/sterren.sql`, draaien na `wachtwoord.sql`). Uit de Letterboxd-export komen `ratings.csv` en je likes mee, met halve sterren; wat je hier zelf gaf, gaat voor. Het bestand voor Letterboxd krijgt een kolom Rating. Hartjes kan Letterboxd niet importeren.
+Met de ster bovenin zet je de ratingmodus aan: na elke film die je op gezien zet, geef je sterren en eventueel een hartje. In Mijn films staat Geef sterren, voor films die je al had gezien. In de filmkast kies je bovenin de volgorde: per genre, favorieten eerst of hoogste rating. Sterren en hartjes staan in `r` bij je lijst en bij een account ook online (`database/sterren.sql`, draaien na `wachtwoord.sql`). Uit de Letterboxd-export komen `ratings.csv` en je likes mee, met halve sterren; wat je hier zelf gaf, gaat voor. Het bestand voor Letterboxd krijgt een kolom Rating. Hartjes kan Letterboxd niet importeren.
 
 Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of Escape om een scherm te sluiten.
 
 Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 
-In de testmodus (Mijn lijst > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
+In de testmodus (Mijn films > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
 ## Als website met GitHub Pages
 
@@ -73,6 +73,7 @@ Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en j
 Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
+    node tests/balk.js
     node tests/start.js
     node tests/profiel.js
     node tests/kast.js
