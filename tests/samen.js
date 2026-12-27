@@ -15,7 +15,7 @@ const bram=vriend('Bram',[V[3]],[V[0],V[1],V[2],V[5],V[6]],`${W(0)},${W(1)},${W(
  const shot=async(p,n)=>{if(OUT){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/samen-${n}.png`})}};
  await Promise.all([
  // twee vrienden, films en series, in beide stijlen
- ...['lb',''].map(async st=>{const p=await mk(st,{bbbbbbbbbbbb:bram,cccccccccccc:cas},{deviceScaleFactor:OUT?2:1});await p.click('#gopen');assert.match(await p.textContent('#gmsg'),/Kies een of meer/);
+ ...['lb','','fh'].map(async st=>{const p=await mk(st,{bbbbbbbbbbbb:bram,cccccccccccc:cas},{deviceScaleFactor:OUT?2:1});await p.click('#gopen');assert.match(await p.textContent('#gmsg'),/Kies een of meer/);
   await p.click('#gwie button:has-text("Bram")');assert.equal(await p.getAttribute('#gwie button:has-text("Bram")','aria-pressed'),'true');
   assert.deepEqual(await blok(p,0),nr(0,1,2));assert.deepEqual(await blok(p,1),nr(4,6),'gezien door een van ons valt weg');assert.equal(await p.locator('#guit .grid').nth(1).locator('.badge').nth(1).textContent(),'Bram');await shot(p,'films-twee-'+(st||'tinder'));
   await p.click('#gwie button:has-text("Cas")');assert.deepEqual(await blok(p,0),nr(0));const r=await blok(p,1);assert.deepEqual(r.slice(0,2),nr(2,6),'wie het vaakst gewild is, eerst');assert.equal(r.length,60);assert.match(await p.textContent('#guit h3 >> nth=0'),/allemaal/);await shot(p,'films-drie-'+(st||'tinder'));
