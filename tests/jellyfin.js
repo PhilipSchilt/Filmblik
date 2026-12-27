@@ -20,7 +20,7 @@ const nep={t:'2026-12-27',d:echt.d,f:{[V[1].id]:[[0]]},s:{}},ik={d:Object.fromEn
   const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForSelector('#stage .card:not(.back)');return p};
  const ids=(p,q)=>p.evaluate(q=>[...document.querySelectorAll(q+' [data-i]')].map(e=>+e.dataset.i),q),shot=async(p,n)=>{if(OUT){await p.waitForTimeout(400);await p.screenshot({path:`${OUT}/jellyfin-${n}.png`})}},lees=p=>p.evaluate(()=>JSON.parse(localStorage['gezien-jellyfin']||'null'));
  const vul=async(p,u,n,w)=>{await p.fill('#jf-url',u);await p.fill('#jf-n',n);await p.fill('#jf-p',w);await p.click('#jf-form button')},msg=(p,t)=>p.waitForFunction(t=>document.querySelector('#jf-msg').textContent.includes(t),t);
- for(const [st,w] of [['lb',390],['',320]]){jf.items=basis;jf.geldig=true;jf.log=[];const p=await mk(st,w);
+ for(const [st,w] of [['lb',390],['',320],['fh',360]]){jf.items=basis;jf.geldig=true;jf.log=[];const p=await mk(st,w);
   await p.click('#acc');await p.waitForSelector('#awaar [data-d]');assert.equal(await p.locator('#awaar [data-d=jf]').count(),0);await p.locator('#jf-form').scrollIntoViewIfNeeded();await shot(p,'koppelen-'+w);
   // fouten: niets bewaard
   await vul(p,'niet een adres','kijker','x');await msg(p,'adres klopt niet');await vul(p,adres,'kijker','fout');await msg(p,'naam of wachtwoord');await vul(p,'http://localhost:1','kijker','x');await msg(p,'niet te bereiken');await vul(p,adres.replace('/film','/anders'),'kijker','x');await msg(p,'fout (404)');assert.equal(await lees(p),null);
