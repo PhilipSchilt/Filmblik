@@ -34,6 +34,8 @@ main{flex:1;min-height:0;padding:0 8px 8px;display:flex}
 .more svg,:is(#iclose,#sdclose) svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Meer over de film: schuift over de kaart, de knoppen blijven staan */
 :is(#info,#sinfo){position:absolute;left:0;right:0;top:0;margin:0 auto;width:min(100cqw,72cqh);height:min(100cqh,170cqw);z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden auto;overscroll-behavior:contain;animation:up .22s ease-out}
+/* Stills tussen de informatie door */
+.about .scene{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--soft);margin:18px 0}.lb .about .scene{border-radius:3px}.fh .about .scene{border-radius:0;max-width:760px}
 /* Los geopend ligt er geen kaart onder: dan tot onderaan, ook op een hoog scherm */
 :is(#lib,#sdetail) :is(#info,#sinfo){height:100%}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -729,6 +731,23 @@ function still(i, s = 'f') {
   if (beeld) set(); else if (filmhuis()) loadBeeld().then(set);
   return e;
 }
+// Stills: per film vier scènes, per serie vier per seizoen (tools/stills.py). De paden staan in kleine bestanden, de beelden komen van TMDB.
+// Lukt een beeld of bestand niet, dan ontbreekt het gewoon. In Claude is TMDB niet te bereiken, dus daar zijn er geen stills.
+const stillLijst = new Map();
+function stills(i, s = 'f') {
+  const n = s === 'f' ? 256 : 64, u = `stills/${s}${Math.floor(i / n)}.json`; let p = stillLijst.get(u);
+  if (!p) { p = fetch(u + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { stillLijst.delete(u); return []; }); stillLijst.set(u, p); }
+  return p.then((l) => l[i % n] || []);
+}
+function scene(p, w = 'w780') {
+  const e = el('img', 'scene'); e.alt = ''; e.decoding = 'async'; e.onerror = () => e.remove();
+  e.src = `https://image.tmdb.org/t/p/${navigator.connection?.saveData ? 'w300' : w}/${p}.jpg`; return e;
+}
+// Een still onder de beschrijving en de volgende twee tussen de kopjes daaronder.
+function strooi(text, rest, l) {
+  const h = rest.querySelectorAll('h3');
+  l.slice(0, 3).forEach((p, k) => { const at = k ? h[k] : text; if (at) at[k ? 'before' : 'after'](scene(p)); });
+}
 // Kleine poster: blad en maat zijn die van het posterblad, met in de Filmhuis-stijl de scherpe versie erbovenop.
 function scherp(e, i, blad, maat, s = 'f') {
   const set = () => { const p = filmhuis() && beeld?.[s][i]?.[0]; e.style.backgroundImage = (p ? tmdb(p, 'w342') + ', ' : '') + blad; e.style.backgroundSize = (p ? 'cover, ' : '') + maat; };
@@ -1084,6 +1103,7 @@ async function info(i, own = false) {
   const link = el('a', '', 'Bekijk op Letterboxd'), p = el('p');
   link.href = 'https://letterboxd.com/tmdb/' + f.id; link.target = '_blank'; link.rel = 'noopener';
   p.style.marginTop = '22px'; p.append(link); rest.append(p);
+  const l = await stills(i); if (shown === i && text.isConnected) strooi(text, rest, l);
 }
 
 let holding = false;
@@ -1590,7 +1610,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); vkind = 'series'; $('#series').hidden = false; $('#sfilter').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
@@ -1622,7 +1642,7 @@ document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAc
 // Verborgen extraatje: al je films in de schappen van een videotheek. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, stills: (i) => stills(i), scene, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));

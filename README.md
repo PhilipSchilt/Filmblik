@@ -39,6 +39,8 @@ Onder Instellingen kun je ook je eigen Jellyfin koppelen. Die staat dan als gewo
 
 De website is te installeren als app (`manifest.json`): op Android via een knop onder Instellingen, op een iPhone via Deel > Zet op beginscherm. De app opent dan zonder adresbalk en heeft het icoon uit `icon-192.png` en `icon-512.png`. Op een iPhone heeft de app een eigen opslag, los van Safari, dus daar log je opnieuw in. Bij openen en terugkomen kijkt de pagina zelf of er een nieuwe versie online staat en ververst dan, behalve als je ergens mee bezig bent (`vernieuw` in `index.html`). Met de hand kan het via Instellingen > Zoek naar een update. De terugknop van Android sluit eerst wat open staat (`CloseWatcher` in `index.html`). Komt er een nieuw soort scherm bij dat geen `.sheet` is, zet het dan in `LAGEN`.
 
+Tussen de informatie van elke film en serie staan drie stills. In de filmkast en seriekast staan die ook op de achterkant van de hoes, met een vierde in het boekje. Een boxset toont stills uit zijn eigen seizoen; bij de informatie van een serie komen ze uit seizoen 1, en een seizoen dat je nog moet zien toont er geen, zodat je niets te vroeg ziet. In de repository staan alleen de paden (`stills/`, `tools/stills.py`, 256 films of 64 series per bestand); de beelden komen rechtstreeks van image.tmdb.org en worden pas opgehaald als je iets opent. In Claude is TMDB geblokkeerd, dus daar zijn er geen stills en hoeft `stills/` niet mee.
+
 Series staan helemaal los van de films, met een eigen knop om te swipen en een eigen tabblad in de Videotheek: eigen lijst (`series.js`, `series.json`, `seriesinfo.json`) en eigen posters (`s/`). Per serie houd je bij tot en met welke aflevering je hebt gezien; komt er een seizoen bij, dan staat een serie die je bij had vanzelf weer bij Bezig. De seriekast is een eigen kast met een boxset per seizoen, dikker naarmate er meer afleveringen in zitten. Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje. Hij gebruikt dezelfde kast als de films: `kast.js` tekent de kast en laat je zoomen, draaien en openen, `seriekast.js` levert alleen de indeling en de dozen (via `soort`). Verander je `kast.js`, bekijk dan beide kasten. Swipen, het filter, de ratingmodus, de Videotheek, sterren geven en een geopende serie werken en ogen net als bij de films; houd dat gelijk. De ratingmodus geldt voor allebei: staat hij uit, dan vraagt een geziene serie alleen hoe ver je bent. Het filterscherm is hetzelfde scherm (`openFilter` in `index.html`), maar series onthouden een eigen keuze. Uit een IMDb-export komen series mee, op IMDb-nummer. Hoe ver je bent staat daar niet in, dus dat kies je zelf. Bij een account staan series ook online (`database/series.sql`, draaien na `profielfoto.sql`). Vrienden zien van elkaar welke series ze hebben gezien of willen zien, hoe ver ze zijn en hun sterren, maar niet wat iemand op niet gezien zette (`database/vriendenseries.sql`, draaien na `series.sql`). In een vriendenlink zonder account gaan series ook mee, zonder sterren. Ook `series.json` niet herschikken: de posters gaan op volgorde.
 
 In de Videotheek, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in de schappen van een videotheek, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. Onder Instellingen kies je het ontwerp van beide kasten: Filmhuis (standaard), Jaren 90 of Avond. De kleuren daarvan staan in `LOOKS` in `kast.js`; de keuze blijft op het toestel (`gezien-kast`). De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
@@ -91,6 +93,7 @@ Werk daarna altijd de beschrijvingen en beelden bij, want die staan in dezelfde 
 
     TMDB_TOKEN=... node tools/info.mjs
     TMDB_TOKEN=... node tools/beeld.mjs
+    TMDB_TOKEN=... python3 tools/stills.py    # na beeld.mjs; de eerste keer ongeveer een kwartier, vereist numpy
 
 Waar je iets kunt kijken verandert steeds. Verversen, ook na het toevoegen van films of series:
 
@@ -125,6 +128,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/vrienden.js
     node tests/samen.js
     PSQL="psql -h … -U postgres" node tests/waar.js   # zonder PSQL alles behalve het account
+    node tests/stills.js                    # met nagemaakte beelden
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
     node tests/importeren.js

@@ -338,7 +338,7 @@ export async function begin(x) {
     b.disabled = true; say('');
     try {
       const m = await import('./seriekast.js' + x.vers());
-      kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, friends: chips, klein, rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
+      kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, stills: x.stills, scene: x.scene, friends: chips, klein, rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
         series() { const seen = list.filter((f) => r(f)?.[0] === 'seen'), l = seen.filter((f) => watched(f, r(f))); return { list: l, open: seen.length - l.length }; } });
     } catch { document.querySelector('#kast')?.remove(); kast = null; say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
     b.disabled = false;
@@ -431,6 +431,8 @@ export async function begin(x) {
     const group = (title, items) => { if (!items.length) return; const ul = el('ul'); for (const [l, r] of items) { const li = el('li'); li.append(l); if (r) li.append(el('small', '', r)); ul.append(li); } rest.append(el('h3', '', title), ul); };
     group('Met', d?.[2] || []); group('Bedacht door', f.c.map((n) => [n]));
     group('Seizoenen', f.s.map((n, k) => [`Seizoen ${k + 1}`, count(n)]));
+    // Alleen uit het eerste seizoen, zodat je niets te vroeg ziet.
+    const l = await x.stills(i, 's'); if (shown === i && text.isConnected) x.strooi(text, rest, l[0] || []);
   }
   $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
 

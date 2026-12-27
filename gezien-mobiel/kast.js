@@ -29,8 +29,11 @@ const CSS = `
 #kast .folie{position:absolute;inset:0;background:linear-gradient(90deg,#0009 0,#fff4 1.2%,#fff0 3.2%,#0003 4.2%,#0000 6%),linear-gradient(108deg,#fff0 38%,#ffffff12 44%,#ffffff47 49%,#ffffff1c 52%,#fff0 58%) 50% 0/160% 100%;box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 1px 0 #ffffff59}#kast .r .folie{transform:scaleX(-1)}
 #kast .rand{background:linear-gradient(#303035,#17171a 45%,#0a0a0b)}#kast .rand.v{background:linear-gradient(90deg,#303035,#17171a 60%,#050506)}
 #kast .rand.v.h::after{content:"";position:absolute;left:0;right:0;top:44%;height:12%;background:#050506;border-radius:3px;box-shadow:inset 0 1px 1px #000,0 1px 0 #fff2}
-#kast .tekst{display:flex;flex-direction:column;padding:6% 7%;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.38;color:#eadfce}#kast .tekst h2{font-size:1.35em;line-height:1.15;margin:0 0 5px;color:#fff;font-weight:600;overflow-wrap:anywhere}#kast .tekst p{margin:0 0 8px}#kast .tekst .info{flex:0 1 auto;overflow:hidden}
+#kast .tekst{display:flex;flex-direction:column;padding:6% 7%;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.38;color:#eadfce}#kast .tekst h2{font-size:1.35em;line-height:1.15;margin:0 0 5px;color:#fff;font-weight:600;overflow-wrap:anywhere}#kast .tekst p{margin:0 0 8px}#kast .tekst .info{flex:0 1 auto;overflow:hidden;-webkit-box-orient:vertical}
 #kast .beeld{flex:0 0 24%;margin:-6% -8% 5%;overflow:hidden;position:relative}#kast .beeld canvas{width:100%;height:auto;top:-55%;bottom:auto}#kast .beeld::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,var(--c))}
+/* Stills op de achterkant: een grote met twee kleine ernaast. In het boekje staat er een bovenaan. */
+#kast .beeld.st{flex-basis:29%;display:grid;gap:2px;grid-template:1fr 1fr/2fr 1fr}#kast .beeld.st.n1{grid-template:1fr/1fr}#kast .beeld.st.n2{grid-template:1fr/1fr 1fr}#kast .beeld.st::after{display:none}
+#kast .scene{display:block;width:100%;height:100%;min-height:0;object-fit:cover}#kast .st.n3 .scene:first-child{grid-row:span 2}#kast .boekje .scene{width:119.44%;height:auto;aspect-ratio:16/9;margin:-9.72% -9.72% 8%;filter:saturate(.88)}
 #kast .voet{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;font-size:11px;color:#cbbfae}#kast .code{width:64px;height:30px;border:3px solid #fff;background:repeating-linear-gradient(90deg,#000 0 1px,#fff 1px 3px,#000 3px 5px,#fff 5px 6px,#000 6px 7px,#fff 7px 10px)}
 #kast .boekje{position:absolute;inset:5% 7%;padding:7%;background:linear-gradient(90deg,#d3d6d8,#fff 8%,#f4f5f6);color:#111;font-size:clamp(12px,3.4cqw,14.500px);line-height:1.4;box-shadow:0 2px 6px #000}#kast .boekje h2{font-size:1.2em;margin:0 0 6px;font-weight:600}#kast .boekje p{margin:0}
 #kast .klem{position:absolute;right:4%;width:9%;height:5%;border-radius:4px;background:linear-gradient(#34343a,#131315);box-shadow:0 1px 3px #000}
@@ -44,7 +47,7 @@ const CSS = `
 #kast .slag{position:absolute;left:50%;top:50%;background:#000;opacity:.5;border-radius:14px;box-shadow:0 0 44px 22px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, back, soort: X }) {
+export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, stills, scene, back, soort: X }) {
   const colors = X ? '' : await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const lines = X ? { namen: {}, wereld: {}, studio: {}, nl: [] } : await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
   await X?.load();
@@ -420,7 +423,17 @@ export async function open({ films, seen, who, rated, verdicts, at, genres, shee
     if (X) { lidb.hidden = !!f.dicht; X.buttons(f, b, { again: () => { putBack(true); renew(); const n = items.find((x) => x.f.id === f.id); if (n) take(n); } }); }
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
     held.flip = () => (held.open ? toggle() : flip.click()); away.focus({ preventScroll: true });
-    more().then((I) => { const x = I?.[d.i]; if ((x?.[0] || '').length > 330) art.style.flexBasis = '9%'; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
+    // De beschrijving eindigt op een hele regel, met puntjes als er meer is.
+    const trim = () => { info.style.display = 'block'; info.style.webkitLineClamp = ''; const n = Math.floor(info.clientHeight / parseFloat(getComputedStyle(info).lineHeight) + .05); if (info.scrollHeight > info.clientHeight + 1 && n > 0) { info.style.display = '-webkit-box'; info.style.webkitLineClamp = n; } };
+    more().then((I) => { const x = I?.[d.i]; if ((x?.[0] || '').length > 330) art.style.flexBasis = art.classList.contains('st') ? '24%' : '9%'; info.textContent = x?.[0] || 'Geen beschrijving gevonden.'; trim(); who.textContent = x?.[2]?.map((c) => c[0]).join(', ') || 'Geen cast gevonden.'; });
+    // Pas als ze binnen zijn komen de stills in de plaats van het stukje poster. Lukt het niet, dan blijft dat staan.
+    stills?.(d.i, f).then(async (l) => {
+      if (held !== mine || !l.length) return;
+      const got = (await Promise.all(l.map((p, k) => { const m = scene(p, !k || k === 3 ? 'w780' : 'w300'); return m.decode().then(() => m, () => null); })));
+      if (held !== mine) return; const out = got.slice(0, 3).filter(Boolean);
+      if (out.length) { art.replaceChildren(...out); art.classList.add('st', 'n' + out.length); if (art.style.flexBasis) art.style.flexBasis = '24%'; trim(); }
+      if (got[3]) paper.prepend(got[3]);
+    });
     need = true;
   }
   function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.rest = false; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: X ? -vh * .1 : -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
