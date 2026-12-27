@@ -33,6 +33,8 @@ Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.
 
 Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in Mijn films en Mijn series gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
 
+Bij elke film en serie staat onder Waar te kijken bij welke streamingdiensten hij in Nederland staat, en anders waar je hem kunt huren of kopen. Onder Instellingen kies je je eigen diensten; die gelden voor films en series samen en blijven op dit toestel. De knop Alleen op mijn diensten (`waarKnop` in `index.html`) staat in het filter, bij je watchlist en bij Samen kijken. De gegevens staan in `waar.json` en komen van JustWatch via TMDB; die bronvermelding is verplicht, dus laat haar staan. De logo's staan in `diensten.webp`.
+
 Series staan helemaal los van de films, achter de knop Series: eigen swipen, eigen lijst (`series.js`, `series.json`, `seriesinfo.json`) en eigen posters (`s/`). Per serie houd je bij tot en met welke aflevering je hebt gezien; komt er een seizoen bij, dan staat een serie die je bij had vanzelf weer bij Bezig. De seriekast is een eigen kast met een boxset per seizoen, dikker naarmate er meer afleveringen in zitten. Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje. Hij gebruikt dezelfde kast als de films: `kast.js` tekent de kast en laat je zoomen, draaien en openen, `seriekast.js` levert alleen de indeling en de dozen (via `soort`). Verander je `kast.js`, bekijk dan beide kasten. Swipen, het filter, de ratingmodus, Mijn series, sterren geven en een geopende serie werken en ogen net als bij de films; houd dat gelijk. De ratingmodus geldt voor allebei: staat hij uit, dan vraagt een geziene serie alleen hoe ver je bent. Het filterscherm is hetzelfde scherm (`openFilter` in `index.html`), maar series onthouden een eigen keuze. Uit een IMDb-export komen series mee, op IMDb-nummer. Hoe ver je bent staat daar niet in, dus dat kies je zelf. Bij een account staan series ook online (`database/series.sql`, draaien na `profielfoto.sql`). Vrienden zien van elkaar welke series ze hebben gezien of willen zien, hoe ver ze zijn en hun sterren, maar niet wat iemand op niet gezien zette (`database/vriendenseries.sql`, draaien na `series.sql`). In een vriendenlink zonder account gaan series ook mee, zonder sterren. Ook `series.json` niet herschikken: de posters gaan op volgorde.
 
 In Mijn films, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
@@ -85,6 +87,13 @@ Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
 
     TMDB_TOKEN=... node tools/info.mjs
 
+Waar je iets kunt kijken verandert steeds. Verversen, ook na het toevoegen van films of series:
+
+    TMDB_TOKEN=... node tools/waar.mjs
+    python3 tools/diensten.py      # alleen als je de lijst met diensten in waar.mjs verandert
+
+GitHub doet dat elke maandag zelf (`.github/workflows/waar.yml`), als er bij Settings > Secrets and variables > Actions een geheim `TMDB_TOKEN` staat. Zonder dat geheim slaat hij het over.
+
 Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en je export nooit in de repository.
 
 ## Testen
@@ -109,6 +118,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/samen.js
+    node tests/waar.js
     node tests/overzetten.js
     node tests/importeren.js
     PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql en vriendenseries.sql uit database/

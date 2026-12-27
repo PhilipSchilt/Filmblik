@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl" class="lb"><head><meta charset="utf-8">
 <title>Tinderboxd</title>
-<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Donkere of witte filmstijl met een grote poster. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode of regisseur. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
+<meta name="claude:search" content="Swipe-app voor films in Tinder-stijl, in het Nederlands. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Donkere of witte filmstijl met een grote poster. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
 <meta name="theme-color" content="#14181c"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
@@ -130,6 +130,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 :is(#rlist,#slist){list-style:none;margin:10px 0 0;padding:0}:is(#rlist,#slist) li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}:is(#rlist,#slist) li>div:last-child{flex:1}:is(#rlist,#slist) .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}:is(#rlist,#slist) .open small{color:var(--dim);font-size:14px}:is(#rlist,#slist) .give{margin:0 0 0 -5px}:is(#rlist,#slist) .pic{cursor:pointer}
 #rnone{color:var(--dim);padding:24px 0;text-align:center}
 #grid button,#bgrid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
+/* Waar te kijken: logo's staan naast elkaar in diensten.webp */
+.logo{flex:none;display:block;width:30px;height:30px;border-radius:7px;background:url(diensten.webp) 0 0/auto 100% no-repeat}.bij{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 8px}.bij>span{display:flex;align-items:center;gap:9px;font-size:15px}.bij .logo{width:38px;height:38px;border-radius:9px}.bij .mijn .logo{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--on)}.bij small{display:block;color:var(--dim);font-size:14px}
+.about .waar{margin:18px 0}.about .waar h3{margin:0 0 10px}.about .waar .meta{margin:0 0 6px}.about .waar .bron{font-size:13px;color:var(--dim)}
+.diensten:not(:empty){margin-bottom:14px}#gwaar:not(:empty){margin-top:12px}.dkeus{margin-top:10px}.dkeus button{display:flex;align-items:center;gap:8px;padding:0 13px 0 6px}#account .dkeus button{width:auto;margin:0}.dnu{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 0;color:var(--dim);font-size:14px}.dnu .link{flex:none;margin:0}.dvraag{margin:12px 0 0}
 /* Rondleiding: één gat in een donkere laag, met de uitleg erboven of eronder */
 #tour{position:fixed;inset:0;z-index:10;overflow:hidden}
 #tspot{position:absolute;border-radius:12px;box-shadow:0 0 0 200vmax #000000b8,inset 0 0 0 2px var(--red);transition:.25s ease-out;transition-property:left,top,width,height}
@@ -251,6 +255,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="top"><h2 id="fkop">Filter</h2><button id="fclose" class="pill">Sluiten</button></div>
  <input id="tq" type="search" style="margin-top:8px" placeholder="Zoek een film op titel" aria-label="Zoek een film op titel" autocomplete="off" spellcheck="false" enterkeyhint="search">
  <ul id="titles" class="hits"></ul>
+ <h3>Waar te kijken</h3><div id="fwaar"></div>
  <h3>Genre</h3><div id="genres" class="chips"></div>
  <h3>Periode</h3><div id="eras" class="chips"></div>
  <h3 id="fwie">Regisseur</h3><div id="picked" class="chips"></div>
@@ -268,7 +273,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <div class="tabs"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
   <div class="tools"><input id="sq" type="search" placeholder="Zoek een serie" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false">
    <select id="ssort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
-  <ul id="srows"></ul><div id="sgrid" class="grid"></div><p id="snone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
+  <div id="swaar" class="diensten"></div><ul id="srows"></ul><div id="sgrid" class="grid"></div><p id="snone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
  </div></div>
 </section>
 <section id="srater" class="sheet page" hidden aria-label="Sterren geven aan series"><div>
@@ -287,7 +292,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek in alle films" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
- <div id="grid" class="grid"></div><p id="none" hidden></p><div id="end"></div>
+ <div id="lwaar" class="diensten"></div><div id="grid" class="grid"></div><p id="none" hidden></p><div id="end"></div>
 </div></section>
 <section id="rater" class="sheet page" hidden aria-label="Sterren geven"><div>
  <div class="top"><h2>Sterren geven</h2><button id="rclose" class="pill">Terug</button></div>
@@ -343,7 +348,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p>Met wie ga je kijken?</p>
  <div id="gwie"></div>
  <div class="tabs"><button data-g="films">Films</button><button data-g="series">Series</button></div>
- <p id="gmsg" role="status"></p><div id="guit"></div>
+ <div id="gwaar" class="diensten"></div><p id="gmsg" role="status"></p><div id="guit"></div>
 </div></section>
 <section id="account" class="sheet page" hidden aria-label="Account"><div>
 <div class="top"><h2 id="atitle">Instellingen</h2><button id="aclose" class="pill">Terug</button></div>
@@ -352,6 +357,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div>
+  <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.</p><div id="awaar"></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button></div>
  <div id="invoer"><h3>Letterboxd en andere sites</h3>
  <p>Haal je films en sterren van Letterboxd, IMDb, MovieMeter, Trakt of een andere site hierheen. Van IMDb komen ook je series mee.</p>
@@ -535,7 +541,17 @@ function learn(x, y) {
 }
 const free = (f) => { const d = S.d[f.id]; return !onLB.has(f.id) && (!d || !d[0] || (d[0] === 'skip' && Date.now() - d[1] > 30 * DAY)); };
 // wie: de regisseurs, of bij een serie de makers.
-const fits = (f, q = Q, wie = f.d) => (!q.g.length || f.g.some((g) => q.g.includes(g))) && (!q.e.length || q.e.includes(era(f))) && (!q.d.length || wie.some((d) => q.d.includes(d)));
+// ---------- Waar te kijken ----------
+// waar.json (tools/waar.mjs): bij welke diensten iets in Nederland staat. W = null: nog niet geladen. mijn: TMDB-nummers van jouw diensten, voor films en series samen.
+let W = null, waarLoad = null, mijn = new Set(store('gezien-diensten') || []);
+const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => (W = o)).catch(() => (waarLoad = null)));
+// Alleen series hebben seizoenen (f.s). Nummers van films en series overlappen.
+const waar = (f) => W?.[f.s ? 's' : 'f'][f.id] || [[]];
+const bijMij = (f) => waar(f)[0].some((k) => mijn.has(W.d[k][0]));
+// Het filter doet niets zolang je geen diensten hebt gekozen of de gegevens niet laden.
+const alleenMijn = (on) => !!(on && mijn.size && W);
+const nFilter = (q) => q.g.length + q.e.length + q.d.length + (q.m && mijn.size ? 1 : 0);
+const fits = (f, q = Q, wie = f.d) => (!alleenMijn(q.m) || bijMij(f)) && (!q.g.length || f.g.some((g) => q.g.includes(g))) && (!q.e.length || q.e.includes(era(f))) && (!q.d.length || wie.some((d) => q.d.includes(d)));
 const era = (f) => Math.max(1950, dec(f) * 10);
 // Nieuwe gebruikers beginnen met bekende films, met voorrang voor de IMDb Top 250 (q in films.json).
 // Dat loopt in START swipes af; ondertussen neemt je eigen profiel het over.
@@ -623,7 +639,7 @@ function draw() {
   if (shown !== null && lib == null && shown !== i) closeInfo();
   st.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
   if (i == null) {
-    const filtered = Q.g.length + Q.e.length + Q.d.length, e = el('div', 'empty', filtered ? 'Geen films meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle films gehad. Bekijk je lijst en zet ze op Letterboxd.');
+    const filtered = nFilter(Q), e = el('div', 'empty', filtered ? 'Geen films meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle films gehad. Bekijk je lijst en zet ze op Letterboxd.');
     if (!filtered) { const l = el('button', 'main', 'Bekijk mijn films'); l.style.marginTop = '18px'; l.onclick = () => $('#open').click(); e.append(l); if (!test) { const b = el('button', 'go', 'Probeer de testmodus'); b.onclick = startTest; e.append(b); } }
     // Klaar met swipen: de filmkast staat dan meteen op het startscherm.
     const all = mine('seen');
@@ -642,7 +658,7 @@ function draw() {
   $('#undo').disabled = !hist.length;
   document.querySelectorAll('#acts [data-a]').forEach((b) => (b.disabled = i == null));
   next.forEach(preload);
-  const n2 = Q.g.length + Q.e.length + Q.d.length;
+  const n2 = nFilter(Q);
   $('#filter').textContent = n2 ? `Filter (${n2})` : 'Filter'; $('#filter').classList.toggle('on', n2 > 0);
 }
 // Schuin omlaag telt als zijwaarts: alleen (bijna) recht omlaag is 'weet niet'.
@@ -723,6 +739,64 @@ function oordeel(l) {
   }));
   return box;
 }
+function logo(k) { const e = el('span', 'logo'); e.style.backgroundPosition = `${k * 100 / (W.d.length - 1)}% 0`; return e; }
+// In het scherm van een film of serie: jouw diensten eerst, daarna de rest, en anders waar je hem kunt huren.
+function waarBlok(f) {
+  const box = el('div', 'waar'), kop = el('h3', '', 'Waar te kijken'), wat = f.s ? 'Deze serie' : 'Deze film';
+  const paint = () => {
+    if (!W) return box.replaceChildren(kop, el('p', 'meta', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.'));
+    const [kijk, huur = []] = waar(f), eigen = (k) => mijn.has(W.d[k][0]), rij = el('div', 'bij'), op = (l) => l.map((k) => W.d[k][1]).join(', ');
+    rij.setAttribute('role', 'list');
+    rij.append(...[...kijk].sort((a, b) => eigen(b) - eigen(a)).map((k) => {
+      const e = el('span', eigen(k) ? 'mijn' : ''), t = el('span', '', W.d[k][1]), sub = [eigen(k) && 'jouw dienst', W.d[k][2] === 2 && !/gratis/.test(W.d[k][1]) && 'gratis'].filter(Boolean).join(', ');
+      e.setAttribute('role', 'listitem'); if (sub) t.append(el('small', '', sub)); e.append(logo(k), t); return e;
+    }));
+    const bron = el('p', 'bron', `Stand van ${new Date(W.t + 'T12:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, van JustWatch via `), a = el('a', '', 'TMDB');
+    a.href = `https://www.themoviedb.org/${f.s ? 'tv' : 'movie'}/${f.id}/watch?locale=NL`; a.target = '_blank'; a.rel = 'noopener'; bron.append(a);
+    box.replaceChildren(kop, ...(kijk.length ? [rij] : []),
+      ...(huur.length ? [el('p', 'meta', `${kijk.length ? 'Ook te huur of te koop bij' : 'Bij geen streamingdienst. Wel te huur of te koop bij'} ${op(huur)}.`)] : kijk.length ? [] : [el('p', 'meta', `${wat} is nu in Nederland niet te streamen of te huren, voor zover bekend.`)]), bron);
+  };
+  const load = loadWaar(); paint(); if (!W) load.then(paint);
+  return box;
+}
+// Knoppen om je diensten te kiezen. done: wat er daarna opnieuw moet worden getekend.
+function dienstKeus(done) {
+  const box = el('div', 'chips dkeus');
+  W.d.forEach(([id, naam, soort], k) => {
+    if (!soort) return;
+    const b = el('button'); b.dataset.d = id; b.setAttribute('aria-pressed', mijn.has(id)); b.append(logo(k), naam);
+    b.onclick = () => {
+      if (!mijn.delete(id)) mijn.add(id);
+      store('gezien-diensten', [...mijn]);
+      // Wat klaarlag om te swipen, past misschien niet meer.
+      if (Q.m) FILMS.done(); seriesLoad?.then((s) => s.diensten(), () => {}); done(id);
+    };
+    box.append(b);
+  });
+  return box;
+}
+// Een aan-uitknop die overal hetzelfde werkt: in het filter, bij je watchlist en bij Samen kijken. Zonder diensten vraagt hij er eerst naar.
+function waarKnop(box, on, set) {
+  const b = el('button', '', 'Alleen op mijn diensten'), rij = el('div', 'chips'), again = (v, q) => { set(v); box.querySelector(q)?.focus({ preventScroll: true }); };
+  b.dataset.m = 1; b.setAttribute('aria-pressed', !!on); b.onclick = () => { box.open = !on && !mijn.size; again(!on, '[data-m]'); }; rij.append(b); box.replaceChildren(rij);
+  if (!on) return;
+  if (!W) { const p = el('p', 'dvraag', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.'); p.setAttribute('role', 'status'); box.append(p); return; }
+  if (box.open || !mijn.size) {
+    box.open = true; box.append(el('p', 'dvraag', 'Welke diensten heb je?'), dienstKeus((id) => again(true, `[data-d="${id}"]`)));
+    if (mijn.size) { const k = el('button', 'link', 'Klaar met kiezen'); k.onclick = () => { box.open = false; again(true, '.dnu .link'); }; box.append(k); }
+  } else {
+    const p = el('p', 'dnu', W.d.filter(([id, , soort]) => soort && mijn.has(id)).map((d) => d[1]).join(', ')), w = el('button', 'link', 'Wijzig');
+    w.setAttribute('aria-label', 'Wijzig je diensten'); w.onclick = () => { box.open = true; again(true, '[data-d]'); }; p.append(w); box.append(p);
+  }
+}
+// Zelfde, maar laadt eerst de gegevens als dat nog moet. set tekent het scherm opnieuw.
+let waarN = 0;
+const metWaar = (set) => (v) => { const n = ++waarN, wait = v && !W && loadWaar(); set(v); wait && wait.then(() => { if (n === waarN) set(v); }); };
+// Bij Instellingen staan de keuzes er meteen.
+function mijnDiensten() {
+  const box = $('#awaar'), paint = (id) => { box.replaceChildren(W ? dienstKeus(paint) : el('p', 'meta', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.')); if (id) box.querySelector(`[data-d="${id}"]`)?.focus({ preventScroll: true }); };
+  const load = loadWaar(); paint(); if (!W) load.then(() => paint());
+}
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
   if (own) { closeInfo(); lib = i; $('#libbox').append($('#info')); $('#lib').hidden = false; }
@@ -744,7 +818,7 @@ async function info(i, own = false) {
   // Meteen bovenaan, dus nog voordat de beschrijving geladen is.
   if (pals().length) { const v = el('div', 'vonden'); v.append(el('h3', '', 'Je vrienden'), verdicts(i) || el('p', 'meta', 'Nog niemand heeft deze film gezien of op de watchlist.')); a.append(v); }
   if (own || redo) a.append(choose(f));
-  a.append(text, rest);
+  a.append(waarBlok(f), text, rest);
   box.replaceChildren(hero, a); box.hidden = false; box.scrollTop = 0; x.focus({ preventScroll: true });
   const d = (await loadMore())?.[i];
   if (shown !== i) return;
@@ -946,7 +1020,7 @@ function startTest() {
   closeInfo();
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
-  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] };
+  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] }; mijn = new Set(); watchM = G.m = false;
   deck = []; hist = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {});
   closePages(); $('#testbar').hidden = false; document.body.classList.add('test');
   rebuild(); draw(); $('#swipe').focus({ preventScroll: true });
@@ -955,7 +1029,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); watchM = G.m = false; deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#samen').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -1184,14 +1258,14 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
-  myLb(); meCards();
+  myLb(); meCards(); mijnDiensten();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); $('#series').hidden = false; $('#sclose').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
@@ -1433,6 +1507,7 @@ function chips(box, k, opts) {
   }));
 }
 function filters() {
+  waarKnop($('#fwaar'), src.q().m, metWaar((v) => { src.set({ ...src.q(), m: v ? 1 : 0 }); store(src.key, src.q()); filters(); }));
   const Q = src.q(), all = src.list(), many = (n) => `${n} ${n === 1 ? src.een : src.meer}`;
   chips($('#genres'), 'g', src.genres); chips($('#eras'), 'e', ERAS);
   chips($('#picked'), 'd', Q.d.map((d) => [d, d + ' ×']));
@@ -1473,7 +1548,7 @@ function closeFilter() { $('#fsheet').hidden = true; src.done(); $(src.button).f
 function openFilter(o) {
   src = o; $('#fkop').textContent = o === FILMS ? 'Filter' : 'Filter series'; $('#fwie').textContent = o.kop;
   for (const [q, t] of [['#tq', `Zoek een ${o.een} op titel`], ['#dq', 'Zoek een ' + o.maker]]) { $(q).placeholder = t; $(q).setAttribute('aria-label', t); }
-  $('#fsheet').hidden = false; $('#fsheet').scrollTop = 0; $('#dq').value = $('#tq').value = ''; titles(); filters(); $('#fclose').focus();
+  $('#fsheet').hidden = false; $('#fsheet').scrollTop = 0; $('#fwaar').open = false; $('#dq').value = $('#tq').value = ''; titles(); filters(); $('#fclose').focus();
 }
 $('#filter').onclick = () => { if (!holding) openFilter(FILMS); };
 $('#fclose').onclick = $('#fgo').onclick = closeFilter;
@@ -1772,7 +1847,8 @@ const starsOf = (p) => (f) => readRate(p.z, at.get(f.id));
 const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a),
   ...byStars((f) => rated(f.id)) };
 const PAGE = 60;
-let limit = PAGE, rowsNow = [];
+// watchM: op je watchlist alleen wat op jouw diensten staat. Geldt tot je de app opnieuw opent.
+let limit = PAGE, rowsNow = [], watchM = false;
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
 const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { b.style.backgroundImage = isIntersecting ? `url(t/${Math.floor(b.dataset.i / 64)}.webp)` : ''; }), { root: $(root), rootMargin: '500px 0px' });
 const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
@@ -1939,9 +2015,12 @@ function list(top) {
   $('#raten').hidden = !mine('seen').length;
   // Zoeken gaat door alle films, ook die je nog niet had geswiped.
   rowsNow = (words.length ? [...films].sort(SORT.pop) : mine(tab)).filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w)));
+  const kies = tab === 'watch' && !words.length, vol = rowsNow.length, m = kies && alleenMijn(watchM);
+  if (kies && (vol || watchM)) waarKnop($('#lwaar'), watchM, metWaar((v) => { watchM = v; if (!$('#list').hidden) list(true); })); else $('#lwaar').replaceChildren();
+  if (m) rowsNow = rowsNow.filter(bijMij);
   if (SORT[$('#sort').value]) rowsNow.sort(SORT[$('#sort').value]);
   near.disconnect(); $('#grid').replaceChildren(); grid(0, limit);
-  $('#none').hidden = rowsNow.length > 0; $('#none').textContent = words.length ? 'Deze film staat niet in de app.' : 'Hier staat nog niets.';
+  $('#none').hidden = rowsNow.length > 0; $('#none').textContent = words.length ? 'Deze film staat niet in de app.' : m && vol ? 'Niets van je watchlist staat nu op jouw diensten.' : 'Hier staat nog niets.';
   box.scrollTop = y;
 }
 // Buiten Claude (als gewone website) werkt een gewone download.
@@ -1972,18 +2051,18 @@ $('#sort').onchange = $('#lq').oninput = () => list(true);
 document.querySelectorAll('[data-b]').forEach((b) => (b.onclick = () => { B.tab = b.dataset.b; $('#bq').value = ''; buddy(true); }));
 $('#bsort').onchange = $('#bq').oninput = () => buddy(true);
 $('#bclose').onclick = () => { $('#buddy').hidden = true; friends(); ($('#people').hidden ? $('#pclose') : $('#oclose')).focus(); };
-function openList() { closePages(); if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); }
+function openList() { closePages(); $('#lwaar').open = false; if (tab === 'skip' && !mine(tab).length) tab = 'seen'; $('#lq').value = ''; $('#list').hidden = false; list(true); $('#close').focus(); }
 $('#close').onclick = () => { $('#list').hidden = true; $('#open').focus(); };
 $('#lead').onclick = () => { $('#export').hidden = false; $('#moved').hidden = true; $('#movemsg').textContent = ''; $('#export').scrollTop = 0; xmsg(''); expo(); $('#xclose').focus(); };
 $('#xclose').onclick = () => { $('#export').hidden = true; $('#lead').focus(); };
 // ---------- Samen kijken: wat jij en de gekozen vrienden nog willen zien, bij films en series hetzelfde ----------
 // Films rekent dit scherm zelf uit, series doet series.js. more: per blok hoeveel posters er staan.
-const G = { ids: new Set(), kind: 'films', more: [PAGE, PAGE], near: posters('#samen'), n: 0 };
+const G = { ids: new Set(), kind: 'films', more: [PAGE, PAGE], near: posters('#samen'), n: 0, m: false };
 function together(sel) {
   return { old: [], items: films.map((f, i) => {
     const k = now(f.id), who = sel.filter(([, p]) => has(p.w, i)).map(([, p]) => p.n);
     if (k === 'watch') who.unshift('Jij');
-    return { who, seen: k === 'seen' || sel.some(([, p]) => has(p.s, i)), v: votes(f), tile: () => thumb(f, G.near) };
+    return { who, seen: k === 'seen' || sel.some(([, p]) => has(p.s, i)), v: votes(f), mijn: () => bijMij(f), tile: () => thumb(f, G.near) };
   }) };
 }
 async function samen(top) {
@@ -1999,7 +2078,8 @@ async function samen(top) {
   if (was) $(`#gwie [data-id="${was}"]`)?.focus({ preventScroll: true });
   document.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === G.kind));
   const sel = all.filter(([id]) => G.ids.has(id)), wat = G.kind;
-  if (!sel.length) { $('#guit').replaceChildren(); return say('Kies een of meer vrienden.'); }
+  if (!sel.length) { $('#guit').replaceChildren(); $('#gwaar').replaceChildren(); return say('Kies een of meer vrienden.'); }
+  waarKnop($('#gwaar'), G.m, metWaar((v) => { G.m = v; if (!box.hidden) samen(true); }));
   let r;
   if (wat === 'films') r = together(sel);
   else {
@@ -2009,7 +2089,8 @@ async function samen(top) {
     if (!r || (palBad && r.old.length)) { $('#guit').replaceChildren(); return say('De series laden niet. Controleer je verbinding en probeer het opnieuw.'); }
   }
   say(r.old.length ? `In de link van ${r.old.join(' en ')} staan nog geen series. Vraag om een nieuwe link.` : '');
-  const spot = $('#guit').contains(document.activeElement) && document.activeElement.dataset.i, y = box.scrollTop, size = sel.length + 1, open = r.items.filter((x) => x.who.length && !x.seen).sort((a, b) => b.who.length - a.who.length || b.v - a.v);
+  const m = alleenMijn(G.m);
+  const spot = $('#guit').contains(document.activeElement) && document.activeElement.dataset.i, y = box.scrollTop, size = sel.length + 1, open = r.items.filter((x) => x.who.length && !x.seen && (!m || x.mijn())).sort((a, b) => b.who.length - a.who.length || b.v - a.v);
   const both = size === 2 ? 'allebei' : 'allemaal', part = (k, kop, l, leeg) => {
     const g = el('div', 'grid');
     g.append(...l.slice(0, G.more[k]).map((x) => { const b = x.tile(); if (k) { b.append(el('span', 'badge', x.who.join(', '))); b.setAttribute('aria-label', `${b.title}, wil zien: ${x.who.join(', ')}`); } return b; }));
@@ -2018,12 +2099,12 @@ async function samen(top) {
   };
   G.near.disconnect();
   $('#guit').replaceChildren(
-    ...part(0, `Dit willen jullie ${both} zien`, open.filter((x) => x.who.length === size), `Nog geen ${wat} die op ieders watchlist staan. Swipe omhoog wat je nog wilt zien.`),
-    ...part(1, size === 2 ? 'Een van jullie wil dit zien' : 'Sommigen van jullie willen dit zien', open.filter((x) => x.who.length < size), `Nog geen ${wat} die iemand wil zien en de rest nog niet kent.`));
+    ...part(0, `Dit willen jullie ${both} zien`, open.filter((x) => x.who.length === size), m ? `Geen ${wat} van ieders watchlist op jouw diensten.` : `Nog geen ${wat} die op ieders watchlist staan. Swipe omhoog wat je nog wilt zien.`),
+    ...part(1, size === 2 ? 'Een van jullie wil dit zien' : 'Sommigen van jullie willen dit zien', open.filter((x) => x.who.length < size), m ? `Geen andere ${wat} op jouw diensten.` : `Nog geen ${wat} die iemand wil zien en de rest nog niet kent.`));
   if (spot) $(`#guit [data-i="${spot}"]`)?.focus({ preventScroll: true });
   box.scrollTop = top ? 0 : y;
 }
-$('#gopen').onclick = () => { $('#samen').hidden = false; samen(true); $('#gclose').focus(); };
+$('#gopen').onclick = () => { $('#samen').hidden = false; $('#gwaar').open = false; samen(true); $('#gclose').focus(); };
 $('#gclose').onclick = () => { $('#samen').hidden = true; G.near.disconnect(); friends(); $('#gopen').focus({ preventScroll: true }); };
 document.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { G.kind = b.dataset.g; samen(true); }));
 $('#undo').onclick = undo;
@@ -2077,7 +2158,9 @@ try {
   if (!r.ok) throw 0;
   films = await r.json();
   films.forEach((f, i) => at.set(f.id, i));
-  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000);
+  // Staat het filter op jouw diensten, dan wacht de eerste film daar even op.
+  if (Q.m) await Promise.race([loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
+  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>

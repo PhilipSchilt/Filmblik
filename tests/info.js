@@ -10,7 +10,7 @@ const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'
   const info=p.locator('#info'),title=()=>p.textContent('.card:not(.back):not(.fly) h2'),t=await title(),i=F.findIndex(f=>f.t+' '+f.y===t),box=await p.locator('.card:not(.back)').boundingBox(),x=box.x+box.width/2,y=box.y+box.height*.35;
   const click=()=>tap?p.touchscreen.tap(x,y):p.mouse.click(x,y);
   await click();await p.waitForTimeout(500);assert(await info.isVisible(),naam+': opent bij tikken');assert.equal(await p.textContent('.about h2'),t);await p.waitForFunction(x=>document.querySelector('.about').textContent.includes(x),I[i][0]);if(OUT)await p.screenshot({path:`${OUT}/i-${naam}.png`});
-  await info.evaluate(n=>n.scrollTo(0,9999));await p.waitForTimeout(100);if(OUT)await p.screenshot({path:`${OUT}/j-${naam}.png`});const last=await p.locator('.about a').boundingBox(),acts=await p.locator('#acts .big').first().boundingBox();assert(last.y+last.height<acts.y,naam+': knoppen bedekken de laatste regel');
+  await info.evaluate(n=>n.scrollTo(0,9999));await p.waitForTimeout(100);if(OUT)await p.screenshot({path:`${OUT}/j-${naam}.png`});const last=await p.locator('.about a[href*=letterboxd]').boundingBox(),acts=await p.locator('#acts .big').first().boundingBox();assert(last.y+last.height<acts.y,naam+': knoppen bedekken de laatste regel');
   await info.evaluate(n=>n.scrollTo(0,0));await p.click('#iclose');assert(await info.isHidden());assert.equal(await title(),t,'sluiten swipet niet');
   // slepen
   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+30,y,{steps:4});await p.waitForTimeout(150);await p.mouse.up();await p.waitForTimeout(100);assert(await info.isHidden(),'klein stukje slepen opent niets');assert.equal(await title(),t);

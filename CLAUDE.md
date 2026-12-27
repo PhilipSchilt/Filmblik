@@ -18,6 +18,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 - De filmkast moet licht blijven. Eerdere versies met lampen en schaduwen waren te traag.
 
 ## Valkuilen
+- `waar.json` wordt elke maandag door GitHub ververst (`.github/workflows/waar.yml`), dus haal eerst de nieuwste `main` op. In de Claude-versie verandert hij alleen als je hem daar bijwerkt.
 - `tools/.cache/` staat niet in git. `toevoegen.mjs` haalt de posterpaden dan opnieuw op, `vervangen.mjs` heeft `posters.json` nodig.
 - Heel (TMDB 1381027, daar "Good Boy") heeft met de hand een andere poster: `/tAUbqTPUqLnPWM3AZy2ZPEKSVr7.jpg`. Zet die in `posters.json` voordat je `p/280.webp` of `t/39.webp` opnieuw maakt.
 - Een titel op Letterboxd kan op TMDB anders zijn. Controleer bij toevoegen op regisseur en jaar.

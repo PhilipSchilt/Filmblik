@@ -1,0 +1,41 @@
+# Ververst elke maandag bij welke streamingdiensten films en series staan, en zet dat op de website.
+# Nodig: het geheim TMDB_TOKEN (Settings > Secrets and variables > Actions). Zonder dat geheim gebeurt er niets.
+name: Waar te kijken verversen
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: waar
+jobs:
+  verversen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+    steps:
+      - if: env.TMDB_TOKEN == ''
+        run: echo "::notice::Het geheim TMDB_TOKEN ontbreekt, dus er is niets ververst."
+      - if: env.TMDB_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - if: env.TMDB_TOKEN != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: env.TMDB_TOKEN != ''
+        run: node tools/waar.mjs
+      # Een push met het token van een workflow start GitHub Pages niet vanzelf, dus dat vragen we apart.
+      - if: env.TMDB_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add gezien-mobiel/waar.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Streamingdiensten ververst'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
