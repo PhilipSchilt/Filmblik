@@ -90,7 +90,7 @@ export async function begin(x) {
 
   // ---------- Volgorde: bekende series eerst, en wat lijkt op wat je hebt gezien ----------
   const free = (f) => { const r = rec(f); return !r?.[0] || (r[0] === 'skip' && Date.now() - r[1] > MONTH); };
-  const fits = (f) => x.fits(f, Q, f.c), filtered = () => Q.g.length + Q.e.length + Q.d.length;
+  const fits = (f) => x.fits(f, Q, f.c), filtered = () => x.nFilter(Q);
   // Alles gehad en de ratingmodus staat aan: opnieuw langs geziene series zonder sterren, net als bij de films.
   let redo = false;
   const later = new Set(), toRate = (f) => pick(f) === 'seen' && !rec(f)[4];
@@ -295,16 +295,21 @@ export async function begin(x) {
     else if (label && LABEL[r?.[0]]) { b.append(el('span', 'badge', LABEL[r[0]])); b.setAttribute('aria-label', `${b.title}, ${LABEL[r[0]].toLowerCase()}`); }
     return b;
   }
+  // wm: op je watchlist alleen wat op jouw diensten staat, net als bij de films.
+  let wm = false;
   function mine() {
     const p = parts(), find = matches($('#sq').value), by = orders(rec)[$('#ssort').value], y = $('#smine').scrollTop;
     document.querySelectorAll('[data-sp]').forEach((b) => { b.setAttribute('aria-pressed', !find && b.dataset.sp === part); b.replaceChildren(PARTS[b.dataset.sp] + ' ', el('span', '', p[b.dataset.sp].length)); });
     // Zoeken gaat door alle series, ook die je nog niet had geswiped.
     const hits = find ? list.filter(find).sort((a, b) => votes(b) - votes(a)) : p[part], asRows = !find && part === 'busy';
+    const kies = !find && part === 'watch', vol = hits.length, m = kies && x.alleenMijn(wm);
+    if (kies && (vol || wm)) x.waarKnop($('#swaar'), wm, x.metWaar((v) => { wm = v; $('#smine').scrollTop = 0; mine(); })); else $('#swaar').replaceChildren();
+    if (m) hits.splice(0, vol, ...hits.filter(x.bijMij));
     if (by) hits.sort(by);
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map((f) => tile(f, !!find))));
     $('#snone').hidden = hits.length > 0;
-    $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
+    $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : m && vol ? 'Niets van je watchlist staat nu op jouw diensten.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
     $('#smine').scrollTop = y;
   }
   document.querySelectorAll('[data-sp]').forEach((b) => (b.onclick = () => { part = b.dataset.sp; $('#sq').value = ''; $('#smine').scrollTop = 0; mine(); }));
@@ -383,7 +388,7 @@ export async function begin(x) {
     return { old: l.filter((p) => !p[2]).map(([, p]) => p.n), items: list.map((f) => {
       const who = have.filter(([, , r]) => r[f.id]?.[0] === 'watch').map(([, p]) => p.n);
       if (pick(f) === 'watch') who.unshift('Jij');
-      return { who, seen: pick(f) === 'seen' || have.some(([, , r]) => r[f.id]?.[0] === 'seen'), v: votes(f), tile: () => { const b = tile(f); b.onclick = () => detail(at.get(f.id), true); return b; } };
+      return { who, seen: pick(f) === 'seen' || have.some(([, , r]) => r[f.id]?.[0] === 'seen'), v: votes(f), mijn: () => x.bijMij(f), tile: () => { const b = tile(f); b.onclick = () => detail(at.get(f.id), true); return b; } };
     }) };
   }
   // Wie van je vrienden deze serie kent, en hoe ver die is.
@@ -418,7 +423,7 @@ export async function begin(x) {
       own.replaceChildren(...(k === 'seen' ? [el('h3', '', 'Hoe ver ben je?'), progress(f), stars(f)] : []));
     };
     for (const [k, l] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) { const b = el('button', '', l); b.dataset.k = k; b.onclick = () => { put(f, { k }); hist = hist.filter((h) => h.i !== i); paint(); }; pickers.append(b); }
-    paint(); a.append(h, meta, tags, pals, pickers, own, text, rest); box.replaceChildren(hero, a);
+    paint(); a.append(h, meta, tags, pals, pickers, own, x.waarBlok(f), text, rest); box.replaceChildren(hero, a);
     $('#sdetail').hidden = false; box.scrollTop = 0; $('#sdclose').focus({ preventScroll: true });
     const d = (await loadInfo())?.[i];
     if (shown !== i) return;
@@ -440,7 +445,7 @@ export async function begin(x) {
     document.querySelectorAll('[data-st]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.st === t));
     if (t === 'swipe') draw(); else mine();
   }
-  document.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { if (b.dataset.st === 'mine') $('#sq').value = ''; show(b.dataset.st); }));
+  document.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { if (b.dataset.st === 'mine') { $('#sq').value = ''; $('#swaar').open = false; } show(b.dataset.st); }));
   const SERIES = {
     key: FILTER, q: () => Q, set(q) { Q = q; }, list: () => list, genres: Object.entries(GENRES).map(([k, t]) => [+k, t]).filter(([k]) => list.some((f) => f.g.includes(k))).sort((a, b) => a[1].localeCompare(b[1])), wie: (f) => f.c, free, again: toRate,
     now: (f) => LABEL[pick(f)], info: (f) => detail(at.get(f.id)),
@@ -452,12 +457,15 @@ export async function begin(x) {
   // Wat er van een ander toestel binnenkomt, verandert niets aan een venster dat openstaat.
   function refresh() { if (!($('#buddy').hidden && $('#samen').hidden) && $('#sdetail').hidden) x.buddy(); if ($('#series').hidden || !$('#sprog').hidden || !$('#sdetail').hidden || !$('#srater').hidden || holding || stage.querySelector('.drag:not(.fly)')) return; if (tab === 'swipe') draw(); else mine(); }
   read();
+  if (Q.m) await Promise.race([x.loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
   return {
+    // Je koos andere diensten.
+    diensten() { if (Q.m) { deck = []; if ($('#fsheet').hidden) refresh(); } },
     open() { kast?.close(); shown = null; show(tab); sync(); home().focus({ preventScroll: true }); },
     // De ratingmodus ging aan of uit.
     mode() { later.clear(); if (!x.rmode()) hist = hist.filter((h) => !h.redo); refresh(); },
     // Testmodus aan of uit: andere lijst.
-    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; },
+    reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; tab = 'swipe'; wm = false; },
     refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
