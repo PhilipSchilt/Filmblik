@@ -17,7 +17,7 @@ let versie=0;const srv=require('http').createServer((q,r)=>{const f=path.join(P,
  const w=await mk('Desktop Chrome');await w.click('#acc');assert(await w.isHidden('#app'));await w.close();
  // Als app is het scherm hoger dan in de browser: de info van een film of serie loopt dan tot onderaan, in beide stijlen
  for(const st of ['lb','']){const h=await mk('Pixel 7');await h.evaluate(st=>localStorage['gezien-stijl']=st,st);await h.setViewportSize({width:411,height:900});await h.reload();await h.waitForSelector('.card:not(.back)');
-  const vol=async(q,bak)=>{await h.waitForTimeout(350);const [a,b]=await h.evaluate(l=>l.map(x=>document.querySelector(x).getBoundingClientRect().bottom),[q,bak]);assert(Math.abs(a-b)<1&&b>880,`${q} loopt tot onderaan (${st||'tinder'}): ${a} van ${b}`)};
+  const vol=async(q,bak)=>{await h.waitForTimeout(350);await h.waitForFunction(q=>document.querySelector(q).getAnimations().every(a=>a.playState==='finished'),q);const [a,b]=await h.evaluate(l=>l.map(x=>document.querySelector(x).getBoundingClientRect().bottom),[q,bak]);assert(Math.abs(a-b)<1&&b>880,`${q} loopt tot onderaan (${st||'tinder'}): ${a} van ${b}`)};
   await h.click('#open');await h.click('#grid button');await vol('#info','#libbox');await h.click('#iclose');await h.click('#ser');await h.click('#sstage .card:not(.back) .more');await vol('#sinfo','#sdetail>div');await h.close()}
  // Nieuwe versie: bij terugkomen ververst de app zelf, maar niet als je bezig bent, en nooit in een kringetje
  versie=Date.UTC(2026,0,1);const n=await mk('Pixel 7',()=>{const nu=Date.now;window.extra=0;Date.now=()=>nu()+window.extra});let keer=0;n.on('load',()=>keer++);
