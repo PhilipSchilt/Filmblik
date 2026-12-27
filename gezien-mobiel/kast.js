@@ -34,7 +34,7 @@ const CSS = `
 #kast .slag{position:absolute;left:50%;top:50%;background:#000;opacity:.5;border-radius:14px;box-shadow:0 0 44px 22px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, who, rated, at, genres, sheet, more, back }) {
+export async function open({ films, seen, who, rated, verdicts, at, genres, sheet, more, back }) {
   const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const lines = await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
   const img = new Image(); img.src = 'hout.webp'; await img.decode();
@@ -407,6 +407,7 @@ export async function open({ films, seen, who, rated, at, genres, sheet, more, b
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
     root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = true; acts.replaceChildren();
     if (rated) { const [n, h] = rated(f); if (n || h) say.textContent += ` ${'★'.repeat(n)}${n % 1 ? '½' : ''}${h ? ' ♥' : ''}`; }
+    bar.querySelector('.oordeel')?.remove(); const v = verdicts?.(d.i); if (v) acts.before(v);
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
     const flip = b('Omdraaien', () => { if (held.open) toggle(); held.back = !held.back; held.turn += 180; pose(); }), lidb = b('Openen', () => toggle()), away = b('Zet terug', putBack);
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
@@ -417,7 +418,7 @@ export async function open({ films, seen, who, rated, at, genres, sheet, more, b
   function pose() { if (!held || held.phase === 2) return; const o = held.open, k = o ? Math.min(1, (vw - 24) / (held.W * 2.02 + held.D)) : 1; held.rest = false; held.to = { x: o ? (held.W + held.D) * k / 2 : 0, y: -34, s: k, ry: held.turn + (o ? 0 : held.back ? 14 : 24), rx: o ? 8 : 5, lid: o ? -174 : 0 }; need = true; }
   function putBack() {
     if (!held || held.phase === 2) return;
-    held.phase = 2; held.e.classList.remove('open'); held.e.style.pointerEvents = 'none'; acts.hidden = true; root.classList.remove('uit');
+    held.phase = 2; held.e.classList.remove('open'); held.e.style.pointerEvents = 'none'; acts.hidden = true; bar.querySelector('.oordeel')?.remove(); root.classList.remove('uit');
     held.turn = Math.round((held.p.ry - (front ? 0 : 90)) / 360) * 360; held.to = { ...held.to, lid: 0 }; held.t = performance.now(); if (calm) done(); need = true;
   }
   function done() { held.shadow.remove(); held.e.remove(); held = null; near = null; hud(cam.s); cv.focus({ preventScroll: true }); need = true; }
