@@ -68,7 +68,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid button{aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat;overflow:hidden}.grid button:active{opacity:.7}
 #none,#bnone{color:var(--dim);padding:24px 0;text-align:center}
 #pals{list-style:none;margin:0;padding:0}#pals li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#pals small{display:block;color:var(--dim);font-size:14px}#pals button{color:var(--link);font-size:15px;margin-right:22px}#pals button+button{color:var(--dim)}#pals li:has(button){display:block;padding-bottom:0;cursor:pointer}
-#account #kastknop{display:block;margin:34px auto 6px;width:auto;padding:6px 14px;opacity:.75}#kastknop svg{width:120px;display:block;margin:auto}#kastknop:active{opacity:1}#kastmsg{font-size:14px;color:var(--dim)}
+#bkast{display:block;width:100%;min-height:46px;margin:6px 0 14px;padding:8px 14px;border-radius:8px;background:#5a3722;color:#f3e6d2;font-weight:500;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -3px 0 #0004}#bkast:active{background:#6f4730}#bkast[hidden]{display:none}#account #kastknop{display:block;margin:34px auto 6px;width:auto;padding:6px 14px;opacity:.75}#kastknop svg{width:120px;display:block;margin:auto}#kastknop:active{opacity:1}#kastmsg{font-size:14px;color:var(--dim)}
 #apl{display:flex;align-items:center;gap:10px;min-height:44px}#apl input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk li>div{overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
@@ -272,6 +272,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="buddy" class="sheet" hidden aria-label="Films van je vriend"><div>
  <div class="top" id="btop"><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
+ <button id="bkast"></button><p id="bkmsg" role="status" hidden></p>
  <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
  <div class="tools"><input id="bq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in deze lijst" autocomplete="off" spellcheck="false">
   <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option></select></div>
@@ -865,12 +866,13 @@ function openAcc(login) {
 $('#acc').onclick = () => openAcc();
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
-$('#kastknop').onclick = async () => {
-  const b = $('#kastknop'), say = (t) => ($('#kastmsg').textContent = t);
+async function openKast(b, say, seen, who) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified)))).open({ films, seen: mine('seen'), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified)))).open({ films, seen, who, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
-};
+}
+$('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
+$('#bkast').onclick = () => { const p = pals().find(([id]) => id === B.id)?.[1]; if (p) openKast($('#bkast'), (t) => { $('#bkmsg').textContent = t; $('#bkmsg').hidden = !t; }, films.filter((f, i) => has(p.s, i)), p.n); };
 $('#aclose').onclick = () => { $('#account').hidden = true; };
 async function enter(fn) {
   const say = (t) => ($('#amsg').textContent = t), bs = $('#ain').querySelectorAll('button');
@@ -1394,7 +1396,7 @@ function buddy(top) {
   if (top) B.limit = PAGE;
   B.own = new Set(mine('seen').map((f) => f.id));
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
-  $('#btop h2').textContent = p.n; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
+  $('#btop h2').textContent = p.n; $('#bkast').textContent = 'Bekijk de filmkast van ' + p.n; $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
   document.querySelectorAll('[data-b]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.b === B.tab);
     b.replaceChildren({ all: 'Gezien', both: 'Allebei', new: 'Jij nog niet' }[b.dataset.b] + ' ', el('span', '', sets[b.dataset.b].length));

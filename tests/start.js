@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=process.env.APP||path.join(__dirname,'../gezien-mobiel'),F=JSON.parse(fs.readFileSync(P+'/films.json')),pop=new Map([...F].sort((a,b)=>b.v-a.v).map((f,i)=>[f.id,i+1]));
 const HERO=/Avengers|Iron Man|Captain America|Thor\b|Guardians of the Galaxy|Spider-Man|Black Panther|Doctor Strange|Ant-Man|Deadpool|Batman|Dark Knight|Suicide Squad|Wonder Woman|Logan|X-Men|Venom|Superman|Justice League|Man of Steel|Aquaman|Captain Marvel|Black Widow|Eternals|Hulk|Fantastic Four|Shang-Chi/;
-const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 (async()=>{const b=await chromium.launch();
  // drie soorten mensen: alles gezien, alleen de bekendste 150, en geen superhelden
  await Promise.all([['alles',()=>1],['bekend',f=>pop.get(f.id)<=150],['geen helden',f=>!HERO.test(f.t)&&pop.get(f.id)<=400]].map(async([n,ziet])=>{

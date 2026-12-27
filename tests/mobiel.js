@@ -7,7 +7,7 @@ const pick=F.filter(f=>f.v>2000&&!f.d.includes('Andrei Tarkovsky')&&![10020,3655
 const row=f=>`2024-01-01,"${f.t.replace(/"/g,'""')}",${f.y},x`,ZIP=T+'/export.zip';
 fs.writeFileSync(T+'/watched.csv','Date,Name,Year,Letterboxd URI\n'+pick.slice(20).map(row).join('\n'));fs.writeFileSync(T+'/watchlist.csv','Date,Name,Year,Letterboxd URI\n'+pick.slice(0,20).map(row).join('\n'));
 require('child_process').execSync('python3 -m zipfile -c export.zip watched.csv watchlist.csv',{cwd:T});
-const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 const u=()=>'http://localhost:'+srv.address().port+'/';
 (async()=>{const b=await chromium.launch().then(zonderVraag);
  const mk=async(mode,docs)=>{const c=await b.newContext({...devices['iPhone 14'],acceptDownloads:true});const sets=[];

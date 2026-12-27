@@ -1,6 +1,6 @@
 // Nederlandse kaskrakers komen op tijd en verspreid langs, ook als je de rest van de Nederlandse films niet kent.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');const P=path.join(__dirname,'../gezien-mobiel'),F=JSON.parse(fs.readFileSync(P+'/films.json')),N=280;
-const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 const w=f=>f.b||f.v;
 (async()=>{const b=await chromium.launch();await Promise.all([['kent ze',f=>w(f)>=4500],['kent ze niet',f=>f.n!=='nl'&&f.v>=6000]].map(async([n,ziet])=>{const p=await b.newPage({viewport:{width:390,height:760}});await p.addInitScript(()=>{localStorage['gezien-vraag']=999;localStorage['gezien-mijlpaal']=1});await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForSelector('.card:not(.back)');await p.click('#nolb');
  const Z=Object.fromEntries(F.map(f=>[f.t+'|'+f.y,[ziet(f)?1:0,f.b?1:0,f.n==='nl'?1:0]]));

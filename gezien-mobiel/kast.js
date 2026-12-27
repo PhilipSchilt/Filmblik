@@ -3,6 +3,7 @@
 const DVD = { w: 14, h: 190, d: 130 }, BAY = 800, WOOD = 24, PITCH = 238, TOP = 230, FOOT = 90, PER = 55, FRONT = { step: 133, w: 128, n: 6 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = (t) => 1 - (1 - t) ** 3, both = (t) => (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const RANKS = [[0, 'Lege kast'], [1, 'Eerste plankje'], [50, 'Filmkast'], [200, 'Verzameling'], [500, 'Videotheek'], [1000, 'Filmhuis'], [2500, 'Filmarchief']];
+const AUTEURS = new Set(['Quentin Tarantino', 'Christopher Nolan', 'Martin Scorsese', 'David Fincher', 'Wes Anderson', 'Stanley Kubrick', 'Alfred Hitchcock', 'David Lynch', 'Paul Thomas Anderson', 'Joel & Ethan Coen', 'Denis Villeneuve', 'Darren Aronofsky', 'Yorgos Lanthimos', 'Edgar Wright', 'Guy Ritchie', 'M. Night Shyamalan', 'Pedro Almodóvar', 'Woody Allen', 'Tim Burton', 'Akira Kurosawa', 'Ingmar Bergman', 'Lars von Trier', 'Wong Kar-Wai']);
 const CSS = `
 #kast{position:fixed;inset:0;z-index:9;background:#17110c;color:#f3e6d2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #kast canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-3px}
@@ -33,43 +34,78 @@ const CSS = `
 #kast .slag{position:absolute;left:50%;top:50%;background:#000;opacity:.5;border-radius:14px;box-shadow:0 0 44px 22px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, at, genres, sheet, more, back }) {
+export async function open({ films, seen, who, at, genres, sheet, more, back }) {
   const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
+  const lines = await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
   const img = new Image(); img.src = 'hout.webp'; await img.decode();
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div');
-  root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Filmkast');
+  root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', who ? 'Filmkast van ' + who : 'Filmkast');
   cv.setAttribute('role', 'img'); say.setAttribute('role', 'status'); acts.hidden = true; all.hidden = true;
   right.append(side, all); top.append(bye, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
   const cg = cv.getContext('2d', { alpha: false }), font = getComputedStyle(document.body).fontFamily, stop = new AbortController(), on = (o, k, f, x) => o.addEventListener(k, f, { signal: stop.signal, ...x });
 
-  // ---------- Indeling: elk genre begint op een eigen plank, volste genre bovenaan ----------
-  const sets = new Map(genres.map(([id, name]) => [id, { name, l: [] }])), rest = { name: 'Overig', l: [] };
+  // ---------- Indeling: elk genre heeft een eigen kolom, met daarin de films per franchise of regisseur ----------
+  const secs = new Map([['nl', { name: 'Nederlands', l: [] }], ...genres.map(([id, name]) => [id, { name, l: [] }])]), rest = { name: 'Overig', l: [] };
   // Een film staat op één plek. Animatie, documentaire en horror zeggen meer dan het eerste genre in de lijst.
-  const kind = (f) => [16, 99, 27].find((x) => f.g.includes(x)) ?? f.g.find((x) => sets.has(x));
-  // Een reeks blijft bij elkaar: op de plank van het genre dat er het meest in voorkomt, op de plek van het oudste deel.
-  const series = new Map(); for (const f of seen) if (f.c) series.set(f.c, [...(series.get(f.c) || []), f]);
-  const home0 = new Map(), from = new Map(), old = (a, b) => a.y - b.y || a.t.localeCompare(b.t, 'nl', { numeric: true });
-  for (const [c, l] of series) { l.sort(old); const n = new Map(); for (const f of l) n.set(kind(f), (n.get(kind(f)) || 0) + 1); home0.set(c, [...n].sort((a, b) => b[1] - a[1])[0][0]); from.set(c, l[0]); }
-  for (const f of seen) (sets.get(f.c ? home0.get(f.c) : kind(f)) || rest).l.push(f);
-  const groups = [...sets.values(), ...(rest.l.length ? [rest] : [])].sort((a, b) => b.l.length - a.l.length), bays = [];
+  const kind = (f) => [16, 99, 27].find((x) => f.g.includes(x)) ?? f.g.find((x) => secs.has(x));
+  const old = (a, b) => a.y - b.y || a.t.localeCompare(b.t, 'nl', { numeric: true }), most = (l) => { const n = new Map(); for (const x of l) n.set(x, (n.get(x) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  const lookup = (o) => new Map(Object.entries(o).flatMap(([n, ids]) => ids.map((id) => [id, n]))), world = lookup(lines.wereld), studio = lookup(lines.studio), dutch = new Set(lines.nl), coen = (d) => (/^(Joel|Ethan) Coen$/.test(d) ? 'Joel & Ethan Coen' : d), by = (f) => coen(f.d[0] || '');
+  // Een unit is een losse film of alle geziene delen van een reeks. Die blijven altijd bij elkaar.
+  const series = new Map(), lead = new Map(), units = [];
+  for (const f of seen) if (f.c && series.has(f.c)) series.get(f.c).l.push(f); else { const u = { c: f.c, l: [f] }; units.push(u); if (f.c) series.set(f.c, u); }
+  for (const u of units) { u.l.sort(old); for (const f of u.l) lead.set(f, u.l[0]); }
+  const share = (u, m) => { const n = most(u.l.map((f) => m.get(f.id))); return n && u.l.filter((f) => m.get(f.id) === n).length * 2 > u.l.length ? n : ''; }, films0 = (l) => l.reduce((n, u) => n + u.l.length, 0);
+  const put = (u, sec, key, name, short) => { Object.assign(u, { sec, key, name, short: short || name, done: true }); }, open0 = () => units.filter((u) => !u.done);
+  const bundle = (l, fn) => { const m = new Map(); for (const u of l) { const k = fn(u); if (k) m.set(k, [...(m.get(k) || []), u]); } return m; };
+  const last = (n) => { const m = /\s((?:van|von|de|der|den|del|di|da|la|le|ten|ter)\s.*|\S+)$/i.exec(n); return m ? m[1][0].toUpperCase() + m[1].slice(1) : n; }, title0 = (u) => lines.namen[u.c] || u.l[0].t;
+  const dutch0 = units.filter((u) => u.l.filter((f) => dutch.has(f.id)).length * 2 > u.l.length);
+  for (const u of dutch0) u.l.length > 1 ? put(u, 'nl', 'c' + u.c, title0(u)) : put(u, 'nl', 'd' + by(u.l[0]), by(u.l[0]), last(by(u.l[0])));
+  // Franchises over meer reeksen heen, zoals Marvel.
+  for (const [n, l] of bundle(open0(), (u) => share(u, world))) if (films0(l) > 1) { const g = most(l.flatMap((u) => u.l.map(kind))); for (const u of l) put(u, g, 'w' + n, n); }
+  // Drama, thriller en mysterie staan bij bijna alles, dus een ander genre zegt meer over een regisseur.
+  const home1 = (l) => { const n = new Map(); for (const f of l) for (const x of f.g) if (secs.has(x)) n.set(x, (n.get(x) || 0) + ([18, 53, 9648].includes(x) ? .7 : 1)); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  // Van deze regisseurs staat alles bij elkaar, ook als het genre per film verschilt.
+  for (const [d, l] of bundle(open0(), (u) => (u.l.every((f) => by(f) === by(u.l[0])) && AUTEURS.has(by(u.l[0])) ? by(u.l[0]) : ''))) if (films0(l) > 2) { const g = home1(l.flatMap((u) => u.l)); for (const u of l) put(u, g, 'd' + d, d, last(d)); }
+  for (const [n, l] of bundle(open0().filter((u) => most(u.l.map(kind)) === 16), (u) => share(u, studio))) if (films0(l) > 1) for (const u of l) put(u, 16, 's' + n, n);
+  for (const u of open0()) if (u.l.length > 1) put(u, most(u.l.map(kind)), 'c' + u.c, title0(u));
+  // Andere regisseurs: hun films schuiven naar het genre dat ze het meest maken, als de film dat genre ook heeft.
+  for (const [d, l] of bundle(open0(), (u) => by(u.l[0]) || '-')) { const g = d !== '-' && l.length > 2 ? home1(l.map((u) => u.l[0])) : null; for (const u of l) { const f = u.l[0], k = kind(f); put(u, g && f.g.includes(g) && ![16, 99, 27].includes(k) ? g : k, 'd' + d, d, last(d)); } }
+  for (const u of units) { const s = secs.get(u.sec) || rest; (s.u ??= new Map()).set(u.key, [...(s.u.get(u.key) || []), u]); }
+  // Per genre: grootste groep eerst, daarna de losse films op jaar.
+  const tag = new Map(), groups = [...secs.values(), ...(rest.u ? [rest] : [])];
+  for (const s of groups) {
+    const all = [...(s.u || new Map()).values()].map((l) => ({ l: l.flatMap((u) => u.l).sort((a, b) => old(lead.get(a), lead.get(b)) || lead.get(a).id - lead.get(b).id || old(a, b)), name: l[0].name, short: l[0].short, key: l[0].key }));
+    const big = all.filter((x) => x.l.length > 1 && x.key !== 'd-').sort((a, b) => b.l.length - a.l.length || a.name.localeCompare(b.name, 'nl')), one = { name: s.name === 'Nederlands' ? 'Meer Nederlandse films' : 'Meer ' + s.name.toLowerCase(), short: 'Meer', l: all.filter((x) => !big.includes(x)).flatMap((x) => x.l).sort(old) };
+    for (const x of big.length ? [...big, one] : [one]) { for (const f of x.l) tag.set(f, big.length ? x : null); s.l.push(...x.l); }
+  }
+  const bays = [];
   // Twee standen: ruggen of voorkanten.
   let front = false, step = DVD.w, wide = DVD.w, PER1 = PER;
   let g = cg, dens = 1, full = 1, lag = 0, vw, vh, cols, rows, W, H, box, fit, slow = 0;
   const items = [], tiles = new Map(), per = []; let base = null;
-  const lead = (f) => from.get(f.c) || f;
-  for (const s of groups) s.l.sort((a, b) => old(lead(a), lead(b)) || lead(a).id - lead(b).id || old(a, b));
   const items0 = new Map(seen.map((f) => { const i = at.get(f.id), c = colors.slice(i * 12, i * 12 + 12) || '5a4a3a2a2018'; return [f, { f, i, a: '#' + c.slice(0, 6), b: '#' + c.slice(6), h: (f.id * 2654435761 >>> 0) % 997 }]; }));
   function arrange() {
-    bays.length = items.length = per.length = 0; step = front ? FRONT.step : DVD.w; wide = front ? FRONT.w : DVD.w; PER1 = front ? FRONT.n : PER;
-    for (const s of groups) for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
-      n = Math.min(PER1, s.l.length - k); const next = s.l[k + n];
-      // Past een reeks niet meer helemaal op de plank, dan begint hij op de volgende.
-      if (next?.c) { let m = n; while (m && s.l[k + m - 1].c === next.c) m--; if (m && n - m < (front ? 3 : 15)) n = m; }
-      bays.push({ name: s.name, first: !k, total: s.l.length, l: s.l.slice(k, k + n) });
+    items.length = 0; step = front ? FRONT.step : DVD.w; wide = front ? FRONT.w : DVD.w; PER1 = front ? FRONT.n : PER;
+    for (const s of groups) { s.b = []; for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
+      n = Math.min(PER1, s.l.length - k); const next = s.l[k + n], waste = front ? 3 : 15;
+      // Past een groep of reeks niet meer helemaal op de plank, dan begint hij op de volgende.
+      if (next) for (const same of [(f) => tag.get(f)?.key && tag.get(f) === tag.get(next), (f) => next.c && f.c === next.c]) { let m = n; while (m && same(s.l[k + m - 1])) m--; if (m && m < n && n - m < waste) { n = m; break; } }
+      const l = s.l.slice(k, k + n), marks = []; l.forEach((f, i) => { const t = tag.get(f); if (t && (!i || t !== tag.get(l[i - 1]))) marks.push({ k: i, t }); });
+      s.b.push({ name: s.name, head: k ? 0 : 1, total: s.l.length, l, marks }); items.push(...l.map((f, i) => Object.assign(items0.get(f), { k: i, back: front ? 0 : (f.id * 40503 % 5) * .5 })));
+    } }
+  }
+  // Genres over de kolommen verdelen: elk genre loopt in zijn eigen kolom naar beneden. Alleen een genre dat hoger is dan de kast gaat verder in de kolom ernaast.
+  function pack(n) {
+    const T = groups.reduce((t, s) => t + s.b.length, 0), order = [...groups].sort((a, b) => b.b.length - a.b.length || b.l.length - a.l.length);
+    for (let h = Math.max(6, Math.ceil(T / n)); ; h++) {
+      const load = Array(n).fill(0), out = [], tall = order.filter((s) => s.b.length > h * 1.3), add = (b, c, head) => { b.head = head; out.push([c, load[c]++, b]); }; let c = -1;
+      for (const s of tall) { c++; s.b.forEach((b, i) => { if (i && i % h === 0) c++; if (c < n) add(b, c, !i ? 1 : i % h === 0 ? 2 : 0); }); }
+      if (c >= n) continue;
+      const less = order.filter((s) => !tall.includes(s)), nl = secs.get('nl'); if (less.includes(nl)) less.unshift(...less.splice(less.indexOf(nl), 1));
+      for (const s of less) { const at0 = load.indexOf(Math.min(...load)); s.b.forEach((b, i) => add(b, at0, i ? 0 : 1)); }
+      return { rows: Math.max(...load), out };
     }
-    bays.forEach((b, bi) => per.push(b.l.map((f, k) => Object.assign(items0.get(f), { bi, k, back: front ? 0 : (f.id * 40503 % 5) * .5 }))));
-    items.push(...per.flat());
   }
   arrange();
   const light = (h) => (.299 * parseInt(h.slice(1, 3), 16) + .587 * parseInt(h.slice(3, 5), 16) + .114 * parseInt(h.slice(5), 16)) > 140;
@@ -81,7 +117,8 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
     vw = root.clientWidth; vh = root.clientHeight;
     dens = full = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.1e6 / (vw * vh))); cv.width = Math.round(vw * dens); cv.height = Math.round(vh * dens); tiles.clear(); base = null;
     const want = clamp((vh - 130) / vw, .55, 1.8);
-    for (cols = 2; ; cols++) { rows = Math.ceil(bays.length / cols); if ((rows * PITCH + TOP + FOOT) / (cols * (BAY + WOOD) + 500) <= want) break; }
+    for (cols = 2; ; cols++) { const p = pack(cols); rows = p.rows; if ((rows * PITCH + TOP + FOOT) / (cols * (BAY + WOOD) + 500) > want) continue;
+      bays.length = per.length = 0; for (const [c, r, b] of p.out) { const bi = r * cols + c; bays[bi] = b; per[bi] = b.l.map((f) => Object.assign(items0.get(f), { bi })); } break; }
     W = cols * (BAY + WOOD) + WOOD; H = TOP + rows * PITCH + WOOD + FOOT;
     box = { x: -130, y: -170, w: W + 260, h: H + 370 };
     fit = Math.min(vw / box.w, (vh - 120) / box.h);
@@ -105,15 +142,15 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   const go = (to, ms = 750) => { intro = false; vx = vy = 0; bound(to); if (calm) { Object.assign(cam, to); need = true; } else fly = { from: { ...cam }, to, t: performance.now(), ms }; hud(to.s); };
   const sx = (x) => (x - cam.x) * cam.s + vw / 2, sy = (y) => (y - cam.y) * cam.s + vh / 2, wx = (x) => (x - vw / 2) / cam.s + cam.x, wy = (y) => (y - vh / 2) / cam.s + cam.y;
   const zoom = (k, x, y) => { intro = false; fly = null; const a = wx(x), b = wy(y); cam.s = clamp(cam.s * k, fit, MAX); cam.x = a - (x - vw / 2) / cam.s; cam.y = b - (y - vh / 2) / cam.s; bound(cam); need = true; hud(cam.s); };
-  const count = `${items.length.toLocaleString('nl-NL')} ${items.length === 1 ? 'film' : 'films'}`, rank = RANKS.filter(([m]) => items.length >= m).pop()[1];
+  const count = `${items.length.toLocaleString('nl-NL')} ${items.length === 1 ? 'film' : 'films'}`, rank = who ? 'Kast van ' + who : RANKS.filter(([m]) => items.length >= m).pop()[1], tally = who ? `${who} heeft ${count} gezien.` : `${count} gezien.`;
   // Van dichtbij beginnen: één kolom breed, linksboven. Daarvoor zie je even de hele kast vollopen.
   const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
     const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; if (held || z === near) return;
-    near = z; say.textContent = !items.length ? 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? 'Tik op een dvd om hem eruit te halen.' : z ? `${count} gezien. Tik op een plank.` : `${count} gezien. Tik op een plank.`;
+    near = z; say.textContent = !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.`;
   }
-  cv.setAttribute('aria-label', `Boekenkast met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', '));
+  cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', '));
 
   // ---------- Tekenen ----------
   const cut = new Map();
@@ -228,9 +265,17 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   side.onclick = turn;
   function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
   function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft
-    const s = cam.s, z = clamp(10.5 / s, 15, 54), t = b.total ? `${b.name}  ${b.total}` : b.name; g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    const s = cam.s, z = clamp(10.5 / s, 15, 54), t = b.head === 2 ? `${b.name}, vervolg` : b.total ? `${b.name}  ${b.total}` : b.name; g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
     const w = g.measureText(t).width + z * .9 * s, h = z * 1.32 * s, X = sx(x + 12), Y = sy(y + WOOD / 2) - h / 2;
-    rect('#0008', X + 1.5 * s, Y + 3 * s, w, h); rect(b.total ? '#efe2c6' : '#9c8b70', X, Y, w, h); rect('#fff6', X, Y, w, Math.max(.5, s)); g.fillStyle = b.total ? '#2a1a0e' : '#2f2316'; g.fillText(t, X + z * .45 * s, Y + h * .54);
+    rect('#0008', X + 1.5 * s, Y + 3 * s, w, h); rect(b.total ? '#efe2c6' : '#9c8b70', X, Y, w, h); rect('#fff6', X, Y, w, Math.max(.5, s)); g.fillStyle = b.total ? '#2a1a0e' : '#2f2316'; g.fillText(t, X + z * .45 * s, Y + h * .54); return 12 + w / s;
+  }
+  // Bordjes voor franchise of regisseur, onder de eerste film van de groep. Alleen als ze leesbaar zijn en passen, anders de achternaam.
+  const wide1 = new Map(), measure = (t) => { let w = wide1.get(t); if (!w) { cg.font = `500 100px ${font}`; wide1.set(t, (w = cg.measureText(t).width / 100)); } return w; };
+  function signs(b, x, y, from) {
+    const s = cam.s; if (s < .4 || !b.marks.length) return; const z = clamp(9.5 / s, 11, 21), h = z * 1.3, Y = sy(y + WOOD / 2) - h * s / 2;
+    b.marks.forEach((m, i) => { const a = Math.max(8 + m.k * step, from ? from + 6 : 0), e = i + 1 < b.marks.length ? 8 + b.marks[i + 1].k * step - 3 : BAY, t = [m.t.name, m.t.short].find((t) => measure(t) * z + z * .8 <= e - a); if (!t) return;
+      const X = sx(x + a), w = (measure(t) * z + z * .8) * s; if (X > vw || X + w < 0) return; rect('#0007', X + 1, Y + 2 * s, w, h * s); rect('#2a1a10', X, Y, w, h * s); rect('#e8c87855', X, Y, w, Math.max(.5, .8 * s));
+      g.font = `500 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#f0dcae'; g.fillText(t, X + z * .4 * s, Y + h * s * .54); });
   }
   function paintWorld() {
     const s = cam.s, shown = items.length; room();
@@ -288,7 +333,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
       if (!t) { cg.fillStyle = '#2a1d14'; cg.fillRect(X, Y, w, h); }
     }
     cg.setTransform(dens, 0, 0, dens, 0, 0);
-    bays.forEach((b, bi) => { if (!b.first) return; const [x, y] = bayAt(bi), X = sx(x), Y = sy(y); if (X < vw && X > -300 && Y < vh + 20 && Y > -40) card(b, x, y); });
+    bays.forEach((b, bi) => { const [x, y] = bayAt(bi), X = sx(x), Y = sy(y); if (X < vw && X > -BAY * cam.s && Y < vh + 20 && Y > -40) signs(b, x, y, b.head ? card(b, x, y) : 0); });
     if (held) { const p = place(held.d), s = cam.s; cg.save(); cg.translate(sx(p.x), sy(p.y + DVD.h)); cg.rotate(p.tilt); cg.fillStyle = '#0c0603'; cg.fillRect(0, -DVD.h * s, wide * s, DVD.h * s); cg.restore(); }
   }
 
@@ -403,11 +448,11 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   on(cv, 'wheel', (e) => { e.preventDefault(); if (e.ctrlKey || !e.deltaX) zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), e.clientX, e.clientY); else { cam.x += e.deltaX / cam.s; cam.y += e.deltaY / cam.s; bound(cam); need = true; } }, { passive: false });
   function tap(x, y) {
     if (held) return;
-    const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && bi < bays.length, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
+    const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && r < rows, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
     if (!inside) return cam.s > fit * 1.15 && go(home());
-    const [bx, by] = bayAt(bi), b = bays[bi], k = Math.floor((X - bx - 8) / step), d = per[bi][Math.min(k, !front && k <= per[bi].length + 1 ? per[bi].length - 1 : 1e9)];
-    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(per[bi].length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
-    if (d && k >= 0) take(d); else if (!b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`;
+    const [bx, by] = bayAt(bi), b = bays[bi], row = per[bi] || [], k = Math.floor((X - bx - 8) / step), d = row[Math.min(k, !front && k <= row.length + 1 ? row.length - 1 : 1e9)];
+    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(row.length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (b && !b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
+    if (d && k >= 0) take(d); else if (b && !b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`;
   }
   // Dvd draaien met je vinger; een tik draait hem om.
   let hold = null;
@@ -434,6 +479,7 @@ export async function open({ films, seen, at, genres, sheet, more, back }) {
   layout(); Object.assign(cam, calm && items.length ? close() : home()); hud(cam.s); bye.focus({ preventScroll: true }); raf = requestAnimationFrame(frame);
   // Voor de test: waar staat een film op het scherm?
   root.where = (id) => { const d = items.find((x) => x.f.id === id), p = place(d); return [sx(p.x + wide / 2), sy(p.y + DVD.h / 2)]; };
-  root.rows = () => bays.map((b) => b.l.map((f) => f.id));
-  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: bays.length, intro, front, loading });
+  root.rows = () => bays.filter(Boolean).map((b) => b.l.map((f) => f.id));
+  root.plan = () => bays.map((b, bi) => ({ genre: b.name, col: bi % cols, row: Math.floor(bi / cols), head: b.head, films: b.l.map((f) => f.id), marks: b.marks.map((m) => [m.t.name, m.k]) })).filter(Boolean);
+  root.state = () => ({ slow, n: items.length, cols, rows, zoom: cam.s / fit, held: held?.d.f.id || 0, open: !!held?.open, pic: !!held?.pic, tiles: tiles.size, phase: held?.phase, small: small.size, back: !!held?.back, fly: !!fly, bays: items.length && bays.filter(Boolean).length, intro, front, loading });
 }

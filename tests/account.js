@@ -1,7 +1,7 @@
 // Accounts tegen een echte Postgres met database/accounts.sql: PSQL="psql -h … -U postgres" node tests/account.js [map voor beelden]
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),{execFileSync}=require('child_process');
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],PS=process.env.PSQL.split(' '),F=JSON.parse(fs.readFileSync(P+'/films.json'));
-const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
+const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 const sql=(t)=>execFileSync(PS[0],[...PS.slice(1),'-qAt','-v','ON_ERROR_STOP=1'],{input:t,maxBuffer:1e8}).toString().trim();
 let calls=[],off=false;
 const rpc=(fn,a)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filter(([,v])=>v!=null).map(([k,v])=>`${k.replace(/\W/g,'')} => '${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'`);return sql(`set role anon; select ${fn}(${l.join(',')});`)};
