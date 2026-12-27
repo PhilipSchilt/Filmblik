@@ -7,7 +7,7 @@ const AUTEURS = new Set(['Quentin Tarantino', 'Christopher Nolan', 'Martin Scors
 const CSS = `
 #kast{position:fixed;inset:0;z-index:9;background:#17110c;color:#f3e6d2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #kast canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-3px}
-#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt div{display:flex;gap:8px}
+#kast .kt{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;pointer-events:none}#kast .kt{flex-wrap:wrap;gap:8px}#kast .kt div{display:flex;gap:8px}#kast select{pointer-events:auto;min-height:44px;max-width:170px;padding:0 10px;border:0;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font:500 15px/1.2 inherit;font-family:inherit}
 #kast button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:6px;background:#3a2618e6;color:#f3e6d2;font-weight:500;font-size:15px}#kast .kt button{padding:0 13px}#kast button:active{background:#5a3b24}
 #kast .kb{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
 #kast .kb p{margin:0 auto;width:fit-content;max-width:100%;padding:5px 12px;border-radius:6px;background:#17110cd9;overflow-wrap:anywhere}#kast .kb div{display:flex;gap:8px;justify-content:center;margin-top:10px}#kast .kb div button{flex:0 1 150px;padding:0 6px}
@@ -34,15 +34,17 @@ const CSS = `
 #kast .slag{position:absolute;left:50%;top:50%;background:#000;opacity:.5;border-radius:14px;box-shadow:0 0 44px 22px #000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#kast .open .schijf{animation:none}#kast .shade{transition:none}}`;
 
-export async function open({ films, seen, who, at, genres, sheet, more, back }) {
+export async function open({ films, seen, who, rated, at, genres, sheet, more, back }) {
   const colors = await fetch('kast.json').then((r) => { if (!r.ok) throw Error('kast'); return r.json(); });
   const lines = await fetch('reeksen.json').then((r) => r.json()).catch(() => ({ namen: {}, wereld: {}, studio: {}, nl: [] }));
   const img = new Image(); img.src = 'hout.webp'; await img.decode();
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div');
+  const root = el('section'), cv = el('canvas'), top = el('div', 'kt'), bar = el('div', 'kb'), say = el('p'), acts = el('div'), shade = el('div', 'shade'), bye = el('button', '', 'Terug'), all = el('button', '', 'Hele kast'), side = el('button', '', 'Voorkanten'), right = el('div'), left = el('div'), sort = el('select');
   root.id = 'kast'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', who ? 'Filmkast van ' + who : 'Filmkast');
   cv.setAttribute('role', 'img'); say.setAttribute('role', 'status'); acts.hidden = true; all.hidden = true;
-  right.append(side, all); top.append(bye, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
+  for (const [v, t] of [['', 'Per genre'], ['fav', 'Favorieten eerst'], ['stars', 'Hoogste rating']]) sort.append(Object.assign(el('option', '', t), { value: v }));
+  sort.setAttribute('aria-label', 'Volgorde in de kast'); sort.hidden = !rated || !seen.length;
+  left.append(bye, sort); right.append(side, all); top.append(left, right); side.hidden = !seen.length; bar.append(say, acts); root.append(el('style', '', CSS), cv, shade, top, bar); document.body.append(root);
   const cg = cv.getContext('2d', { alpha: false }), font = getComputedStyle(document.body).fontFamily, stop = new AbortController(), on = (o, k, f, x) => o.addEventListener(k, f, { signal: stop.signal, ...x });
 
   // ---------- Indeling: elk genre heeft een eigen kolom, met daarin de films per franchise of regisseur ----------
@@ -73,11 +75,19 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
   for (const [d, l] of bundle(open0(), (u) => by(u.l[0]) || '-')) { const g = d !== '-' && l.length > 2 ? home1(l.map((u) => u.l[0])) : null; for (const u of l) { const f = u.l[0], k = kind(f); put(u, g && f.g.includes(g) && ![16, 99, 27].includes(k) ? g : k, 'd' + d, d, last(d)); } }
   for (const u of units) { const s = secs.get(u.sec) || rest; (s.u ??= new Map()).set(u.key, [...(s.u.get(u.key) || []), u]); }
   // Per genre: grootste groep eerst, daarna de losse films op jaar.
-  const tag = new Map(), groups = [...secs.values(), ...(rest.u ? [rest] : [])];
+  const tag = new Map(); let groups = [...secs.values(), ...(rest.u ? [rest] : [])], mode = '';
+  const byGenre = groups;
   for (const s of groups) {
     const all = [...(s.u || new Map()).values()].map((l) => ({ l: l.flatMap((u) => u.l).sort((a, b) => old(lead.get(a), lead.get(b)) || lead.get(a).id - lead.get(b).id || old(a, b)), name: l[0].name, short: l[0].short, key: l[0].key }));
     const big = all.filter((x) => x.l.length > 1 && x.key !== 'd-').sort((a, b) => b.l.length - a.l.length || a.name.localeCompare(b.name, 'nl')), one = { name: s.name === 'Nederlands' ? 'Meer Nederlandse films' : 'Meer ' + s.name.toLowerCase(), short: 'Meer', l: all.filter((x) => !big.includes(x)).flatMap((x) => x.l).sort(old) };
     for (const x of big.length ? [...big, one] : [one]) { for (const f of x.l) tag.set(f, big.length ? x : null); s.l.push(...x.l); }
+  }
+  // Andere volgorde: favorieten eerst, of per aantal sterren van hoog naar laag.
+  function sorted(m) {
+    if (!m) return byGenre;
+    const l = [...seen].sort((a, b) => { const [p, h] = rated(a), [q, k] = rated(b); return q - p || k - h || old(a, b); }), name = (n) => (n ? `${Math.floor(n) || ''}${n % 1 ? '½' : ''} ${n > 1 ? 'sterren' : 'ster'}` : 'Zonder sterren');
+    if (m === 'fav') return [{ name: 'Favorieten', l: l.filter((f) => rated(f)[1]) }, { name: 'Andere films', l: l.filter((f) => !rated(f)[1]) }].filter((s, i) => !i || s.l.length);
+    const s = new Map(); for (const f of l) { const n = rated(f)[0]; s.set(n, [...(s.get(n) || []), f]); } return [...s].map(([n, l]) => ({ name: name(n), l }));
   }
   const bays = [];
   // Twee standen: ruggen of voorkanten.
@@ -90,13 +100,15 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
     for (const s of groups) { s.b = []; for (let k = 0, n; k === 0 || k < s.l.length; k += n || 1) {
       n = Math.min(PER1, s.l.length - k); const next = s.l[k + n], waste = front ? 3 : 15;
       // Past een groep of reeks niet meer helemaal op de plank, dan begint hij op de volgende.
-      if (next) for (const same of [(f) => tag.get(f)?.key && tag.get(f) === tag.get(next), (f) => next.c && f.c === next.c]) { let m = n; while (m && same(s.l[k + m - 1])) m--; if (m && m < n && n - m < waste) { n = m; break; } }
-      const l = s.l.slice(k, k + n), marks = []; l.forEach((f, i) => { const t = tag.get(f); if (t && (!i || t !== tag.get(l[i - 1]))) marks.push({ k: i, t }); });
+      if (next && !mode) for (const same of [(f) => tag.get(f)?.key && tag.get(f) === tag.get(next), (f) => next.c && f.c === next.c]) { let m = n; while (m && same(s.l[k + m - 1])) m--; if (m && m < n && n - m < waste) { n = m; break; } }
+      const l = s.l.slice(k, k + n), marks = []; l.forEach((f, i) => { const t = mode ? null : tag.get(f); if (t && (!i || t !== tag.get(l[i - 1]))) marks.push({ k: i, t }); });
       s.b.push({ name: s.name, head: k ? 0 : 1, total: s.l.length, l, marks }); items.push(...l.map((f, i) => Object.assign(items0.get(f), { k: i, back: front ? 0 : (f.id * 40503 % 5) * .5 })));
     } }
   }
   // Genres over de kolommen verdelen: elk genre loopt in zijn eigen kolom naar beneden. Alleen een genre dat hoger is dan de kast gaat verder in de kolom ernaast.
   function pack(n) {
+    // Op sterren of favorieten: gewoon doorlopen van boven naar beneden, en dan verder in de volgende kolom.
+    if (mode) { const all = groups.flatMap((s) => s.b.map((b, i) => [b, i])), h = Math.max(6, Math.ceil(all.length / n)); return { rows: Math.min(h, Math.max(6, all.length)), out: all.map(([b, i], k) => { b.head = !i ? 1 : k % h ? 0 : 2; return [Math.floor(k / h), k % h, b]; }) }; }
     const T = groups.reduce((t, s) => t + s.b.length, 0), order = [...groups].sort((a, b) => b.b.length - a.b.length || b.l.length - a.l.length);
     for (let h = Math.max(6, Math.ceil(T / n)); ; h++) {
       const load = Array(n).fill(0), out = [], tall = order.filter((s) => s.b.length > h * 1.3), add = (b, c, head) => { b.head = head; out.push([c, load[c]++, b]); }; let c = -1;
@@ -147,10 +159,10 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
   const close = () => { const s = Math.max(fit * 1.25, Math.min(vw / (BAY + 110), vh / 900)); return bound({ x: -40 + vw / 2 / s, y: -150 + (vh - 60) / 2 / s, s }); };
   let near = null, intro = !calm && items.length > 0;
   function hud(s) {
-    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; if (held || z === near) return;
+    const z = s <= fit * 1.15 ? 0 : !clear(s) ? 1 : 2; all.hidden = !z || !!held; side.hidden = !!held || !items.length; sort.hidden = side.hidden || !rated; if (held || z === near) return;
     near = z; say.textContent = !items.length ? who ? `De kast van ${who} is nog leeg.` : 'Je kast is nog leeg. Swipe films naar rechts en ze komen hier te staan.' : z === 2 ? 'Tik op een dvd om hem eruit te halen.' : `${tally} Tik op een plank.`;
   }
-  cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', '));
+  const named = () => cv.setAttribute('aria-label', `Boekenkast${who ? ' van ' + who : ''} met ${count}. ` + groups.map((s) => `${s.name}: ${s.l.length}`).join(', ')); named();
 
   // ---------- Tekenen ----------
   const cut = new Map();
@@ -260,9 +272,14 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
     if (held || side.disabled) return; side.disabled = true;
     if (!mini) { side.textContent = 'Laden…'; try { mini = await blob('voor.webp').then((b) => createImageBitmap(b)).catch(() => snip('voor.webp', 0, 0, 2592, 3942)); } catch { side.textContent = 'Voorkanten'; side.disabled = false; say.textContent = 'De voorkanten laden nu niet. Probeer het opnieuw.'; return; } }
     if (!root.isConnected) return;
-    front = !front; intro = false; fly = null; vx = vy = 0; arrange(); layout(); Object.assign(cam, items.length ? close() : home()); near = null; hud(cam.s); side.textContent = front ? 'Ruggen' : 'Voorkanten'; side.disabled = false; need = true;
+    front = !front; again(); side.textContent = front ? 'Ruggen' : 'Voorkanten'; side.disabled = false;
   }
+  function again() { intro = false; fly = null; vx = vy = 0; hover = null; arrange(); layout(); Object.assign(cam, items.length ? close() : home()); near = null; hud(cam.s); need = true; }
   side.onclick = turn;
+  sort.onchange = () => {
+    if (held) return; mode = sort.value; groups = sorted(mode); again(); named();
+    if (mode && !seen.some((f) => rated(f)[mode === 'fav' ? 1 : 0])) say.textContent = mode === 'fav' ? 'Je hebt nog geen favorieten. Geef films een hartje in Mijn lijst.' : 'Je hebt nog geen sterren gegeven. Dat kan in Mijn lijst.';
+  };
   function web(x, y) { const s = cam.s; g.strokeStyle = '#fff2'; g.lineWidth = Math.max(.4, .7 * s); g.beginPath(); for (const [a, b] of [[95, 0], [82, 40], [40, 82], [0, 95]]) { g.moveTo(x, y); g.lineTo(x + a * s, y + b * s); } for (const k of [.4, .7, 1]) { g.moveTo(x + 90 * k * s, y); g.quadraticCurveTo(x + 58 * k * s, y + 22 * k * s, x + 56 * k * s, y + 56 * k * s); g.quadraticCurveTo(x + 22 * k * s, y + 58 * k * s, x, y + 90 * k * s); } g.stroke(); }
   function card(b, x, y) { // kaartje op de plankrand; van ver groter, zodat het leesbaar blijft
     const s = cam.s, z = clamp(10.5 / s, 15, 54), t = b.head === 2 ? `${b.name}, vervolg` : b.total ? `${b.name}  ${b.total}` : b.name; g.font = `600 ${z * s}px ${font}`; g.textAlign = 'left'; g.textBaseline = 'middle';
@@ -388,7 +405,8 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
     held = { d, e, lid, hinge, shadow, H: Hh, W: Ww, D, open: false, back: false, t: performance.now(), v: {}, turn: 0, phase: 0, pic: show() }; if (!held.pic) plain();
     const mine = held; getSmall(d.i).then(() => { if (held === mine && !large.has(d.i)) mine.pic = show() || mine.pic; }); getLarge(d.i).then(() => { if (held === mine) mine.pic = show() || (navigator.onLine !== false && blobs.has(sheet(d.i)[0]) && plan()); });
     held.p = slot(d); held.to = { ...held.p, s: held.p.s * 1.25, y: held.p.y + 6 }; POSE.forEach((k) => (held.v[k] = 0));
-    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = true; acts.replaceChildren();
+    root.classList.add('uit'); shade.after(shadow, e); say.textContent = `${f.t} (${f.y})`; acts.hidden = false; all.hidden = side.hidden = sort.hidden = true; acts.replaceChildren();
+    if (rated) { const [n, h] = rated(f); if (n || h) say.textContent += ` ${'★'.repeat(n)}${n % 1 ? '½' : ''}${h ? ' ♥' : ''}`; }
     const b = (t, fn) => { const x = el('button', '', t); x.onclick = fn; acts.append(x); return x; };
     const flip = b('Omdraaien', () => { if (held.open) toggle(); held.back = !held.back; held.turn += 180; pose(); }), lidb = b('Openen', () => toggle()), away = b('Zet terug', putBack);
     function toggle() { if (held.back) { held.back = false; held.turn += 180; } held.open = !held.open; e.classList.toggle('open', held.open); lidb.textContent = held.open ? 'Sluiten' : 'Openen'; pose(); }
@@ -451,8 +469,8 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
     const X = wx(x), Y = wy(y), c = Math.floor((X - WOOD) / (BAY + WOOD)), r = Math.floor((Y - TOP) / PITCH), bi = r * cols + c, inside = c >= 0 && c < cols && r >= 0 && r < rows, deep = Math.max(fit * 1.5, clamp((vh - 120) * .5 / PITCH, 1.1, 2.2));
     if (!inside) return cam.s > fit * 1.15 && go(home());
     const [bx, by] = bayAt(bi), b = bays[bi], row = per[bi] || [], k = Math.floor((X - bx - 8) / step), d = row[Math.min(k, !front && k <= row.length + 1 ? row.length - 1 : 1e9)];
-    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(row.length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (b && !b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`; return; }
-    if (d && k >= 0) take(d); else if (b && !b.l.length) say.textContent = `Nog niets gezien bij ${b.name}.`;
+    if (!clear(cam.s)) { go({ x: Math.min(X, bx + 8 + Math.max(row.length * step - vw / deep / 2 + 40, vw / deep / 2 - 20)), y: by - 95, s: deep }); if (b && !b.l.length) say.textContent = `${mode ? 'Nog geen favorieten' : 'Nog niets gezien bij ' + b.name}.`; return; }
+    if (d && k >= 0) take(d); else if (b && !b.l.length) say.textContent = `${mode ? 'Nog geen favorieten' : 'Nog niets gezien bij ' + b.name}.`;
   }
   // Dvd draaien met je vinger; een tik draait hem om.
   let hold = null;
@@ -469,7 +487,7 @@ export async function open({ films, seen, who, at, genres, sheet, more, back }) 
   on(window, 'keydown', (e) => {
     e.stopImmediatePropagation();
     if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); return e.repeat ? 0 : held ? putBack() : cam.s > fit * 1.15 ? go(home()) : shut(); }
-    if (e.key === 'Tab') { const l = [...root.querySelectorAll('button,canvas')].filter((x) => x.offsetParent), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length]?.focus(); return; }
+    if (e.key === 'Tab') { const l = [...root.querySelectorAll('button,select,canvas')].filter((x) => x.offsetParent), i = l.indexOf(document.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length]?.focus(); return; }
     if (held || e.target !== cv) return;
     const st = 90 / cam.s, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
     if (mv) { e.preventDefault(); go({ x: cam.x + mv[0], y: cam.y + mv[1], s: cam.s }, 200); } else if (e.key === '+' || e.key === '=') zoom(1.3, vw / 2, vh / 2); else if (e.key === '-') zoom(1 / 1.3, vw / 2, vh / 2); else if (e.key === 'Enter') tap(vw / 2, vh / 2);
