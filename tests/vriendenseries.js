@@ -9,7 +9,7 @@ const BRAM={900000:['seen',11,2,4,4.5,1],900001:['seen',12,3,12,0,0],900002:['se
 (async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/',errs=[];let stuk=false;
  const mk=async(init={},o={})=>{const c=await b.newContext({...devices['iPhone 14'],...o});
   await c.route(/supabase\.co/,async r=>{const fn=r.request().url().split('/rpc/')[1];if(!PS||(stuk&&fn==='tb_friendseries'))return r.abort();const t=rpc(fn,r.request().postDataJSON());r.fulfill({status:t?200:204,contentType:'application/json',body:t})});await c.route(/fonts\.googleapis/,r=>r.abort());await leid(c);
-  await c.addInitScript(d=>{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1;localStorage['gezien-vraag']=999;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;localStorage['gezien-v1']??=JSON.stringify({d:{680:['seen',5]}});for(const k in d)localStorage[k]??=typeof d[k]==='string'?d[k]:JSON.stringify(d[k])},init);
+  await c.addInitScript(d=>{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;localStorage['gezien-v1']??=JSON.stringify({d:{680:['seen',5]}});for(const k in d)localStorage[k]??=typeof d[k]==='string'?d[k]:JSON.stringify(d[k])},init);
   const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForSelector('#stage .card:not(.back)');return p};
  const shot=async(p,n)=>{if(OUT){await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${n}.png`})}};
  const naar=async p=>{if(await p.isHidden('#friends'))await p.click('#pal');await p.click('#pals button');await p.click('[data-bs=series]');await p.waitForSelector('#bseries .kastje, #bseries .meta:not(:has-text("laden…"))')};
