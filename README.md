@@ -29,7 +29,9 @@ De vriendenlijst toont per vriend een banner met diens favoriete films: eerst ha
 
 Na het startscherm volgt een rondleiding langs de knoppen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
 
-Onderin staat een balk met Swipen, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard) of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb`.
+
+Series staan helemaal los van de films, achter de knop Series: eigen swipen, eigen lijst (`series.js`, `series.json`, `seriesinfo.json`) en eigen posters (`s/`). Per serie houd je bij tot en met welke aflevering je hebt gezien; komt er een seizoen bij, dan staat een serie die je bij had vanzelf weer bij Bezig. De seriekast (`seriekast.js`, los van de filmkast) toont een boxset per seizoen, dikker naarmate er meer afleveringen in zitten. Seizoenen die je nog moet zien staan er doorzichtig bij, met een slotje. Uit een IMDb-export komen series mee, op IMDb-nummer. Hoe ver je bent staat daar niet in, dus dat kies je zelf. Bij een account staan series ook online (`database/series.sql`, draaien na `profielfoto.sql`). Vrienden zien ze nog niet. Ook `series.json` niet herschikken: de posters gaan op volgorde.
 
 In Mijn films, en op het startscherm als je alles hebt geswiped, opent het plaatje met dvd's de filmkast (`kast.js`): al je geziene films per genre in een boekenkast, met de delen van een reeks naast elkaar. Elk genre loopt in een eigen kolom naar beneden, met bordjes per franchise of regisseur; `reeksen.json` (`tools/reeksen.mjs`, met `TMDB_TOKEN`) zegt welke films daarbij horen en welke Nederlands zijn. Op de pagina van een vriend open je diens kast. De kleuren van de ruggen staan in `kast.json` (`tools/kleuren.py`, draaien na `tools/posters.py`), de houtstructuur in `hout.webp` (`tools/hout.py`) en alle hoezen piepklein in `voor.webp` (`tools/voorkanten.py`).
 
@@ -66,6 +68,11 @@ Of voeg alleen films toe die bij een smaak passen (`smaak.json` met `seen` en `w
     python3 tools/voorkanten.py
     node tools/reeksen.mjs
 
+Series ophalen of verversen (nieuwe seizoenen). Bestaande series houden hun plek:
+
+    TMDB_TOKEN=... node tools/series.mjs 256
+    python3 tools/seriesposters.py
+
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
 Werk daarna altijd de beschrijvingen bij, want die staan in dezelfde volgorde:
@@ -97,9 +104,10 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/vrienden.js
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql en profielfoto.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql en series.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
+    PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
     node tests/rondleiding.js
     node tests/extensie.js
 

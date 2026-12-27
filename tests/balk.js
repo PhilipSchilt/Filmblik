@@ -1,4 +1,4 @@
-// Balk onderin: Swipen, Vrienden, Mijn films en Instellingen. Bovenin alleen de titel, de ratingmodus en het filter.
+// Balk onderin: Swipen, Series, Vrienden, Mijn films en Instellingen. Bovenin alleen de titel, de ratingmodus en het filter.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');const P=path.join(__dirname,'../gezien-mobiel'),F=JSON.parse(fs.readFileSync(P+'/films.json')),OUT=process.env.BEELD;
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 (async()=>{const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/',d={};F.slice(0,90).forEach((f,i)=>d[f.id]=[i%3?'seen':'no',i+1]);
@@ -7,7 +7,7 @@ const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'
   const p=await mk(d),open=()=>p.$$eval('.sheet:not([hidden])',l=>l.map(e=>e.id).join()),aan=()=>p.$$eval('#nav [aria-current]',l=>l.map(e=>e.textContent).join()),wie=async(o,a)=>{assert.equal(await open(),o);assert.equal(await aan(),a)};
   // Ligt de knop in beeld en bovenop?
   const vrij=(q,s)=>q.$$eval(s,l=>l.every(e=>{const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&e.contains(t)}));
-  assert.deepEqual(await p.$$eval('header>*',l=>l.map(e=>e.id||e.textContent)),['Tinderboxd','rmode','filter']);assert.deepEqual(await p.$$eval('#nav button',l=>l.map(e=>e.textContent.trim())),['Swipen','Vrienden','Mijn films','Instellingen']);
+  assert.deepEqual(await p.$$eval('header>*',l=>l.map(e=>e.id||e.textContent)),['Tinderboxd','rmode','filter']);assert.deepEqual(await p.$$eval('#nav button',l=>l.map(e=>e.textContent.trim())),['Swipen','Series','Vrienden','Mijn films','Instellingen']);
   assert(await vrij(p,'#nav button, #acts button:not(:disabled), header button'),`knoppen in beeld ${st} ${w}x${h}`);assert(await p.evaluate(()=>{const a=document.querySelector('#acts').getBoundingClientRect();return[...document.querySelectorAll('#acts button')].every(e=>{const r=e.getBoundingClientRect();return r.left>=a.left-1&&r.right<=a.right+1})&&a.bottom<=document.querySelector('#nav').getBoundingClientRect().top}),`knoppen op de kaart ${st} ${w}x${h}`);
   await wie('','Swipen');
   for(const [k,id,t] of [['pal','friends','Vrienden'],['open','list','Mijn films'],['acc','account','Instellingen']]){await p.click('#'+k);await wie(id,t);assert(await vrij(p,'#nav button'),'balk blijft zichtbaar bij '+id);if(OUT)await p.waitForTimeout(400),await p.screenshot({path:`${OUT}/balk-${id}-${st||'t'}-${w}.png`})}
