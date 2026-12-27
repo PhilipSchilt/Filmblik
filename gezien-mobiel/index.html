@@ -231,7 +231,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .saved{z-index:2;bottom:var(--onder);padding:0;background:#111c;color:#fff;font-weight:800}.fh .saved svg{fill:var(--red);stroke:var(--red)}
 .fh :is(#acts,#sacts){bottom:0;gap:8px;padding:8px 12px 12px;background:#fff!important;pointer-events:auto}
 .fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{flex:1 1 0;width:auto;height:58px;border-radius:6px;align-content:center;gap:5px;color:#111;border:1px solid var(--edge);box-shadow:none!important;padding:0}
-.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex:0 0 48px;border-color:#0000}
+.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex:0 0 56px;border-color:#0000}
 .fh :is(#acts,#sacts) button::after{content:attr(data-l);font-size:13px;font-weight:600;line-height:1;white-space:nowrap}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:12px;font-weight:500}
 .fh :is(#acts,#sacts) svg,.fh :is(#acts,#sacts) .big svg{width:22px;height:22px}
 .fh :is(#acts,#sacts) .big[data-a=seen]{background:var(--red);border-color:var(--red);color:#111}.fh :is(#acts,#sacts) button:active{scale:1;background:#111;border-color:#111;color:#fff}
@@ -248,7 +248,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh :is(#rlist,#slist,#srows,.srows) .pic{width:84px}.fh :is(#rwhat,#swhat) .pic{width:76px}.fh :is(#rlist,#slist) .open,.fh :is(#srows,.srows) b{font-size:17px;font-weight:700}
 .fh .kastje{justify-content:flex-start;border-color:var(--edge)}.fh .empty .kastje{justify-content:center}
 .fh .doek span{background-color:#343a3f}.fh .ban .av{box-shadow:none}.fh .ban b{font-weight:800;font-size:23px}
-@media(max-width:350px){.fh .top .pill{padding:0 8px}.fh :is(#acts,#sacts){gap:4px;padding-inline:4px}.fh :is(#acts,#sacts) button::after{font-size:12px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex-basis:46px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:11px}}
+@media(max-width:350px){.fh .top .pill{padding:0 8px}.fh :is(#rlist,#slist,#srows,.srows) .pic{width:52px}}
+@media(max-width:379px){.fh :is(#acts,#sacts){gap:3px;padding-inline:3px}.fh :is(#acts,#sacts) button::after{font-size:12px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex-basis:51px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:11px}}
 @media(max-height:620px){.fh{--onder:152px}.fh .txt{padding-top:10px}.fh .txt h2{font-size:21px}.fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{height:52px}}
 @media(min-width:600px){.fh .grid,.fh #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:20px}
  .fh :is(#list,#friends,#buddy,#samen)>div,.fh #smine>div,.fh #series>.kop{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}.fh #series:not([hidden]){padding:0}.fh #series>.kop{padding:0 28px;max-width:1216px}.fh #series>#smine{padding:0 28px 24px}
