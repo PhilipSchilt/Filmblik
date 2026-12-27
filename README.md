@@ -4,7 +4,7 @@ Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er 
 
 | Map | Wat |
 |---|---|
-| `gezien-mobiel/` | Webpagina voor je telefoon, met filters op genre, periode en regisseur. Leest je Letterboxd-export in en maakt CSV-bestanden voor letterboxd.com/import. |
+| `gezien-mobiel/` | Webpagina voor je telefoon, met filters op genre, periode en regisseur. Leest je export van Letterboxd, IMDb, MovieMeter, Trakt of een andere site in en maakt CSV-bestanden voor letterboxd.com/import. |
 | `gezien-swiper/` | Browserextensie voor op de computer, die direct naar Letterboxd schrijft. Zie de README in die map. |
 | `tools/` | Scripts die de filmlijst en posterbladen maken. |
 | `tests/` | Tests met nagebootste sites. |
@@ -18,6 +18,8 @@ De pagina werkt als gewone statische website. Swipes staan dan alleen in de brow
 De posters staan op bladen: grote in `b/` en `p/`, kleine voor de bibliotheek in `t/`. Welke film waar staat, volgt uit de volgorde in `films.json`: verander die volgorde niet. Een Claude-artifact mag maximaal 512 bestanden hebben, vandaar de bladen.
 
 Vrienden werken zonder server: een persoonlijke link bevat de naam, geziene films en watchlist van de maker (één bit per film, op volgorde van `films.json`). De link wijst vanuit Claude naar het adres in `SITE` in `index.html`.
+
+Exports inlezen gebeurt in `importeer.js`, helemaal in de browser. Letterboxd komt in een eigen lijst (die staat er al op), andere sites worden gewone keuzes. Films worden herkend op TMDB-nummer of anders op titel, jaar en regisseur; kolomnamen staan in `COLS`, de uitleg per site in `SITES` in `index.html`.
 
 Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
 
@@ -90,6 +92,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/overzetten.js
+    node tests/importeren.js
     PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql en sterren.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     node tests/extensie.js

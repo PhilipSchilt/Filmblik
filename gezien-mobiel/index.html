@@ -93,7 +93,7 @@ input[type=search],input[type=text],input[type=password]{width:100%;height:46px;
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--red);outline-offset:2px}
 #welcome>div,#join>div,#mile>div,#ask>div,#lbask>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#welcome h2,#join h2,#mile h2,#ask h2,#lbask h2{font-size:34px;line-height:1.1;margin-bottom:12px}#welcome .main,#join .main,#mile .main,#ask .main,#lbask .main{width:100%;margin:8px 0}
 #legend{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:12px}#legend li{display:flex;align-items:center;gap:14px}#legend svg{flex:none;width:46px;height:46px;padding:12px;border-radius:50%;border:1px solid var(--edge);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#legend .r svg{background:var(--red);border-color:var(--red);color:#fff}#legend b{display:block;line-height:1.25}
-#lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+#import{z-index:6}#lbsteps{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
 .alt{border:1.5px solid var(--btn);border-radius:8px;min-height:48px;width:100%}a.main{text-decoration:none}.imp .main{width:100%;margin:0 0 8px}.imp .small{margin-top:12px}
 .small{font-size:13px;color:var(--dim);margin-top:24px}
 /* Sterren en hartjes */
@@ -187,14 +187,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </ul>
  <button id="nolb" class="main">Beginnen</button>
  <button class="alt acc" data-acc style="margin-bottom:8px">Inloggen of account maken</button>
- <button id="haslb" aria-expanded="false" aria-controls="lbsteps" class="alt">Importeren van Letterboxd</button>
+ <button id="haslb" aria-expanded="false" aria-controls="lbsteps" class="alt">Films en sterren importeren</button>
  <div id="lbsteps" hidden>
-  <p>Lees je Letterboxd in, dan sla je over wat er al op staat.</p>
-  <div class="imp"><a class="main" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">1. Inloggen bij Letterboxd</a>
-  <p>Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.</p>
-  <label class="main">2. Zipbestand kiezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
-  <p class="imsg" role="status"></p>
-  <p class="small">Inloggen doe je op letterboxd.com zelf. Deze app ziet je wachtwoord niet. Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.</p></div>
+  <p>Hield je je films al ergens bij? Haal ze hierheen, met je sterren. Dan sla je over wat je al hebt gezien.</p>
+  <div class="imp"></div>
  </div>
 </div></section>
 <section id="join" class="sheet acc" hidden role="dialog" aria-labelledby="jh"><div>
@@ -250,6 +246,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="list" class="sheet page" hidden aria-label="Mijn films"><div>
  <div class="top"><h2>Mijn films</h2><button id="close" class="pill">Sluiten</button></div>
  <button id="lead" class="alt" style="margin:8px 0">Zet op Letterboxd</button>
+ <button id="haal" class="alt" style="margin-bottom:8px">Importeren van IMDb of een andere site</button>
  <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#6b4226" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
  <button id="raten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
  <div id="nosync" class="acc" hidden><p>Je bent hier niet ingelogd. Vrienden zien deze swipes niet.</p><button class="main">Inloggen of account maken</button></div>
@@ -276,7 +273,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p id="lbinfo"></p>
  <div class="imp"><a class="main" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">1. Inloggen bij Letterboxd</a>
   <p>Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.</p>
-  <label class="main">2. Zipbestand kiezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv"></label>
+  <label class="main">2. Zipbestand kiezen<input type="file" data-zip accept=".zip,.csv,application/zip,text/csv" multiple></label>
   <p class="imsg" role="status"></p>
   <p class="small">Inloggen doe je op letterboxd.com zelf. Deze app ziet je wachtwoord niet. Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.</p></div>
  <p class="small" style="margin-top:0">Lees je export opnieuw in nadat je films op Letterboxd hebt gezet.</p>
@@ -293,6 +290,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button class="main" data-test>Testmodus starten</button>
  <p class="small" id="where"></p>
  <p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</div></section>
+<section id="import" class="sheet" hidden aria-label="Importeren"><div>
+ <div class="top"><h2>Importeren</h2><button id="mclose" class="pill">Terug</button></div>
+ <p>Haal je films en sterren van een andere site hierheen. Wat je hier zelf al hebt gekozen, blijft staan.</p>
+ <div class="imp"></div>
 </div></section>
 <section id="friends" class="sheet page" hidden aria-label="Vrienden"><div>
  <div class="top"><h2>Vrienden</h2><button id="pclose" class="pill">Sluiten</button></div>
@@ -335,6 +337,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look="lb"><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#14181c" d="M0 0h120v130H0z"/><rect x="37" y="10" width="46" height="66" rx="2" fill="#567"/><path fill="#fff" d="M24 83h44v6H24z"/><rect x="24" y="97" width="72" height="23" rx="2" fill="#456"/><circle cx="40" cy="108.500" r="5" fill="#ff9010"/><circle cx="60" cy="108.500" r="5" fill="#40bcf4"/><circle cx="80" cy="108.500" r="5" fill="#00e054"/></svg>Letterboxd-stijl</button>
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div></div>
+ <div id="invoer"><h3>Films importeren</h3>
+ <p>Haal je films en sterren van Letterboxd, IMDb, MovieMeter, Trakt of een andere site hierheen.</p>
+ <button id="haal2" class="alt">Importeren</button></div>
  <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
   <p id="awhy"></p>
@@ -823,7 +828,7 @@ function stopTest() {
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); deck = [];
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
-  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#welcome').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#invite').hidden = $('#account').hidden = $('#ask').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -1001,7 +1006,7 @@ function openAcc(login) {
   // Inloggen ligt over het scherm waar je was; Instellingen is een eigen scherm in de balk.
   if (login) closeInfo(); else closePages();
   $('#account').classList.toggle('page', !login); $('#aclose').textContent = login ? 'Terug' : 'Sluiten';
-  $('#look').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
+  $('#look').hidden = $('#invoer').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
@@ -1027,7 +1032,7 @@ document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAc
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified)))).open({ films, seen, who, rated: who ? null : (f) => rated(f.id), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: who ? null : (f) => rated(f.id), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
@@ -1127,84 +1132,74 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) push(
 
 // ---------- Letterboxd-export inlezen (zip of losse csv), helemaal in de browser ----------
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
-function parseCsv(text) {
-  const rows = []; let row = [], cell = '', inq = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inq) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += '"'; i++; } else inq = false; }
-    else if (c === '"') inq = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
-    else cell += c;
-  }
-  if (cell || row.length) rows.push([...row, cell]);
-  return rows;
-}
-async function unzip(b) {
-  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = {};
-  let e = b.length - 22;
-  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('Dit is geen geldig zipbestand.');
-  let p = v.getUint32(e + 16, true);
-  for (let n = v.getUint16(e + 10, true); n > 0; n--) {
-    const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), o = v.getUint32(p + 42, true);
-    const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
-    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
-    const m = name.match(/^(?:(?!(?:deleted|orphaned|likes|lists)\/)[^/]+\/)?(watched|watchlist|profile|ratings|likes\/films)\.csv$/);
-    if (!m) continue;
-    const st = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), raw = new Blob([b.subarray(st, st + size)]);
-    out[m[1]] = await (how ? new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))) : raw).text();
-  }
-  return out;
-}
 // Nederlandstalige films hebben in films.json hun eigen titel als t en de Engelse als o. Letterboxd gebruikt de Engelse.
 const lbTitle = (f) => (f.n === 'nl' && f.o) || f.t;
-function matcher() {
-  const m = new Map();
-  for (const f of films) for (const t of new Set([norm(f.t), norm(f.o)])) if (t) m.set(t, [...(m.get(t) || []), f]);
-  // Letterboxd laat soms de ondertitel weg: 'Glass Onion' is hier 'Glass Onion: A Knives Out Mystery'.
-  const starts = (n, y) => { const h = n.length < 8 ? [] : films.filter((f) => f.y === +y && norm(lbTitle(f)).startsWith(n)); return h.length === 1 ? h[0] : null; };
-  return (text) => {
-    const [head = [], ...rows] = parseCsv(text || ''), a = head.indexOf('Name'), y = head.indexOf('Year'), z = head.indexOf('Rating'), ids = new Set(), stars = {};
-    let n = 0;
-    for (const r of rows) if (r[a]) {
-      n++;
-      const hit = (m.get(norm(r[a])) || []).filter((f) => Math.abs(f.y - r[y]) <= 1).sort((p, q) => Math.abs(p.y - r[y]) - Math.abs(q.y - r[y]) || q.v - p.v)[0] || starts(norm(r[a]), r[y]);
-      if (hit) { ids.add(hit.id); if (r[z] >= .5 && r[z] <= 5) stars[hit.id] = Math.round(r[z] * 2) / 2; }
+const vers = () => (globalThis.claude?.use ? '' : '?v=' + Date.parse(document.lastModified));
+async function readExport(list) {
+  const { lees, parseCsv } = await import('./importeer.js' + vers()).catch(() => { throw new Error('Het inlezen laadt niet. Controleer je verbinding en probeer het opnieuw.'); });
+  const x = await lees(await Promise.all([...list].map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }))), films, VERHUISD);
+  if (x.lb) {
+    // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
+    const t = Math.max(Date.now(), L.t + 1), kept = [...L.s, ...L.w].filter(over), { s, w, n } = x.lb;
+    for (const id of kept) S.d[id] = [S.d[id][0], t + 1];
+    L = { s: s || [...new Set([...L.s, ...x.s])], w: w || L.w, n: s ? n : L.n || x.s.size, t, r: L.r || {} };
+    // Sterren en hartjes van Letterboxd. Zat er een van de twee niet bij, dan blijft die zoals hij was.
+    const old = L.r, mix = (id) => [x.r.get(id) / 2 || (!x.lb.r && old[id]?.[0]) || 0, x.f.has(id) || (!x.lb.f && old[id]?.[1]) ? 1 : 0];
+    L.r = Object.fromEntries([...new Set([...Object.keys(old).map(Number), ...x.r.keys(), ...x.f])].map((id) => [id, mix(id)]).filter(([, [n, h]]) => n || h));
+    store('gezien-lb', L); if (kept.length) save();
+    // Lukt online bewaren niet, dan staat het nog in deze browser.
+    if (!test) lbdoc?.set(L).catch(() => {});
+  } else {
+    // Van een andere site: gewone keuzes, zodat ze ook naar Letterboxd kunnen. Wat je hier zelf koos, blijft staan.
+    for (const id of x.s) if (!['seen', 'no'].includes(now(id))) S.d[id] = ['seen', stamp(id)];
+    for (const id of x.w) if (!['seen', 'no', 'watch'].includes(now(id))) S.d[id] = ['watch', stamp(id)];
+    for (const id of new Set([...x.r.keys(), ...x.f])) {
+      const [n, h] = rated(id), z = [n || x.r.get(id) / 2 || 0, h || x.f.has(id) ? 1 : 0];
+      if (now(id) === 'seen' && (z[0] !== n || z[1] !== h)) S.r[id] = [z[0], Math.max(Date.now(), (S.r[id]?.[1] || 0) + 1), z[1]];
     }
-    return { n, ids: [...ids], stars };
-  };
-}
-async function readExport(file) {
-  const b = new Uint8Array(await file.arrayBuffer());
-  let x;
-  if (b[0] === 0x50 && b[1] === 0x4b) {
-    try { x = await unzip(b); } catch { throw new Error(globalThis.DecompressionStream ? 'Dit zipbestand is beschadigd. Download je export opnieuw.' : 'Deze browser kan het zipbestand niet openen. Pak het uit en kies watched.csv.'); }
+    save();
   }
-  else x = { [/watchlist/i.test(file.name) ? 'watchlist' : 'watched']: new TextDecoder().decode(b) };
-  const read = matcher(), s = read(x.watched), w = read(x.watchlist);
-  if (!s.n && !w.n) throw new Error('Hier staan geen films in. Kies het zipbestand uit je Letterboxd-export.');
-  // Wat je hier zelf had aangepast, blijft zo, ook als het nog in de nieuwe export staat.
-  const t = Math.max(Date.now(), L.t + 1), kept = [...L.s, ...L.w].filter(over);
-  for (const id of kept) S.d[id] = [S.d[id][0], t + 1];
-  L = { s: x.watched ? s.ids : L.s, w: x.watchlist ? w.ids : L.w, n: x.watched ? s.n : L.n, t, r: L.r || {} };
-  if (x.ratings || x['likes/films']) {
-    const { stars } = read(x.ratings), liked = new Set(read(x['likes/films']).ids);
-    L.r = Object.fromEntries([...new Set([...Object.keys(stars).map(Number), ...liked])].map((id) => [id, [stars[id] || 0, liked.has(id) ? 1 : 0]]));
-  }
-  store('gezien-lb', L); if (kept.length) save();
-  // Lukt online bewaren niet, dan staat het nog in deze browser.
-  if (!test) lbdoc?.set(L).catch(() => {});
   deck = []; hist = []; refresh();
   // Uit profile.csv alleen de gebruikersnaam; de rest (zoals het e-mailadres) blijft ongebruikt.
   const [h = [], row = []] = parseCsv(x.profile || ''), name = lbName(row[h.indexOf('Username')]);
   if (name && !test && !globalThis.claude?.use) { try { localStorage.setItem('gezien-lbnaam', name); } catch {} if (A) await linkLb(); }
+  const telt = (n) => n + (n === 1 ? ' film' : ' films');
+  return `Ingelezen${x.site && ' van ' + x.site}: ${telt(x.found)}${x.r.size ? `, waarvan ${x.r.size} met sterren` : ''}.${x.missed ? ` ${telt(x.missed)} ${x.missed === 1 ? 'staat' : 'staan'} niet in Tinderboxd.` : ''}`;
 }
+// Uitleg per site: naam, link, tekst op de knop, wat je daar doet, en wat erbij hoort te staan.
+const SITES = [
+  ['Letterboxd', 'https://letterboxd.com/settings/data/', 'Inloggen bij Letterboxd', 'Kies daar <b>Export your data</b>. Je krijgt een zipbestand. Kom daarna hier terug.', 'Opent de Letterboxd-app? Houd knop 1 dan ingedrukt en open hem in je browser.'],
+  ['IMDb', 'https://www.imdb.com/list/ratings/', 'Open je ratings op IMDb', 'Log in en kies <b>Export</b>. Download het bestand zodra het klaarstaat en kom hier terug. Je watchlist exporteer je op dezelfde manier vanaf je watchlist.', 'Exporteren kan alleen op de website van IMDb, niet in de app. Je kunt beide bestanden tegelijk kiezen.'],
+  ['MovieMeter', 'https://www.moviemeter.nl/my/export', 'Open je export op MovieMeter', 'Vraag daar je stemmen op. Je krijgt een bericht als het bestand klaarstaat, soms pas de volgende dag.', ''],
+  ['Trakt', 'https://trakt.tv/settings/data', 'Open je export op Trakt', 'Kies <b>Export now</b>. Je krijgt een mail met een zipbestand. Kom daarna hier terug.', 'Series slaan we over.'],
+  ['Andere site', '', '', 'Kies een csv-bestand met per film een titel en een jaartal. Staat er ook een cijfer bij, dan nemen we dat over als sterren. Bestanden van MovieLens en Simkl werken ook.', ''],
+];
+document.querySelectorAll('.imp').forEach((box) => {
+  if (box.children.length) return;
+  const pick = el('div', 'chips'), body = el('div');
+  pick.style.marginBottom = '16px';
+  const show = (k) => {
+    const [name, url, go, how, extra] = SITES[k], a = el('a', 'main', '1. ' + go), p = el('p');
+    [...pick.children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; p.innerHTML = how;
+    body.replaceChildren(...(url ? [a] : []), p);
+    file.textContent = (url ? '2. ' : '') + 'Bestand kiezen'; file.append(input);
+    small.textContent = (url ? `Inloggen doe je op de site van ${name} zelf. Deze app ziet je wachtwoord niet. ` : '') + extra;
+  };
+  const file = el('label', 'main'), input = el('input'), msg = el('p', 'imsg'), small = el('p', 'small');
+  Object.assign(input, { type: 'file', multiple: true, accept: '.zip,.csv,.json,application/zip,text/csv,application/json' }); input.dataset.zip = '';
+  msg.setAttribute('role', 'status');
+  pick.append(...SITES.map(([n], k) => { const b = el('button', '', n); b.onclick = () => show(k); return b; }));
+  box.append(pick, body, file, msg, small); show(0);
+});
+let from = null;
+$('#haal').onclick = $('#haal2').onclick = (e) => { from = e.currentTarget; document.querySelectorAll('.imsg').forEach((e) => (e.textContent = '')); $('#import').hidden = false; $('#import').scrollTop = 0; $('#mclose').focus(); };
+$('#mclose').onclick = () => { $('#import').hidden = true; if (!$('#list').hidden) list(); from?.focus(); };
 document.querySelectorAll('[data-zip]').forEach((i) => (i.onchange = async () => {
-  const say = (t) => document.querySelectorAll('.imsg').forEach((e) => (e.textContent = t)), f = i.files[0];
-  if (!f) return;
+  const say = (t) => document.querySelectorAll('.imsg').forEach((e) => (e.textContent = t)), f = i.files;
+  if (!f.length) return;
   say('Bezig met inlezen…');
-  try { await readExport(f); say(`Ingelezen: ${L.n} films.`); $('#welcome').hidden = true; } catch (e) { say(e.message); }
+  try { say(await readExport(f)); $('#welcome').hidden = true; } catch (e) { say(e.message); }
   i.value = '';
 }));
 $('#nolb').onclick = () => { $('#welcome').hidden = true; };
@@ -1673,6 +1668,7 @@ addEventListener('keydown', (e) => {
   const esc = e.key === 'Escape' || back;
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
+  if (!$('#import').hidden) { if (esc) $('#mclose').click(); return; }
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
   if (!$('#rate').hidden) {
