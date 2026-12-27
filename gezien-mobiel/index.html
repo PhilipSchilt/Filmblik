@@ -640,8 +640,10 @@ function drag(c, i) {
 let more = null, shown = null, lib = null;
 const loadMore = () => (more ??= fetch('info.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { more = null; return null; }));
 function closeInfo() {
+  const open = shown !== null;
   shown = null; $('#info').hidden = true;
-  if (lib == null) return;
+  // Opnieuw langs geziene films: na een aangepaste keuze of nieuwe sterren komt de volgende film.
+  if (lib == null) { if (open && redo && deck.length && !toRate(films[deck[0]])) draw(); return; }
   const i = lib;
   lib = null; $('#lib').hidden = true; $('#acts').before($('#info'));
   if (!$('#fsheet').hidden) { titles(); filters(); }
@@ -649,7 +651,7 @@ function closeInfo() {
   if (!$('#buddy').hidden) { buddy(); draw(); $(`#bgrid [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   list(); draw(); $(`#grid [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
-// Keuze aanpassen vanuit de lijst.
+// Keuze aanpassen vanuit de lijst, of als je opnieuw langs je geziene films swipet.
 function choose(f) {
   const box = el('div', 'chips'), give = el('div', 'give'), g = giver(f), wrap = el('div');
   box.style.marginBottom = '16px'; give.append(g.row, g.heart); wrap.append(box, give);
@@ -681,7 +683,7 @@ async function info(i, own = false) {
     rest.append(el('h3', '', title), ul);
   };
   a.append(h, meta, tags);
-  if (own) a.append(choose(f));
+  if (own || redo) a.append(choose(f));
   a.append(text, rest);
   box.replaceChildren(hero, a); box.hidden = false; box.scrollTop = 0; x.focus({ preventScroll: true });
   const d = (await loadMore())?.[i];
@@ -714,7 +716,9 @@ const HOLD = 450;
 function act(a) {
   const i = deck[0];
   if (i == null || holding || (redo && !REDO[a])) return;
+  const was = redo;
   closeInfo();
+  if (deck[0] !== i || redo !== was) return;
   const f = films[i], c = $('#stage .card:not(.back):not(.fly)'), [x, y] = { seen: [1, 0], no: [-1, 0], watch: [0, -1], skip: [0, 1] }[a];
   c.classList.remove('home'); c.classList.add('fly'); void c.offsetWidth;
   const leave = () => {
