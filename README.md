@@ -33,7 +33,7 @@ Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.
 
 Onderin staat een balk met Swipen, Series, Vrienden, Mijn films en Instellingen; bovenin alleen de ratingmodus en het filter. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in Mijn films en Mijn series gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Letterboxd-stijl (standaard), Filmhuis-stijl of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb` en `.fh`. De Filmhuis-stijl haalt scherpe posters en filmbeelden rechtstreeks van image.tmdb.org; welke dat zijn staat in `beeld.json` (`tools/beeld.mjs`, op volgorde van `films.json` en `series.json`). Laden ze niet, dan zie je de posterbladen.
 
-Bij elke film en serie staat onder Waar te kijken bij welke streamingdiensten hij in Nederland staat, en anders waar je hem kunt huren of kopen. Onder Instellingen kies je je eigen diensten; die gelden voor films en series samen en blijven op dit toestel. De knop Alleen op mijn diensten (`waarKnop` in `index.html`) staat in het filter, bij je watchlist en bij Samen kijken. De gegevens staan in `waar.json` en komen van JustWatch via TMDB; die bronvermelding is verplicht, dus laat haar staan. De logo's staan in `diensten.webp`.
+Bij elke film en serie staat onder Waar te kijken bij welke streamingdiensten hij in Nederland staat, en anders waar je hem kunt huren of kopen. Onder Instellingen kies je je eigen diensten; die gelden voor films en series samen. Bij een account staan ze online (`database/diensten.sql`, draaien na `vriendenseries.sql`) en gelden ze op al je toestellen; de nieuwste keuze wint en vrienden zien ze niet. De knop Alleen op mijn diensten (`waarKnop` in `index.html`) staat in het filter, bij je watchlist en bij Samen kijken, en blijft op dit toestel staan zoals je hem zet. De gegevens staan in `waar.json` en komen van JustWatch via TMDB; die bronvermelding is verplicht, dus laat haar staan. De logo's staan in `diensten.webp`.
 
 De website is te installeren als app (`manifest.json`): op Android via een knop onder Instellingen, op een iPhone via Deel > Zet op beginscherm. De app opent dan zonder adresbalk en heeft het icoon uit `icon-192.png` en `icon-512.png`. Op een iPhone heeft de app een eigen opslag, los van Safari, dus daar log je opnieuw in. Bij openen en terugkomen kijkt de pagina zelf of er een nieuwe versie online staat en ververst dan, behalve als je ergens mee bezig bent (`vernieuw` in `index.html`). Met de hand kan het via Instellingen > Zoek naar een update. De terugknop van Android sluit eerst wat open staat (`CloseWatcher` in `index.html`). Komt er een nieuw soort scherm bij dat geen `.sheet` is, zet het dan in `LAGEN`.
 
@@ -122,10 +122,10 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/samen.js
-    node tests/waar.js
+    PSQL="psql -h … -U postgres" node tests/waar.js   # zonder PSQL alles behalve het account
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql en vriendenseries.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql en diensten.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
