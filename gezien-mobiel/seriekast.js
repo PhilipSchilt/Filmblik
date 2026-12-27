@@ -9,11 +9,11 @@ const CSS = `#kast[hidden]{display:none}#kast .kb>div:last-child{flex-wrap:wrap}
 #kast .slot{position:absolute;left:50%;top:38%;width:34%;translate:-50% -50%;fill:none;stroke:${CREAM};stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #kast .dicht .plastic,#kast .dicht .rand,#kast .dicht .rand.v{background:#d8c8ae12;box-shadow:inset 0 0 0 1.5px #f3e6d270}#kast .dicht .rand.v.h::after,#kast .dicht .folie,#kast .dicht .bak{display:none}#kast .dicht .hoes{background:#d8c8ae14}#kast .dicht .hoes>canvas{opacity:.26;filter:grayscale(1)}#kast .dicht .nr{background:none;color:${CREAM}}#kast .dicht .tekst{background:#17110c99!important}#kast .dicht .beeld{opacity:.2;filter:grayscale(1)}#kast.uit:has(.dicht) .slag{opacity:.2}`;
 
-/** x: { el, vers, genres, rows, sprite, series, rec, watched, at, seen, who, info, friends, detail, back }. series(): { list: met minstens een geziene aflevering, open: aantal zonder keuze }.
+/** x: { el, vers, genres, klein, series, rec, watched, at, seen, who, info, friends, detail, back }. series(): { list: met minstens een geziene aflevering, open: aantal zonder keuze }.
  *  who: naam van een vriend, dan zonder seen. Geeft { close, hide, show }. */
 export async function open(x) {
   const { el } = x, { open: shelf } = await import('./kast.js' + x.vers());
-  const img = new Image(), name = (f) => f.t, rate = (f) => { const r = x.rec(f); return [r?.[4] || 0, r?.[5] || 0]; };
+  const name = (f) => f.t, rate = (f) => { const r = x.rec(f); return [r?.[4] || 0, r?.[5] || 0]; };
   let S, boxes;
   // Per seizoen een doos. got: aantal geziene afleveringen, alles voor het seizoen waar je bent en dat seizoen zelf tot en met je aflevering.
   function read() {
@@ -51,8 +51,10 @@ export async function open(x) {
   }
 
   // ---------- Kleuren en plaatje per serie, uit het blad met kleine posters ----------
-  const cell = (i, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: w < 40 }); q.imageSmoothingQuality = 'high'; q.drawImage(img, i % 16 * 150, Math.floor(i / 16) * 225, 150, 225, 0, 0, w, h); return c; };
-  const pics = new Map(), pic = (i) => { let c = pics.get(i); if (!c) pics.set(i, (c = cell(i, 100, 150))); return c; }, hues = new Map();
+  // Alleen de bladen van series die in de kast staan. Komt er later een serie bij van een ander blad, dan wordt dat alsnog geladen.
+  const bladen = new Map(), blad = (i) => { const k = Math.floor(i / 256); let m = bladen.get(k); if (!m) { bladen.set(k, (m = new Image())); m.src = x.klein(k); } return m; }, klaar = (i) => { const m = blad(i); return m.complete && m.naturalWidth > 0; };
+  const cell = (i, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: w < 40 }); q.imageSmoothingQuality = 'high'; if (klaar(i)) q.drawImage(blad(i), i % 16 * 150, Math.floor(i % 256 / 16) * 225, 150, 225, 0, 0, w, h); return c; };
+  const pics = new Map(), pic = (i) => { let c = pics.get(i); if (!c) { c = cell(i, 100, 150); if (klaar(i)) pics.set(i, c); } return c; }, hues = new Map();
   // De twee kleuren die de poster het meest bepalen: a voor de doos, b voor de band onderop.
   function color(b) {
     let v = hues.get(b.i); if (v) return v;
@@ -60,7 +62,7 @@ export async function open(x) {
     for (let j = 0; j < d.length; j += 4) { const k = (d[j] >> 5) << 6 | (d[j + 1] >> 5) << 3 | d[j + 2] >> 5, o = m.get(k) || [0, 0, 0, 0]; for (let c = 0; c < 3; c++) o[c] += d[j + c]; o[3]++; m.set(k, o); }
     const l = [...m.values()].map(([r, g, u, n]) => [r / n, g / n, u / n, n]), sat = (p) => (Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2])) / 255, best = (fn) => l.reduce((p, q) => (fn(q) > fn(p) ? q : p));
     const a = best((p) => p[3] * (.35 + sat(p))), far = (p) => Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]), z = best((p) => Math.sqrt(p[3]) * far(p) * (.4 + sat(p)));
-    v = [a, z].map((p) => p.slice(0, 3).map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')).join(''); hues.set(b.i, v); return v;
+    v = [a, z].map((p) => p.slice(0, 3).map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')).join(''); if (klaar(b.i)) hues.set(b.i, v); return v;
   }
 
   // ---------- Rug en voorkant ----------
@@ -107,7 +109,7 @@ export async function open(x) {
   let kast;
   const soort = {
     css: CSS, sorts: [['title', 'Op titel'], ...(x.who ? [] : [['new', 'Laatst bijgewerkt']])], groups, fit, width: (b) => b.w, color, paint, cover,
-    load: () => { img.src = x.sprite; return img.decode(); },
+    load: () => Promise.all([...new Set(boxes.map((b) => Math.floor(b.i / 256)))].map((k) => blad(k * 256).decode())),
     renew() { read(); return { seen: boxes, rated }; },
     count: () => ({ n: boxes.filter((b) => b.got).length, rank: `van ${S.list.length} ${S.list.length === 1 ? 'serie' : 'series'}` }),
     empty: x.who ? `De kast van ${x.who} is nog leeg.` : 'Je kast is nog leeg. Kies bij een serie tot waar je hebt gekeken, dan komt die hier te staan.',
