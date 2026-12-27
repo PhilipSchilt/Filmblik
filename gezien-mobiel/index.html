@@ -132,6 +132,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #grid button,#bgrid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
 /* Waar te kijken: logo's staan naast elkaar in diensten.webp */
 .logo{flex:none;display:block;width:30px;height:30px;border-radius:7px;background:url(diensten.webp) 0 0/auto 100% no-repeat}.bij{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 8px}.bij>span{display:flex;align-items:center;gap:9px;font-size:15px}.bij .logo{width:38px;height:38px;border-radius:9px}.bij .mijn .logo{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--on)}.bij small{display:block;color:var(--dim);font-size:14px}
+.logo.jf{background:#16122b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3ClinearGradient id='a' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop stop-color='%23aa5cc3'/%3E%3Cstop offset='1' stop-color='%2300a4dc'/%3E%3C/linearGradient%3E%3Cpath d='M12 5.500 19 18H5z' fill='none' stroke='url(%23a)' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 .about .waar{margin:18px 0}.about .waar h3{margin:0 0 10px}.about .waar .meta{margin:0 0 6px}.about .waar .bron{font-size:13px;color:var(--dim)}
 .diensten:not(:empty){margin-bottom:14px}#gwaar:not(:empty){margin-top:12px}.dkeus{margin-top:10px}.dkeus button{display:flex;align-items:center;gap:8px;padding:0 13px 0 6px}#account .dkeus button{width:auto;margin:0}.dnu{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 0;color:var(--dim);font-size:14px}.dnu .link{flex:none;margin:0}.dvraag{margin:12px 0 0}
 /* Rondleiding: één gat in een donkere laag, met de uitleg erboven of eronder */
@@ -358,6 +359,15 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <button data-look=""><svg viewBox="0 0 120 130" aria-hidden="true"><path fill="#f3f3f3" d="M0 0h120v130H0z"/><rect x="24" y="10" width="72" height="110" rx="7" fill="#26323f"/><path fill="#0006" d="M24 70h72v43a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z"/><path fill="#fff" d="M32 78h40v6H32z"/><circle cx="44" cy="104" r="8" fill="#fff"/><circle cx="76" cy="104" r="8" fill="#d9573f"/></svg>Tinder-stijl</button>
   </div>
   <h3>Mijn streamingdiensten</h3><p>Kies wat je hebt. Bij het filter, je watchlist en Samen kijken zie je dan met één tik wat je daar nu kunt kijken.</p><div id="awaar"></div>
+  <div class="acc"><h3>Je eigen Jellyfin</h3>
+  <form id="jf-form"><p>Heb je een Jellyfin-server? Dan komt die tussen je diensten te staan, met de films en series die erop staan.</p>
+   <label class="f"><span>Adres van je server</span><input id="jf-url" type="text" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+   <label class="f"><span>Gebruikersnaam</span><input id="jf-n" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+   <label class="f"><span>Wachtwoord</span><input id="jf-p" type="password" autocomplete="off"></label>
+   <button class="alt">Koppel Jellyfin</button>
+   <p class="small" style="margin-top:6px">Je wachtwoord gaat alleen naar je eigen server en wordt niet bewaard. Het adres en de toegang blijven op dit toestel. Vrienden zien er niets van.</p></form>
+  <div id="jf-out" hidden><p id="jf-stand"></p><button id="jf-nu" class="alt">Ververs de lijst</button><button id="jf-weg" class="alt">Ontkoppel Jellyfin</button></div>
+  <p id="jf-msg" role="status"></p></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
   <div id="app" hidden><h3>Als app op je telefoon</h3><p id="apphoe"></p><button id="appzet" class="main" hidden>Installeer Tinderboxd</button></div></div>
  <div id="invoer"><h3>Letterboxd en andere sites</h3>
@@ -545,9 +555,16 @@ const free = (f) => { const d = S.d[f.id]; return !onLB.has(f.id) && (!d || !d[0
 // ---------- Waar te kijken ----------
 // waar.json (tools/waar.mjs): bij welke diensten iets in Nederland staat. W = null: nog niet geladen. mijn: TMDB-nummers van jouw diensten, voor films en series samen.
 let W = null, waarLoad = null, mijn = new Set(store('gezien-diensten') || []);
-const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => (W = o)).catch(() => (waarLoad = null)));
+const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((o) => { W = o; W.n = W.d.length; zetJf(); return W; }).catch(() => (waarLoad = null)));
 // Alleen series hebben seizoenen (f.s). Nummers van films en series overlappen.
-const waar = (f) => W?.[f.s ? 's' : 'f'][f.id] || [[]];
+const waar = (f) => { const r = W?.[f.s ? 's' : 'f'][f.id] || [[]]; return W && opJf(f) ? [[W.n, ...r[0]], r[1]] : r; };
+// Je eigen Jellyfin is een extra dienst achter die uit waar.json, met 'jf' als nummer. J = null: niet gekoppeld.
+// J: u adres, k toegangssleutel, i toestelnummer, n naam, f en s nummers van films en series, t laatst opgehaald, x toegang verlopen.
+let J, jfF, jfS;
+const zetJf = () => { if (W) W.d = [...W.d.slice(0, W.n), ...(J ? [['jf', 'Jellyfin', 1]] : [])]; };
+function leesJf() { J = globalThis.claude?.use ? null : store('gezien-jellyfin'); jfF = new Set(J?.f); jfS = new Set(J?.s); zetJf(); }
+leesJf();
+const opJf = (f) => (f.s ? jfS.has(f.id) || jfS.has(f.i) : jfF.has(f.id));
 const bijMij = (f) => waar(f)[0].some((k) => mijn.has(W.d[k][0]));
 // Het filter doet niets zolang je geen diensten hebt gekozen of de gegevens niet laden.
 const alleenMijn = (on) => !!(on && mijn.size && W);
@@ -740,7 +757,7 @@ function oordeel(l) {
   }));
   return box;
 }
-function logo(k) { const e = el('span', 'logo'); e.style.backgroundPosition = `${k * 100 / (W.d.length - 1)}% 0`; return e; }
+function logo(k) { const e = el('span', k < W.n ? 'logo' : 'logo jf'); if (k < W.n) e.style.backgroundPosition = `${k * 100 / (W.n - 1)}% 0`; return e; }
 // In het scherm van een film of serie: jouw diensten eerst, daarna de rest, en anders waar je hem kunt huren.
 function waarBlok(f) {
   const box = el('div', 'waar'), kop = el('h3', '', 'Waar te kijken'), wat = f.s ? 'Deze serie' : 'Deze film';
@@ -760,6 +777,8 @@ function waarBlok(f) {
   const load = loadWaar(); paint(); if (!W) load.then(paint);
   return box;
 }
+// Je diensten zijn veranderd: wat klaarlag om te swipen, past misschien niet meer.
+const anders = () => { if (Q.m) FILMS.done(); seriesLoad?.then((s) => s.diensten(), () => {}); };
 // Knoppen om je diensten te kiezen. done: wat er daarna opnieuw moet worden getekend.
 function dienstKeus(done) {
   const box = el('div', 'chips dkeus');
@@ -769,8 +788,7 @@ function dienstKeus(done) {
     b.onclick = () => {
       if (!mijn.delete(id)) mijn.add(id);
       store('gezien-diensten', [...mijn]);
-      // Wat klaarlag om te swipen, past misschien niet meer.
-      if (Q.m) FILMS.done(); seriesLoad?.then((s) => s.diensten(), () => {}); done(id);
+      anders(); done(id);
     };
     box.append(b);
   });
@@ -798,6 +816,88 @@ function mijnDiensten() {
   const box = $('#awaar'), paint = (id) => { box.replaceChildren(W ? dienstKeus(paint) : el('p', 'meta', waarLoad ? 'Laden…' : 'De streamingdiensten laden niet. Controleer je verbinding.')); if (id) box.querySelector(`[data-d="${id}"]`)?.focus({ preventScroll: true }); };
   const load = loadWaar(); paint(); if (!W) load.then(() => paint());
 }
+// ---------- Je eigen Jellyfin ----------
+// Rechtstreeks van de browser naar de server; er zit niets tussen. Alleen de toegangssleutel wordt bewaard, niet het wachtwoord.
+function jfAdres(t) {
+  t = t.trim();
+  let u;
+  try { u = new URL(/^[a-z]+:\/\//i.test(t) ? t : 'https://' + t); } catch { throw Error('Dit adres klopt niet.'); }
+  if (!/^https?:$/.test(u.protocol) || /[\s%]/.test(u.hostname)) throw Error('Dit adres klopt niet.');
+  if (u.protocol === 'http:' && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) throw Error('Dit adres begint met http://. Je browser laat dat niet toe vanaf deze website. Gebruik een adres met https://.');
+  return u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '');
+}
+async function jfVraag(j, pad, body) {
+  const kop = { Client: 'Tinderboxd', Device: 'Browser', DeviceId: j.i, Version: '1', ...(j.k && { Token: j.k }) };
+  let r;
+  try {
+    r = await fetch(j.u + pad, { method: body ? 'POST' : 'GET', credentials: 'omit', signal: AbortSignal.timeout(60000), body: body && JSON.stringify(body),
+      headers: { Authorization: 'MediaBrowser ' + Object.entries(kop).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body && { 'Content-Type': 'application/json' }) } });
+  } catch { throw Error('Je server is niet te bereiken. Controleer het adres en of hij aanstaat. Lukt het in je browser wel, dan houdt de server andere websites tegen (CORS).'); }
+  if (r.status === 401) throw Object.assign(Error('Je naam of wachtwoord klopt niet.'), { toegang: true });
+  if (!r.ok) throw Error(`Je server geeft een fout (${r.status}). Klopt het adres?`);
+  return r;
+}
+const jfJson = async (...a) => { const r = await jfVraag(...a); try { return await r.json(); } catch { throw Error('Op dit adres staat geen Jellyfin.'); } };
+// Alle films en series, op TMDB-nummer; series ook op IMDb-nummer.
+async function jfLijst(j) {
+  const f = new Set(), s = new Set(), per = 1000;
+  for (let van = 0; ; van += per) {
+    const { Items } = await jfJson(j, `/Items?userId=${encodeURIComponent(j.g)}&recursive=true&includeItemTypes=Movie,Series&fields=ProviderIds&enableImages=false&enableUserData=false&sortBy=SortName&startIndex=${van}&limit=${per}`);
+    if (!Array.isArray(Items)) throw Error('Op dit adres staat geen Jellyfin.');
+    for (const x of Items) {
+      const ids = Object.fromEntries(Object.entries(x.ProviderIds || {}).map(([k, v]) => [k.toLowerCase(), v])), n = +ids.tmdb;
+      if (n) (x.Type === 'Series' ? s : f).add(n);
+      if (x.Type === 'Series' && ids.imdb) s.add(ids.imdb);
+    }
+    if (Items.length < per) return { f: [...f], s: [...s], t: Date.now(), x: 0 };
+  }
+}
+function bewaarJf(j) { store('gezien-jellyfin', j); leesJf(); }
+// Haalt de lijst opnieuw op. Is er intussen ontkoppeld of opnieuw gekoppeld, dan telt het antwoord niet meer.
+async function verversJf() {
+  const j = J, zelfde = () => !test && J?.k === j.k;
+  try { const l = await jfLijst(j); if (zelfde()) bewaarJf({ ...J, ...l }); }
+  catch (e) {
+    if (e.toegang) { if (zelfde()) bewaarJf({ ...J, x: 1 }); throw Error('Je toegang is verlopen. Log opnieuw in.'); }
+    throw e;
+  }
+}
+// Bij het openen, hooguit eens per zes uur en zonder iets te melden: lukt het niet, dan blijft de vorige lijst staan.
+const jfVanzelf = () => { if (J && !J.x && !test && Date.now() - J.t > DAY / 4) verversJf().catch(() => {}); };
+function toonJf(msg = '') {
+  const in_ = !J || J.x;
+  $('#jf-form').hidden = !in_; $('#jf-out').hidden = !J; $('#jf-nu').hidden = !!in_; $('#jf-msg').textContent = msg;
+  if (!J) return;
+  const nf = films.filter(opJf).length, tijd = new Date(J.t).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  if (J.x) { $('#jf-url').value = J.u; $('#jf-n').value = J.n; }
+  $('#jf-stand').textContent = (J.x ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld met ${J.u.replace(/^https?:\/\//, '')}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
+  // Series laden pas als je ze nodig hebt; hier alleen om te tellen.
+  const j = J;
+  if (J.s.length) fetch('series.json' + vers()).then((r) => r.json()).then((l) => { if (J === j) { const n = l.filter(opJf).length; $('#jf-stand').append(` Ook ${n} ${n === 1 ? 'serie' : 'series'}.`); } }).catch(() => {});
+}
+const jfBezig = async (knop, werk) => {
+  if (knop.disabled) return;
+  knop.disabled = true; $('#jf-msg').textContent = 'Even bezig…';
+  try { await werk(); anders(); mijnDiensten(); toonJf('Je Jellyfin is bijgewerkt.'); } catch (e) { toonJf(e.message); }
+  knop.disabled = false;
+};
+$('#jf-form').onsubmit = (e) => {
+  e.preventDefault();
+  jfBezig($('#jf-form button'), async () => {
+    const j = { u: jfAdres($('#jf-url').value), i: J?.i || newId(), n: $('#jf-n').value.trim() }, w = $('#jf-p').value, o = await jfJson(j, '/Users/AuthenticateByName', { Username: j.n, Pw: w });
+    if (!o?.AccessToken || !o.User?.Id) throw Error('Op dit adres staat geen Jellyfin.');
+    j.k = o.AccessToken; j.g = o.User.Id;
+    const l = await jfLijst(j);
+    if (!J) { mijn.add('jf'); store('gezien-diensten', [...mijn]); }
+    bewaarJf({ ...j, ...l }); $('#jf-form').reset();
+  });
+};
+$('#jf-nu').onclick = () => jfBezig($('#jf-nu'), verversJf);
+$('#jf-weg').onclick = () => {
+  jfVraag(J, '/Sessions/Logout', {}).catch(() => {});
+  try { localStorage.removeItem('gezien-jellyfin'); } catch {}
+  mijn.delete('jf'); store('gezien-diensten', [...mijn]); leesJf(); $('#jf-form').reset(); anders(); mijnDiensten(); toonJf('Jellyfin is ontkoppeld.');
+};
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
   if (own) { closeInfo(); lib = i; $('#libbox').append($('#info')); $('#lib').hidden = false; }
@@ -1021,7 +1121,7 @@ function startTest() {
   closeInfo();
   test = { S, L, Q, hist, V }; mem = {};
   V = { id: newId(), name: '', nt: 0, f: {} };
-  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] }; mijn = new Set(); watchM = G.m = false;
+  S = { d: {}, w: { ...PRIOR }, wt: 0, r: {} }; L = { s: [], w: [], n: 0, t: 0, r: {} }; Q = { g: [], e: [], d: [] }; mijn = new Set(); leesJf(); watchM = G.m = false;
   deck = []; hist = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {});
   closePages(); $('#testbar').hidden = false; document.body.classList.add('test');
   rebuild(); draw(); $('#swipe').focus({ preventScroll: true });
@@ -1030,7 +1130,7 @@ function stopTest() {
   if (!test) return;
   closeInfo();
   const t = test;
-  test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); watchM = G.m = false; deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
+  test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); leesJf(); watchM = G.m = false; deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
   $('#testbar').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#samen').hidden = $('#lbask').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
@@ -1259,7 +1359,7 @@ function openAcc(login) {
   for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
   $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
-  myLb(); meCards(); mijnDiensten(); paintApp();
+  myLb(); meCards(); mijnDiensten(); toonJf(); paintApp();
   if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
@@ -2189,7 +2289,7 @@ try {
   films.forEach((f, i) => at.set(f.id, i));
   // Staat het filter op jouw diensten, dan wacht de eerste film daar even op.
   if (Q.m) await Promise.race([loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
-  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500);
+  rebuild(); draw(); connect().catch(greet); fromHash(); setTimeout(loadMore, 2000); setTimeout(loadWaar, 2500); setTimeout(jfVanzelf, 3000);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>
