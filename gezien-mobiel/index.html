@@ -109,7 +109,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 #raten{min-height:46px}#raten svg{width:96px}#raten path{fill:var(--red)}
 #rlist{list-style:none;margin:10px 0 0;padding:0}#rlist li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#rlist li>div:last-child{flex:1}#rlist .open{display:block;width:100%;min-height:26px;text-align:left;line-height:1.25;overflow-wrap:anywhere}#rlist .open small{color:var(--dim);font-size:14px}#rlist .give{margin:0 0 0 -5px}#rlist .pic{cursor:pointer}
 #rnone{color:var(--dim);padding:24px 0;text-align:center}
-#grid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
+#grid button,#bgrid button{position:relative}.badge{position:absolute;left:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#000c;color:#fff;font-size:13px;line-height:1.2;font-weight:500}.badge i{font-style:normal;color:#00e054}.badge i+i,.badge .h{color:#ff9010}
 @media(max-height:620px){:root{--nav:50px}}
 @media(max-height:560px){.txt h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.card.fly,.card.home{transition-duration:.01s}.saved,.saved svg,#info,#rate,#rate>div{animation:none}}
@@ -205,7 +205,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </form>
  <button id="jin" class="alt">Ik heb al een profiel: inloggen</button>
  <button id="jno">Nu niet</button>
- <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus we kunnen je geen nieuw sturen.</p>
+ <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films, sterren en hartjes. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus we kunnen je geen nieuw sturen.</p>
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
  <h2><span id="milen"></span> films gezien</h2>
@@ -326,7 +326,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
  <div class="tabs"><button data-b="all"></button><button data-b="both"></button><button data-b="new"></button></div>
  <div class="tools"><input id="bq" type="search" placeholder="Zoek een film" aria-label="Zoek een film in deze lijst" autocomplete="off" spellcheck="false">
-  <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option></select></div>
+  <select id="bsort" aria-label="Volgorde"><option value="pop">Bekendheid</option><option value="title">Titel</option><option value="year">Jaar</option><option value="stars">Hoogste rating</option><option value="fav">Favorieten eerst</option></select></div>
  <p id="bkey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>Hebben jullie allebei gezien</p>
  <div id="bgrid" class="grid"></div><p id="bnone" hidden></p><div id="bend"></div>
 </div></section>
@@ -348,7 +348,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <button class="main">Inloggen</button>
   <button id="anew" type="button" class="alt">Nieuw account maken</button>
   <p id="amsg" role="status"></p>
-  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
+  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films, sterren en hartjes. We vragen geen e-mailadres, dus een vergeten wachtwoord kun je alleen vervangen op een toestel waar je nog bent ingelogd.</p>
  </form>
  <div id="aout" hidden>
   <p id="ahi"></p>
@@ -650,7 +650,8 @@ async function info(i, own = false) {
   if (d?.[3]) text.lang = 'en';
   if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
   const who = (p) => { const s = el('span', '', p.n); if (p.lbn) s.append(' ', lbLink(p.lbn)); return s; };
-  const know = pals().map(([, p]) => [who(p), has(p.s, i) ? 'gezien' : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
+  const gave = (p) => { const [n, h] = readRate(p.z, i); return 'gezien' + (n ? ` ★ ${num(n)}` : '') + (h ? ' ♥' : ''); };
+  const know = pals().map(([, p]) => [who(p), has(p.s, i) ? gave(p) : has(p.w, i) ? 'wil hem zien' : '']).filter((r) => r[1]);
   if (know.length) rows('Vrienden', know);
   else {
     const none = el('p', 'meta', pals().length ? 'Geen van je vrienden heeft deze film op de lijst.' : ''), add = el('button', 'link', 'Voeg vrienden toe om te zien wie deze film kent');
@@ -1030,13 +1031,13 @@ function paintNav() {
 navTab('pal', openFriends, '#pclose'); navTab('open', openList, '#close'); navTab('acc', () => openAcc(), '#aclose');
 document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAcc(true)));
 // Verborgen extraatje: al je films in een boekenkast. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
-async function openKast(b, say, seen, who) {
+async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: who ? null : (f) => rated(f.id), at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, back: () => b.focus() }); } catch { say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
-$('#bkast').onclick = () => { const p = pals().find(([id]) => id === B.id)?.[1]; if (p) openKast($('#bkast'), (t) => { $('#bkmsg').textContent = t; $('#bkmsg').hidden = !t; }, films.filter((f, i) => has(p.s, i)), p.n); };
+$('#bkast').onclick = () => { const p = pals().find(([id]) => id === B.id)?.[1]; if (p) openKast($('#bkast'), (t) => { $('#bkmsg').textContent = t; $('#bkmsg').hidden = !t; }, films.filter((f, i) => has(p.s, i)), p.n, p.z ? starsOf(p) : null); };
 $('#aclose').onclick = () => { $('#account').hidden = true; if ($('#account').classList.contains('page')) $('#acc').focus(); };
 // join: vanaf het startscherm in plaats van het accountscherm.
 async function enter(fn, join) {
@@ -1495,8 +1496,11 @@ function mine(a) {
   const extra = a === 'seen' ? [...ls] : a === 'watch' ? [...lbWatch].filter((id) => !ls.has(id) && S.d[id]?.[0] !== 'seen') : [];
   return [...sw, ...extra.filter((id) => !has.has(id) && at.has(id)).map((id) => films[at.get(id)])];
 }
+// of: sterren en hartje van een film, van jezelf of van een vriend.
+function byStars(of) { return { stars: (a, b) => { const [p, h] = of(a), [q, k] = of(b); return q - p || k - h; }, fav: (a, b) => { const [p, h] = of(a), [q, k] = of(b); return k - h || q - p; } }; }
+const starsOf = (p) => (f) => readRate(p.z, at.get(f.id));
 const SORT = { title: (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a),
-  stars: (a, b) => { const [p, h] = rated(a.id), [q, k] = rated(b.id); return q - p || k - h; }, fav: (a, b) => { const [p, h] = rated(a.id), [q, k] = rated(b.id); return k - h || q - p; } };
+  ...byStars((f) => rated(f.id)) };
 const PAGE = 60;
 let limit = PAGE, rowsNow = [];
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
@@ -1512,10 +1516,16 @@ function thumb(f, watch) {
   watch.observe(b);
   return b;
 }
+function badge(b, [n, h]) {
+  if (!n && !h) return;
+  const s = el('span', 'badge');
+  if (n) s.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) s.append(el('i', 'h', '♥'));
+  b.append(s); b.setAttribute('aria-label', b.getAttribute('aria-label') + (n ? `, ${num(n)} sterren` : '') + (h ? ', favoriet' : ''));
+}
 function grid(from, to) {
   $('#grid').append(...rowsNow.slice(from, to).map((f) => {
-    const b = thumb(f, near), [n, h] = tab === 'seen' ? rated(f.id) : [0, 0];
-    if (n || h) { const s = el('span', 'badge'); if (n) s.append(el('i', '', '★ '), num(n) + (h ? ' ' : '')); if (h) s.append(el('i', 'h', '♥')); b.append(s); b.setAttribute('aria-label', b.title + (n ? `, ${num(n)} sterren` : '') + (h ? ', favoriet' : '')); }
+    const b = thumb(f, near);
+    if (tab === 'seen') badge(b, rated(f.id));
     return b;
   }));
 }
@@ -1581,12 +1591,13 @@ $('#find').onclick = openPeople;
 $('#oq').oninput = folk;
 $('#oclose').onclick = () => { $('#people').hidden = true; friends(); $('#find').focus(); };
 // ---------- Films van een vriend ----------
-const B = { id: null, tab: 'all', limit: PAGE, rows: [], own: new Set(), near: posters('#buddy') };
+const B = { id: null, tab: 'all', limit: PAGE, rows: [], own: new Set(), stars: () => [0, 0], near: posters('#buddy') };
 atEnd('#buddy', '#bend', () => { if (B.limit < B.rows.length) bgrid(B.limit, B.limit += PAGE); });
 function bgrid(from, to) {
   $('#bgrid').append(...B.rows.slice(from, to).map((f) => {
     const b = thumb(f, B.near);
     if (B.own.has(f.id)) { b.className = 'both'; b.append($('#bkey svg').cloneNode(true)); b.setAttribute('aria-label', b.title + ', allebei gezien'); }
+    badge(b, B.stars(f));
     return b;
   }));
 }
@@ -1595,7 +1606,10 @@ function buddy(top) {
   const p = pals().find(([id]) => id === B.id)?.[1], box = $('#buddy'), y = top ? 0 : box.scrollTop;
   if (!p) { box.hidden = true; return; }
   if (top) B.limit = PAGE;
-  B.own = new Set(mine('seen').map((f) => f.id));
+  B.own = new Set(mine('seen').map((f) => f.id)); B.stars = starsOf(p);
+  // Zonder sterren of hartjes heeft sorteren daarop geen zin.
+  const by = $('#bsort'); for (const o of by.options) if (['stars', 'fav'].includes(o.value)) o.hidden = o.disabled = !p.z;
+  if (by.selectedOptions[0]?.disabled) by.value = 'pop';
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
   $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#bsub').replaceChildren(...(p.lbn ? [lbLink(p.lbn), ' op Letterboxd'] : [])); $('#bsub').hidden = !p.lbn;
   document.querySelectorAll('[data-b]').forEach((b) => {
@@ -1603,7 +1617,7 @@ function buddy(top) {
     b.replaceChildren({ all: 'Gezien', both: 'Allebei', new: 'Jij nog niet' }[b.dataset.b] + ' ', el('span', '', sets[b.dataset.b].length));
   });
   const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
-  B.rows = sets[B.tab].filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w))).sort(SORT[$('#bsort').value]);
+  B.rows = sets[B.tab].filter((f) => words.every((w) => norm(f.t + f.o + f.d.join('')).includes(w))).sort({ ...SORT, ...byStars(B.stars) }[by.value]);
   $('#bkey').hidden = B.tab === 'new' || !sets.both.length;
   B.near.disconnect(); $('#bgrid').replaceChildren(); bgrid(0, B.limit);
   $('#bnone').hidden = B.rows.length > 0;
