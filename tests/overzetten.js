@@ -2,7 +2,7 @@
 // Slaat de accountvraag over; die staat in account.js.
 const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-start']=sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
-const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json')),SITE='https://philipschilt.github.io/Tinderboxd/gezien-mobiel/';
+const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse(fs.readFileSync(P+'/films.json')),SITE='https://philipschilt.github.io/Filmblik/gezien-mobiel/';
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 (async()=>{const b=await chromium.launch().then(zonderVraag),U='http://localhost:'+srv.address().port+'/';
  const d={},L={s:[],w:[],n:534,t:5};F.forEach((f,i)=>{const r=(i*7919+i*i*31)%1000;if(r<110)L.s.push(f.id);else if(r<140)L.w.push(f.id);else d[f.id]=[r<190?'seen':r<215?'watch':'no',i+1]});
