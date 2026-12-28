@@ -17,7 +17,8 @@ try{const k=localStorage.getItem('gezien-stijl');if(k===''||k==='lb')document.do
 :root[data-mode=donker]:not(.lb,.fh){color-scheme:dark;--bg:#111418;--bg0:#11141800;--ink:#fff;--dim:#a3a9b0;--line:#2d3238;--field:#1c2025;--edge:#545b63;--btn:#fff;--btnink:#111;--on:#fff;--onink:#111;--soft:#23282e;--hole:#2d3238;--link:#f0826d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+/* svh en niet dvh: Android telt bij dvh soms een onzichtbare adresbalk mee, dan valt de balk onderin buiten beeld. contain: vaste schermen volgen dezelfde maat. */
+html{overflow:hidden;background:var(--bg)}body{margin:0;height:100svh;contain:layout;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:300 16px/1.45 Lexend,system-ui,sans-serif;overflow:hidden;overflow:clip;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -1757,6 +1758,14 @@ function paintApp() {
     : iphone ? 'Open deze pagina in Safari, tik op <b>Deel</b> (soms eerst op de drie puntjes) en kies <b>Zet op beginscherm</b>. ' + (A ? 'Log daarna in de app in, dan staat je lijst er meteen.' : 'Maak eerst een account en log daarna in de app in. Anders begin je daar met een lege lijst.')
     : 'Open het menu van je browser (drie puntjes of streepjes) en kies <b>Toevoegen aan startscherm</b> of <b>App installeren</b>.';
 }
+// Vangnet: is de pagina toch hoger dan wat je echt ziet, maak hem dan passend. Niet tijdens het typen, want dan ligt het toetsenbord ervoor.
+const pas = () => {
+  const v = globalThis.visualViewport, b = document.body;
+  if (!v || v.scale > 1.01 || document.activeElement?.matches('input,textarea')) return;
+  b.style.height = '';
+  if (b.offsetHeight > v.height + 1) b.style.height = v.height + 'px';
+};
+globalThis.visualViewport?.addEventListener('resize', pas); addEventListener('pageshow', pas); pas();
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); install = e; paintApp(); });
 addEventListener('appinstalled', () => { install = null; $('#app').hidden = true; });
 $('#appzet').onclick = async () => { const e = install; install = null; try { await e.prompt(); await e.userChoice; } catch {} paintApp(); };
