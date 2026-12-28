@@ -6,7 +6,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 - Teksten in de app en antwoorden aan de eigenaar zijn in het Nederlands, kort en gewoon.
 - Er is alleen `main`. Elke push zet de website live: https://philipschilt.github.io/Tinderboxd/. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
 - De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
-- De app bestaat ook als privé Claude-artifact "Tinderboxd", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
+- De app bestaat ook als privé Claude-artifact "Filmblik", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
 
 ## Niet doen
 - In de app heet alles Filmblik. Verander `tinderboxd` in het webadres, in IndexedDB en in de `Client` van Jellyfin niet zomaar: daar hangen links, opgeslagen gegevens en koppelingen aan.
