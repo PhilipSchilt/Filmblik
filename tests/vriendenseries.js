@@ -26,7 +26,7 @@ const BRAM={900000:['seen',11,2,4,4.5,1],900001:['seen',12,3,12,0,0],900002:['se
  if(PS){const maak=n=>J('tb_signup',{name:n+X,pw:'popcorn1'}),anna=maak('Anna'),bram=maak('Bram'),cas=maak('Cas');
   assert(anna.token&&bram.token,JSON.stringify(anna));J('tb_series',{token:bram.token,r:BRAM});J('tb_series',{token:cas.token,r:BRAM});
   assert.deepEqual(J('tb_friendseries',{token:anna.token}),{f:{}});assert.deepEqual(J('tb_friendseries',{token:'x'}),{error:'session'});
-  const id=J('tb_people',{token:anna.token}).people.find(x=>x.n==='Bram'+X).id;J('tb_add',{token:anna.token,id});
+  const id=J('tb_people',{token:anna.token}).people.find(x=>x.n==='Bram'+X).id;J('tb_add',{token:anna.token,id});J('tb_add',{token:bram.token,id:J('tb_people',{token:bram.token}).people.find(x=>x.n==='Anna'+X).id});
   // alleen vrienden, alleen gezien en watchlist, zonder tijd
   assert.deepEqual(J('tb_friendseries',{token:anna.token}),{f:{[id]:{900000:['seen',0,2,4,4.5,1],900001:['seen',0,3,12,0,0],900002:['seen',0,0,0,0,0],900003:['watch',0,0,0,0,0]}}});
   assert.equal(Object.keys(J('tb_friendseries',{token:bram.token}).f).length,1);assert.deepEqual(J('tb_friendseries',{token:cas.token}),{f:{}});

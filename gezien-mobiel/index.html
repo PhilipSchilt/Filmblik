@@ -88,7 +88,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 /* Vrienden: een banner van favoriete films per vriend, met de profielfoto eroverheen */
 .av{display:block;flex:none;width:60px;aspect-ratio:1;border-radius:12%;background:var(--hole) no-repeat}
 #me,#me2{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0 14px;padding:12px;border-radius:12px;background:var(--soft);text-align:left;color:var(--ink);line-height:1.35}#me[hidden],#me2[hidden]{display:none}.lb #me,.lb #me2{background:var(--vlak)}
-#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}:is(#me,#me2) .gn{display:block;color:var(--ink)}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 #friends .top .pill:first-of-type{margin-left:auto;margin-right:8px}#addbox{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:6px}#smsg:empty{display:none}
 #pals{list-style:none;margin:0;padding:0}#pals .none{color:var(--dim)}#pals .ban{position:relative;height:146px;margin-bottom:12px;border-radius:12px;overflow:hidden;background:#1c2228}
 .doek{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}.doek span{aspect-ratio:2/3;background:0 0/800% 800% no-repeat}
@@ -101,15 +101,16 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
+.maker{display:inline-grid!important;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#1d78d6;vertical-align:-2px}.maker svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#btop .maker{width:24px;height:24px;margin-left:8px}#btop .maker svg{width:16px;height:16px}#vraagt{margin-bottom:18px}#vraagt h3{margin-bottom:0}@media(max-width:480px){#vraagt li{flex-wrap:wrap;padding:10px 0}#vraagt li>div{flex:1 1 calc(100% - 60px)}#vraagt li button{flex:1 1 40%}#vraagt .nee{margin:0}}#vzmsg{margin:10px 0 0}#vzmsg:empty{display:none}
 /* Tips van en aan vrienden */
 .tipvan{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;line-height:1.25}.tipvan .av{width:34px}.card .tipvan{position:absolute;z-index:1;left:12px;top:12px;max-width:calc(100% - 24px);padding:5px 13px 5px 5px;border-radius:8px;background:#000c;color:#fff}.card .tipvan span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vonden .tipvan{margin:0 0 14px}.vonden .tipknop{margin-top:14px;padding:6px 14px}.fh .card .tipvan{border-radius:0;background:#111}
 #tips{margin-bottom:18px}#tips h3{margin:18px 0 10px}.tiprij{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}.tiprij>div{flex:none;width:104px}#tipleeg{color:var(--dim);margin:0}.tiprij button{position:relative;display:block;width:100%;aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat}.lb .tiprij button{border-radius:4px}.fh .tiprij button{border-radius:0}.tiprij small{display:block;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pal svg{overflow:visible}#pal[data-tips]{position:relative}#pal[data-tips]::after{content:attr(data-tips);position:absolute;box-sizing:border-box;left:calc(50% + 3px);top:3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d3222f;color:#fff;box-shadow:0 0 0 2px var(--bg);font-size:13px;font-weight:700;line-height:20px;text-align:center}
 #tipaan{z-index:8}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
 #tipwie{list-style:none;margin:0;padding:0}#tipwie li{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}#tipwie .av{width:44px}#tipwie li>div{flex:1;overflow-wrap:anywhere;line-height:1.3}#tipwie small{display:block;color:var(--dim);font-size:14px}#tipwie button{flex:none;min-width:84px;padding:0 14px;border-radius:8px;font-size:15px;background:var(--btn);color:var(--btnink)}#tipwie [aria-pressed=true]{background:var(--soft);color:var(--ink)}.fh #tipwie button{border-radius:6px;font-weight:600}.lb #tipwie button{border-radius:4px;font-weight:600}#tipmsg:empty{display:none}#tipmsg{margin:12px 0 0}
-#people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}#folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk .av{width:44px}#folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
+#people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}.folk{list-style:none;margin:0;padding:0}.folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}.folk .av{width:44px}.folk b{font-weight:inherit;color:inherit}.folk .nee{margin-left:-4px}.folk button:disabled{background:none;color:var(--dim);opacity:1}.folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}.folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb .folk button{border-radius:4px;font-weight:600}.folk .is,.folk .nee{background:var(--soft);color:var(--ink)}.folk li small{display:block;color:var(--dim);font-size:14px}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
-label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
+label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}label.f .at{position:relative;margin:0}.at::before{content:"@";position:absolute;left:14px;top:0;line-height:46px;color:var(--dim)}.at input[type=text]{padding-left:34px}#jgm{margin:-6px 0 12px}#jgm:empty{display:none}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
 .incl .acc,.test .acc{display:none!important}#account button:not(.pill){width:100%;margin-bottom:8px}
 #lbask,#forgot,#reset{z-index:7}:is(#lbask,#forgot,#reset)>div>button{width:100%}#hulp{margin-bottom:18px}#hulp ul{list-style:none;margin:0;padding:0}#hulp li{padding:10px 0;border-top:1px solid var(--line)}#hulp li:first-child{border-top:0;padding-top:0}#hulp li p{margin:0 0 8px}#hulp li div{display:flex;gap:8px}#hulp li button{flex:1}#hulp input{margin-top:8px}.mylb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}.mylb button{color:var(--link);flex:none;width:auto!important;margin:0!important}.mylb a,#info li a{overflow-wrap:anywhere}
@@ -227,7 +228,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .pill{border:1px solid var(--edge);border-radius:6px;font-weight:600}.fh .pill:active{background:var(--on);border-color:var(--on)}
 .fh :is(#filter,#sfilter).on,.fh :is(#rmode,#srmode)[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#111}
 .fh #testbar .pill{border-color:#fff}
-.fh :is(.main,.alt,.two button,.kastje,.tools select,input,#folk button,.stap button,.ver select,.looks button,#rate .heart){border-radius:6px}.fh :is(.main,.alt,.two button,.kastje){font-weight:600}.fh .main{background:var(--red);color:#111!important}.fh .alt{border:1px solid var(--edge)}
+.fh :is(.main,.alt,.two button,.kastje,.tools select,input,.folk button,.stap button,.ver select,.looks button,#rate .heart){border-radius:6px}.fh :is(.main,.alt,.two button,.kastje){font-weight:600}.fh .main{background:var(--red);color:#111!important}.fh .alt{border:1px solid var(--edge)}
 .fh :is(.chips button,.tags span){border-radius:6px}.fh .chips [aria-pressed=true]{font-weight:600}
 .fh .tabs button{font-weight:600}.fh .tabs [aria-pressed=true]{border-bottom-width:3px}
 .fh :is(#me,#me2,#pals .ban,#lib #info,#sinfo,.grid button,.av,#rwhat .pic,#swhat .pic,#rlist .pic,#slist .pic,#srows .pic,.srows .pic){border-radius:0}.fh .faces button{border-radius:0}.fh .edit i{color:#111}
@@ -321,7 +322,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <h2 id="jh">Maak je profiel</h2>
  <p id="jwhy"></p>
  <form id="jform">
-  <label class="f"><span>Voornaam</span><input id="jn" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Voornaam</span><input id="jn" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Gebruikersnaam</span><span class="at"><input id="jg" type="text" maxlength="21" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="jgm"></span></label>
+  <p id="jgm" class="small" role="status"></p>
   <label class="f"><span>Wachtwoord, minstens 6 tekens</span><input id="jp" type="password" autocomplete="new-password" required></label>
   <label class="tick"><input id="js" type="checkbox"> Laat zien wat ik typ</label>
   <p id="jmsg" role="status"></p>
@@ -329,7 +332,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </form>
  <button id="jin" class="alt">Ik heb al een profiel: inloggen</button>
  <button id="jno">Nu niet</button>
- <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films en series, met sterren en hartjes, en wie je vrienden zijn. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus een nieuw wachtwoord krijg je niet meteen.</p>
+ <p class="small">Andere gebruikers zien je voornaam en gebruikersnaam en kunnen je een vriendschapsverzoek sturen. Zeg je ja, dan zien jullie elkaars films en series, met sterren en hartjes, en elkaars vrienden. Alleen de maker van Tinderboxd kan zonder verzoek vrienden met je worden. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus een nieuw wachtwoord krijg je niet meteen.</p>
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
  <h2><span id="milen"></span> films gezien</h2>
@@ -353,7 +356,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <h2 id="vh">Wachtwoord vergeten</h2>
  <form id="vform">
   <p>Ben je ergens nog ingelogd? Kies daar een nieuw wachtwoord onder Instellingen. Lukt dat niet, vraag dan hier een link aan.</p>
-  <label class="f"><span>Je naam op Tinderboxd</span><input id="vn" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Je gebruikersnaam</span><input id="vn" type="text" maxlength="25" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <button class="main">Vraag een link aan</button>
  </form>
  <p id="vmsg" role="status"></p>
@@ -442,6 +445,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <input id="mylink" type="text" readonly aria-label="Jouw link" hidden>
  </div>
  <p id="smsg" role="status"></p>
+ <div id="vraagt" class="acc" hidden><h3>Vriendschapsverzoeken</h3><p id="vzmsg" role="status"></p><ul class="folk"></ul></div>
  <div id="hulp" class="acc" hidden><h3>Wachtwoord vergeten</h3><p id="hmsg" role="status"></p><ul></ul></div>
  <button id="me"></button>
  <button id="gopen" class="kastje" hidden><svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;fill:none;stroke:var(--on);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M12 6v7M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/></svg><span>Samen kijken</span></button>
@@ -451,10 +455,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
  <div class="top"><h2 id="okop">Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
- <p id="owat"></p>
- <input id="oq" type="search" placeholder="Zoek op naam" aria-label="Zoek op naam" autocomplete="off" spellcheck="false">
+ <p id="ouitleg"></p>
+ <input id="oq" type="search" placeholder="Zoek op naam of @gebruikersnaam" aria-label="Zoek op naam of gebruikersnaam" autocapitalize="none" autocomplete="off" spellcheck="false">
  <p id="omsg" role="status"></p>
- <ul id="folk"></ul>
+ <ul id="folk" class="folk"></ul>
 </div></section>
 <section id="buddy" class="sheet page" hidden aria-label="Films en series van je vriend"><div>
  <div class="top" id="btop"><span></span><h2></h2><button id="bclose" class="pill">Terug</button></div>
@@ -501,7 +505,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <label class="f"><span>Gebruikersnaam</span><input id="jf-n" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
    <label class="f"><span>Wachtwoord</span><input id="jf-p" type="password" autocomplete="off"></label>
    <button class="alt">Koppel Jellyfin</button>
-   <p class="small" style="margin-top:6px">Je wachtwoord gaat alleen naar je eigen server en wordt niet bewaard. Het adres en de toegang blijven op dit toestel. Vrienden zien er niets van.</p></form>
+   <p class="small" style="margin-top:6px">Je wachtwoord gaat alleen naar je eigen server en wordt niet bewaard. Het adres, je naam en de toegang staan versleuteld op dit toestel. Ze gaan niet naar je account en vrienden zien ze niet.</p></form>
   <div id="jf-out" hidden><p id="jf-stand"></p><button id="jf-nu" class="alt">Ververs de lijst</button><button id="jf-weg" class="alt">Ontkoppel Jellyfin</button></div>
   <p id="jf-msg" role="status"></p></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
@@ -513,13 +517,13 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="acc"><h3 id="ah">Account</h3>
  <form id="ain">
   <p id="awhy"></p>
-  <label class="f"><span>Voornaam</span><input id="an" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Gebruikersnaam</span><input id="an" type="text" maxlength="25" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f"><span>Wachtwoord</span><input id="ap" type="password" autocomplete="current-password" required></label>
   <button class="main">Inloggen</button>
   <button id="vergeet" type="button">Wachtwoord vergeten?</button>
   <button id="anew" type="button" class="alt">Nieuw account maken</button>
   <p id="amsg" role="status"></p>
-  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films en series, met sterren en hartjes, en wie je vrienden zijn. We vragen geen e-mailadres.</p>
+  <p class="small">Had je al een account voordat er gebruikersnamen waren? Dan werkt je voornaam van toen ook. We vragen geen e-mailadres.</p>
  </form>
  <div id="aout" hidden>
   <button id="me2"></button>
@@ -527,6 +531,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <div class="mylb"></div>
   <button id="alogout" class="main">Uitloggen</button>
   <p id="aomsg" role="status"></p>
+  <h3>Gebruikersnaam wijzigen</h3>
+  <p>Hiermee vinden anderen je, en hiermee log je in.</p>
+  <form id="agn"><label class="f"><span>Nieuwe gebruikersnaam</span><span class="at"><input id="agi" type="text" maxlength="21" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></span></label>
+  <button class="alt">Gebruikersnaam wijzigen</button><p id="agmsg" role="status"></p></form>
   <h3>Wachtwoord wijzigen</h3>
   <p>Je oude wachtwoord heb je hier niet voor nodig.</p>
   <form id="apw"><input id="apu" autocomplete="username" hidden><label class="f"><span>Nieuw wachtwoord</span><input id="apn" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -703,7 +711,7 @@ const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { i
 // Alleen series hebben seizoenen (f.s). Nummers van films en series overlappen.
 const waar = (f) => { const r = W?.[f.s ? 's' : 'f'][f.id] || [[]]; return W && opJf(f) ? [[W.n, ...r[0]], r[1]] : r; };
 // Je eigen Jellyfin is een extra dienst achter die uit waar.json, met 'jf' als nummer. J = null: niet gekoppeld.
-// J: u adres, k toegangssleutel, i toestelnummer, n naam, f en s nummers van films en series, t laatst opgehaald, x toegang verlopen.
+// J: c versleuteld adres, naam en toegang (jfSlot), i toestelnummer, f en s nummers van films en series, t laatst opgehaald, x toegang verlopen.
 let J, jfF, jfS;
 const zetJf = () => { if (W) W.d = [...W.d.slice(0, W.n), ...(J ? [['jf', 'Jellyfin', 1]] : [])]; };
 function leesJf() { J = globalThis.claude?.use ? null : store('gezien-jellyfin'); jfF = new Set(J?.f); jfS = new Set(J?.s); zetJf(); }
@@ -1030,20 +1038,46 @@ function mijnDiensten() {
   const load = loadWaar(); paint(); if (!W) load.then(() => paint());
 }
 // ---------- Je eigen Jellyfin ----------
-// Rechtstreeks van de browser naar de server; er zit niets tussen. Alleen de toegangssleutel wordt bewaard, niet het wachtwoord.
+// Rechtstreeks van de browser naar de server; er zit niets tussen. Het wachtwoord wordt niet bewaard.
+// Adres (u), naam (n), gebruikersnummer (g) en toegangssleutel (k) staan versleuteld in gezien-jellyfin. De sleutel daarvan ligt apart, in IndexedDB, en is door de browser niet uit te lezen.
+const jfKluis = (doe) => new Promise((ok, nee) => {
+  const o = indexedDB.open('tinderboxd', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('sleutel');
+  o.onerror = () => nee(o.error);
+  o.onsuccess = () => {
+    const db = o.result, t = db.transaction('sleutel', 'readwrite'), klaar = (f, x) => { db.close(); f(x); };
+    let uit; doe(t.objectStore('sleutel'), (x) => (uit = x));
+    t.oncomplete = () => klaar(ok, uit); t.onabort = () => klaar(nee, t.error);
+  };
+});
+const jfWis = () => jfKluis((k) => k.delete('jf')).catch(() => {});
+async function jfSlot({ u, n, g, k }) {
+  const nieuw = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  // Ligt er al een sleutel (ook net gemaakt in een ander tabblad), dan blijft die.
+  const sleutel = await jfKluis((kast, geef) => { const v = kast.get('jf'); v.onsuccess = () => { if (!v.result) kast.put(nieuw, 'jf'); geef(v.result || nieuw); }; });
+  const iv = crypto.getRandomValues(new Uint8Array(12)), d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, sleutel, new TextEncoder().encode(JSON.stringify({ u, n, g, k })));
+  return btoa(String.fromCharCode(...iv, ...new Uint8Array(d)));
+}
+async function jfOpen(j) {
+  if (!j.c) return j; // van voor de versleuteling
+  try {
+    const b = Uint8Array.from(atob(j.c), (x) => x.charCodeAt(0)), sleutel = await jfKluis((kast, geef) => { const v = kast.get('jf'); v.onsuccess = () => geef(v.result); });
+    return { ...j, ...JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, sleutel, b.slice(12)))) };
+  } catch { throw Object.assign(Error('Je toegang is niet meer te lezen.'), { toegang: true, kwijt: true }); }
+}
 function jfAdres(t) {
   t = t.trim();
   let u;
   try { u = new URL(/^[a-z]+:\/\//i.test(t) ? t : 'https://' + t); } catch { throw Error('Dit adres klopt niet.'); }
   if (!/^https?:$/.test(u.protocol) || /[\s%]/.test(u.hostname)) throw Error('Dit adres klopt niet.');
-  if (u.protocol === 'http:' && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) throw Error('Dit adres begint met http://. Je browser laat dat niet toe vanaf deze website. Gebruik een adres met https://.');
+  if (u.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) throw Error('Dit adres begint met http://. Dan gaat je wachtwoord onbeveiligd over het internet. Gebruik een adres met https://.');
   return u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '');
 }
 async function jfVraag(j, pad, body) {
   const kop = { Client: 'Tinderboxd', Device: 'Browser', DeviceId: j.i, Version: '1', ...(j.k && { Token: j.k }) };
   let r;
   try {
-    r = await fetch(j.u + pad, { method: body ? 'POST' : 'GET', credentials: 'omit', signal: AbortSignal.timeout(60000), body: body && JSON.stringify(body),
+    r = await fetch(j.u + pad, { method: body ? 'POST' : 'GET', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(60000), body: body && JSON.stringify(body),
       headers: { Authorization: 'MediaBrowser ' + Object.entries(kop).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body && { 'Content-Type': 'application/json' }) } });
   } catch { throw Error('Je server is niet te bereiken. Controleer het adres en of hij aanstaat. Lukt het in je browser wel, dan houdt de server andere websites tegen (CORS).'); }
   if (r.status === 401) throw Object.assign(Error('Je naam of wachtwoord klopt niet.'), { toegang: true });
@@ -1068,25 +1102,39 @@ async function jfLijst(j) {
 function bewaarJf(j) { store('gezien-jellyfin', j); leesJf(); }
 // Haalt de lijst opnieuw op. Is er intussen ontkoppeld of opnieuw gekoppeld, dan telt het antwoord niet meer.
 async function verversJf() {
-  const j = J, zelfde = () => !test && J?.k === j.k;
-  try { const l = await jfLijst(j); if (zelfde()) bewaarJf({ ...J, ...l }); }
+  // Ook in een ander tabblad kan zijn ontkoppeld.
+  const j = J, zelfde = () => { const nu = !test && J && store('gezien-jellyfin'); return !!nu && nu.c === j.c && nu.k === j.k; };
+  try { const l = await jfLijst(await jfOpen(j)); if (zelfde()) bewaarJf({ ...J, ...l }); }
   catch (e) {
     if (e.toegang) { if (zelfde()) bewaarJf({ ...J, x: 1 }); throw Error('Je toegang is verlopen. Log opnieuw in.'); }
     throw e;
   }
 }
+// Trekt de toegang in op de server. Geeft terug of dat is gelukt; een sleutel die al niet meer werkte, telt ook.
+const jfUit = (j) => jfOpen(j).then((o) => jfVraag(o, '/Sessions/Logout', {})).then(() => true, (e) => !!e.toegang && !e.kwijt);
 // Bij het openen, hooguit eens per zes uur en zonder iets te melden: lukt het niet, dan blijft de vorige lijst staan.
-const jfVanzelf = () => { if (J && !J.x && !test && Date.now() - J.t > DAY / 4) verversJf().catch(() => {}); };
-function toonJf(msg = '') {
-  const in_ = !J || J.x;
-  $('#jf-form').hidden = !in_; $('#jf-out').hidden = !J; $('#jf-nu').hidden = !!in_; $('#jf-msg').textContent = msg;
-  if (!J) return;
-  const nf = films.filter(opJf).length, tijd = new Date(J.t).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  if (J.x) { $('#jf-url').value = J.u; $('#jf-n').value = J.n; }
-  $('#jf-stand').textContent = (J.x ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld met ${J.u.replace(/^https?:\/\//, '')}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
-  // Series laden pas als je ze nodig hebt; hier alleen om te tellen.
-  const j = J;
-  if (J.s.length) fetch('series.json' + vers()).then((r) => r.json()).then((l) => { if (J === j) { const n = l.filter(opJf).length; $('#jf-stand').append(` Ook ${n} ${n === 1 ? 'serie' : 'series'}.`); } }).catch(() => {});
+async function jfVanzelf() {
+  if (!J || test) return;
+  try {
+    // Een koppeling van voor de versleuteling alsnog versleutelen.
+    if (!J.c) { const j = J, c = await jfSlot(j); if (J === j && !test && store('gezien-jellyfin')?.k === j.k) bewaarJf({ i: j.i, f: j.f, s: j.s, t: j.t, x: j.x, c }); }
+    if (J && !J.x && !test && Date.now() - J.t > DAY / 4) await verversJf();
+  } catch {}
+}
+let jfToon = 0;
+async function toonJf(msg = '') {
+  const nr = ++jfToon, j = J, in_ = !j || j.x;
+  $('#jf-form').hidden = !in_; $('#jf-out').hidden = !j; $('#jf-nu').hidden = !!in_;
+  if (!msg) $('#jf-p').value = $('#jf-msg').textContent = '';
+  if (j) {
+    const o = await jfOpen(j).catch(() => ({})); if (nr !== jfToon) return;
+    const nf = films.filter(opJf).length, tijd = new Date(j.t).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    if (in_) { $('#jf-url').value ||= o.u || ''; $('#jf-n').value ||= o.n || ''; }
+    $('#jf-stand').textContent = (in_ ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld${o.u ? ` met ${o.u.replace(/^https?:\/\//, '')}` : ''}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
+    // Series laden pas als je ze nodig hebt; hier alleen om te tellen.
+    if (j.s.length) fetch('series.json' + vers()).then((r) => r.json()).then((l) => { if (nr === jfToon) { const n = l.filter(opJf).length; $('#jf-stand').append(` Ook ${n} ${n === 1 ? 'serie' : 'series'}.`); } }).catch(() => {});
+  }
+  $('#jf-msg').textContent = msg;
 }
 const jfBezig = async (knop, werk) => {
   if (knop.disabled) return;
@@ -1100,16 +1148,21 @@ $('#jf-form').onsubmit = (e) => {
     const j = { u: jfAdres($('#jf-url').value), i: J?.i || newId(), n: $('#jf-n').value.trim() }, w = $('#jf-p').value, o = await jfJson(j, '/Users/AuthenticateByName', { Username: j.n, Pw: w });
     if (!o?.AccessToken || !o.User?.Id) throw Error('Op dit adres staat geen Jellyfin.');
     j.k = o.AccessToken; j.g = o.User.Id;
-    const l = await jfLijst(j);
+    // Gaat het hierna mis, dan blijft er geen toegang openstaan die niemand meer kent.
+    let l, c;
+    try { l = await jfLijst(j); c = await jfSlot(j).catch(() => { throw Error('Je browser kan de toegang niet veilig bewaren. Zit je in een privévenster, probeer het dan in een gewoon venster.'); }); }
+    catch (e) { await jfUit(j); throw e; }
     if (!J) { mijn.add('jf'); store('gezien-diensten', [...mijn]); }
-    bewaarJf({ ...j, ...l }); $('#jf-form').reset();
+    bewaarJf({ i: j.i, c, ...l }); $('#jf-form').reset();
   });
 };
 $('#jf-nu').onclick = () => jfBezig($('#jf-nu'), verversJf);
 $('#jf-weg').onclick = () => {
-  jfVraag(J, '/Sessions/Logout', {}).catch(() => {});
+  const j = J;
   try { localStorage.removeItem('gezien-jellyfin'); } catch {}
   mijn.delete('jf'); store('gezien-diensten', [...mijn]); leesJf(); $('#jf-form').reset(); anders(); mijnDiensten(); toonJf('Jellyfin is ontkoppeld.');
+  // Pas daarna de sleutel weg: die is nodig om de toegang op de server in te trekken. Is er intussen opnieuw gekoppeld, dan blijft hij.
+  jfUit(j).then((ok) => { if (J) return; jfWis(); if (!ok) toonJf('Jellyfin is ontkoppeld op dit toestel, maar je server was niet te bereiken. Verwijder daar zelf nog het apparaat Tinderboxd, bij Dashboard > Apparaten.'); });
 };
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
@@ -1466,6 +1519,8 @@ const keepCode = (c) => { code = c; try { if (c) localStorage.setItem('gezien-ui
 if (globalThis.claude?.use) document.body.classList.add('incl');
 const nosync = () => { $('#nosync').hidden = !!A || !!test || !Object.keys(S.d).length; };
 const keepA = () => { nosync(); zetTips(); try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
+// Twee vrienden met dezelfde voornaam: zet de gebruikersnaam erbij, zodat je ze overal uit elkaar houdt.
+const uitElkaar = (l) => l.map((p) => (p.gn && l.some((q) => q !== p && norm(q.n) === norm(p.n)) ? { ...p, n: `${p.n} (@${p.gn})` } : p));
 async function rpc(fn, args) {
   const body = JSON.stringify(args);
   const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000, signal: AbortSignal.timeout?.(25000) });
@@ -1518,14 +1573,14 @@ async function pull() {
     const r = await rpc('load', { token, rev });
     if (A?.token === token && r && !r.error) {
       const was = JSON.stringify([A.f, A.av]);
-      A = { ...A, name: r.name, invite: r.invite, lbn: r.lbn, av: r.av, f: r.friends }; keepA();
+      A = { ...A, name: r.name, gn: r.gn, invite: r.invite, lbn: r.lbn, av: r.av, f: uitElkaar(r.friends) }; keepA();
       if (r.d) {
         rev = r.rev; ackedZ = r.z || ''; [acked, ackedR] = [r.d, r.r || {}].map((o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, x[1]])));
         gotLb(r.lb); gotMain(r); gotV(r.v);
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
       } else if (dirty) push();
-      stuurDiensten(); loadTips(); loadVragen();
+      stuurDiensten(); loadTips(); loadVragen(); loadVerzoeken();
       // Wie al een profielfoto had gekozen zonder account, neemt die mee.
       if (!A.av && V.av && !test) await saveFace(V.av).catch(() => {});
       if (JSON.stringify([A.f, A.av]) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
@@ -1537,15 +1592,16 @@ addEventListener('online', sync);
 addEventListener('storage', (e) => {
   if (e.storageArea !== localStorage) return;
   if (!globalThis.claude?.use && (e.key === null || e.key === 'gezien-account')) { let t = null; try { t = store.raw('gezien-account')?.token; } catch {} if ((t || null) !== (A?.token || null)) return location.reload(); }
+  if (!test && e.key === 'gezien-jellyfin') { leesJf(); if (!$('#account').hidden) { mijnDiensten(); toonJf(); } }
   if (test || !e.newValue) return;
   try { if (e.key === KEY) merge(JSON.parse(e.newValue)); else if (e.key === 'gezien-lb') gotLb(JSON.parse(e.newValue)); } catch {}
 });
 // Een nieuwe tip geeft ook een badge als de app gewoon open blijft staan.
-setInterval(() => { if (A && !test && !document.hidden && $('#friends').hidden) loadTips(); }, 15000);
+setInterval(() => { if (A && !test && !document.hidden && $('#friends').hidden) { loadTips(); loadVerzoeken(); } }, 15000);
 // Wie naar zijn vrienden kijkt, ziet hun nieuwe films vanzelf verschijnen.
 setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) { sync(); if (!$('#buddy').hidden && B.kind === 'series') loadPalSeries().then(() => buddySeries()); else if (!$('#samen').hidden && G.kind === 'series') samen(); } }, 20000);
-const ERR = { reset: 'Deze link werkt niet meer. Hij is gebruikt of verlopen. Vraag een nieuwe aan.', nobody: 'Er is geen account met deze naam. Controleer hoe je hem schreef.', beheer: 'Dit kan alleen de beheerder.', friend: 'Jullie zijn geen vrienden meer.', tips: 'Je hebt veel tips gegeven. Probeer het later nog eens.', gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
-const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
+const ERR = { verzoeken: 'Je hebt veel verzoeken gestuurd. Probeer het later nog eens.', verzoekweg: 'Dit verzoek is er niet meer.', reset: 'Deze link werkt niet meer. Hij is gebruikt of verlopen. Vraag een nieuwe aan.', nobody: 'Er is geen account met deze gebruikersnaam. Controleer hoe je hem schreef.', beheer: 'Dit kan alleen de beheerder.', friend: 'Jullie zijn geen vrienden meer.', tips: 'Je hebt veel tips gegeven. Probeer het later nog eens.', gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Vul een voornaam van 2 tot 24 tekens in.', gn: 'Een gebruikersnaam heeft 2 tot 20 tekens: kleine letters, cijfers en _.', gnbusy: 'Je hebt je gebruikersnaam vandaag al vaak gewijzigd. Probeer het morgen opnieuw.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze gebruikersnaam is al bezet.', wrong: 'Deze gebruikersnaam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
+const why = (o) => (ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.') + (o?.tip ? ` @${o.tip} is nog vrij.` : '');
 // ---------- Letterboxd-naam bij je account ----------
 // Neemt 'naam', '@naam' en een link naar het profiel aan.
 const lbName = (t) => { const v = (t || '').trim().replace(/^.*letterboxd\.com\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0].toLowerCase(); return /^[a-z0-9_]{2,30}$/.test(v) ? v : ''; };
@@ -1620,9 +1676,26 @@ function openJoin() {
   if ($('#join').hidden) { $('#join').hidden = false; $('#join').scrollTop = 0; $('#jn').focus({ preventScroll: true }); }
 }
 $('#jno').onclick = () => { skipped(true); $('#join').hidden = true; };
-$('#jin').onclick = () => { openAcc(true); $('#an').value = $('#jn').value; };
+$('#jin').onclick = () => { openAcc(true); $('#an').value = $('#jg').value || $('#jn').value; };
+// Bij je voornaam hoort een voorstel voor een vrije gebruikersnaam, tot je er zelf een typt. Wat je zelf typt, wordt meteen nagekeken.
+let gnEigen = false, gnTik = 0, gnTimer = 0;
+const gnNet = (t) => t.trim().toLowerCase().replace(/^@+/, '');
+function gnKijk() {
+  const me = ++gnTik, g = gnNet($('#jg').value), n = $('#jn').value.trim(), say = (t) => ($('#jgm').textContent = t);
+  clearTimeout(gnTimer);
+  if (gnEigen ? !g : n.length < 2) { if (!gnEigen) $('#jg').value = ''; return say(''); }
+  gnTimer = setTimeout(async () => {
+    let r; try { r = await rpc('handle', gnEigen ? { gn: g } : { name: n }); } catch {}
+    if (me !== gnTik || !r) return;
+    if (r.error) return say(why(r));
+    if (!gnEigen) $('#jg').value = r.gn;
+    say(`@${r.gn} is vrij. Hiermee log je in en vinden vrienden je.`);
+  }, 350);
+}
+$('#jn').oninput = () => { if (!gnEigen) gnKijk(); };
+$('#jg').oninput = () => { gnEigen = !!$('#jg').value.trim(); gnKijk(); };
 $('#js').onchange = (e) => { $('#jp').type = e.target.checked ? 'text' : 'password'; };
-$('#jform').onsubmit = (e) => { e.preventDefault(); enter('signup', true); };
+$('#jform').onsubmit = (e) => { e.preventDefault(); enter('join', true); };
 $('#nosync button').onclick = () => openAcc(true);
 function openAcc(login) {
   login = login === true;
@@ -1631,11 +1704,11 @@ function openAcc(login) {
   $('#account').classList.toggle('page', !login); $('#aclose').textContent = login ? 'Terug' : 'Sluiten';
   $('#look').hidden = $('#invoer').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
-  for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
-  $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
+  for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg', '#agmsg']) $(x).textContent = '';
+  $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.gn || A?.name || ''; $('#agi').value = ''; $('#agi').placeholder = A?.gn || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
   myLb(); meCards(); mijnDiensten(); toonJf(); paintApp(); $('#umsg').textContent = '';
-  if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
+  if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.gn ? '@' + A.gn : A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
 // ---------- Als app op je telefoon ----------
@@ -1758,12 +1831,12 @@ async function enter(fn, join) {
   if (!form.reportValidity()) return;
   bs.forEach((b) => (b.disabled = true)); say('Even geduld…');
   try {
-    const r = await rpc(fn, { name: name.value, pw: pw.value });
+    const r = await rpc(fn, { name: name.value, pw: pw.value, ...(join && gnEigen && { gn: gnNet($('#jg').value) }) });
     if (!r?.token) return say(why(r));
     A = { ...r, f: [] }; keepA(); online(); note('');
     await sync();
     const c = code;
-    $('#aclose').click(); $('#join').hidden = true; name.value = pw.value = ''; say('');
+    $('#aclose').click(); $('#join').hidden = true; name.value = pw.value = $('#jg').value = $('#jgm').textContent = ''; gnEigen = false; gnTik++; say('');
     if (c) await befriend(c);
     else if (!$('#friends').hidden) friends();
     else if (!join && $('#list').hidden && (Object.keys(S.d).length || L.t)) openList('films');
@@ -1772,7 +1845,7 @@ async function enter(fn, join) {
   finally { bs.forEach((b) => (b.disabled = false)); }
 }
 $('#ain').onsubmit = (e) => { e.preventDefault(); enter('login'); };
-$('#anew').onclick = () => enter('signup');
+$('#anew').onclick = () => { $('#account').hidden = true; openJoin(); };
 // Na uitloggen is het toestel leeg, zodat een volgende gebruiker niet jouw lijst krijgt. Daarom eerst zeker weten dat alles online staat.
 $('#alogout').onclick = async (e) => {
   const b = e.currentTarget, say = (t) => ($('#aomsg').textContent = t);
@@ -1784,7 +1857,7 @@ $('#alogout').onclick = async (e) => {
     if (dienstT()) await syncDiensten();
     await rpc('logout', { token: A.token });
     // Ook de toegang tot je eigen Jellyfin gaat weg. Is die server er even niet, dan houdt dat het uitloggen niet tegen.
-    if (J) await Promise.race([jfVraag(J, '/Sessions/Logout', {}).catch(() => {}), new Promise((k) => setTimeout(k, 2000))]);
+    if (J) { await Promise.race([jfUit(J), new Promise((k) => setTimeout(k, 2000))]); jfWis(); }
     for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-diensten', 'gezien-diensten-t', 'gezien-alleen', 'gezien-jellyfin', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
@@ -1798,6 +1871,16 @@ $('#apw').onsubmit = async (e) => {
   try {
     const r = await rpc('password', { token: A.token, pw: $('#apn').value });
     if (r?.ok) { $('#apn').value = ''; say('Je wachtwoord is gewijzigd. Op je andere toestellen blijf je ingelogd.'); } else say(why(r));
+  } catch { say(why()); }
+  b.disabled = false;
+};
+$('#agn').onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $('#agn button'), say = (t) => ($('#agmsg').textContent = t);
+  b.disabled = true; say('');
+  try {
+    const r = await rpc('username', { token: A.token, gn: gnNet($('#agi').value) });
+    if (r?.gn) { A = { ...A, gn: r.gn }; keepA(); openAcc(); $('#agmsg').textContent = `Je bent nu @${r.gn}. Log voortaan in met deze naam.`; $('#agmsg').scrollIntoView({ block: 'center' }); $('#agi').focus({ preventScroll: true }); } else say(why(r));
   } catch { say(why()); }
   b.disabled = false;
 };
@@ -1820,9 +1903,9 @@ async function openReset(c) {
   let r; try { r = await rpc('resetname', { code: c }); } catch {}
   if (!r?.name) return note(why(r));
   // Anders komen de films op dit toestel in het account van een ander.
-  if (A && A.name !== r.name) return note(`Deze link is voor ${r.name}, maar hier is ${A.name} ingelogd. Open hem op het toestel van ${r.name}, of log eerst uit.`);
-  resetCode = c; $('#join').hidden = true; $('#ru').value = r.name; $('#rp').value = ''; $('#rp').type = 'password'; $('#rs').checked = false; $('#rmsg').textContent = '';
-  $('#rwie').textContent = `Hoi ${r.name}, kies een nieuw wachtwoord. Je films, series en vrienden blijven zoals ze waren.`;
+  if (A && (r.gn && A.gn ? A.gn !== r.gn : A.name !== r.name)) return note(`Deze link is voor ${r.name}, maar hier is ${A.name} ingelogd. Open hem op het toestel van ${r.name}, of log eerst uit.`);
+  resetCode = c; $('#join').hidden = true; $('#ru').value = r.gn || r.name; $('#rp').value = ''; $('#rp').type = 'password'; $('#rs').checked = false; $('#rmsg').textContent = '';
+  $('#rwie').textContent = `Hoi ${r.name}, kies een nieuw wachtwoord.${r.gn ? ` Je logt in als @${r.gn}.` : ''} Je films, series en vrienden blijven zoals ze waren.`;
   $('#reset').hidden = false; $('#reset').scrollTop = 0; $('#rp').focus({ preventScroll: true });
 }
 $('#rno').onclick = () => { $('#reset').hidden = true; if (asksJoin()) openJoin(); };
@@ -1846,7 +1929,7 @@ async function loadVragen() {
   const token = A?.token; if (!token || vraagVan === token) return;
   let r; try { r = await rpc('requests', { token }); } catch { return; }
   if (A?.token !== token || !r) return;
-  if (!r.beheer) { vraagVan = token; vragen = []; } else vragen = r.r || [];
+  if (!r.beheer) { vraagVan = token; vragen = []; } else vragen = (r.r || []).map((x) => (x.gn ? { ...x, n: `${x.n} (@${x.gn})` } : x));
   for (const id in resetLinks) if (!vragen.some((x) => x.id === id && x.link)) delete resetLinks[id]; // gebruikt
   paintTips(); paintVragen();
 }
@@ -1878,7 +1961,7 @@ function paintVragen() {
   }));
 }
 async function stuurReset(x, li, say) {
-  const url = resetLinks[x.id], text = `Hoi ${x.n}, met deze link kies je een nieuw wachtwoord voor Tinderboxd:`;
+  const url = resetLinks[x.id], text = `Hoi ${x.n.replace(/ \(@\w+\)$/, '')}, met deze link kies je een nieuw wachtwoord voor Tinderboxd:`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text, url }); return say('Verstuurd.'); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(`${text} ${url}`); say(`Bericht met link gekopieerd. Plak het in een gesprek met ${x.n}.`); }
   catch { let i = li.querySelector('input'); if (!i) { i = Object.assign(el('input'), { type: 'text', readOnly: true, value: url }); i.setAttribute('aria-label', 'Link'); li.append(i); } i.focus(); i.select(); say('Kopieer de link hieronder.'); }
@@ -2148,17 +2231,17 @@ async function relink() {
 }
 function friends() {
   const acc = A && !test;
-  $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
-  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst en je vrienden zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
+  $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link. Wie je link opent, is meteen je vriend. Jullie zien dan elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
+  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden en je een verzoek sturen. Pas als jij ja zegt, ziet diegene je lijst en je vrienden.' + (A.vz?.zelf ? ' Jij bent de maker, dus jij wordt zonder verzoek vrienden.' : ' Alleen de maker van Tinderboxd, met het vinkje, kan zonder verzoek vrienden met je worden.') : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
-  meCards(); paintVragen(); nearPals.disconnect();
+  meCards(); paintVragen(); paintVerzoeken(); nearPals.disconnect();
   const used = new Set();
   $('#pals').replaceChildren(...all.map(([id, p]) => {
     const li = el('li', 'ban'), doek = el('div', 'doek'), b = el('button'), t = el('span');
     doek.append(...favorites(p, used).map((i) => { const k = i % 64, x = el('span'); x.dataset.i = i; x.style.backgroundPosition = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`; nearPals.observe(x); return x; }));
-    t.append(el('b', '', p.n), el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen`));
+    t.append(naamVan({ ...p, id }), el('small', '', `${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen`));
     b.dataset.id = id; b.append(avatar(p.av, p.n), t); b.onclick = () => openBuddy(id);
     li.append(doek, b); return li;
   }));
@@ -2211,8 +2294,8 @@ let serieBij = false, serieLoad = null;
 const serieTips = () => (serieLoad ??= loadSeries().then((s) => s.flush()).catch(() => {}).then(() => { serieBij = true; serieLoad = null; paintTips(); }));
 // Het getal bij Vrienden: tips die je daar nog niet zag.
 function paintTips() {
-  const n = test || !films.length ? 0 : openTips().filter((x) => x.t > (A?.tg || 0) && (serieBij || x.s === 'f')).length, v = test || !A ? 0 : vragen.length, b = $('#pal');
-  if (n + v) { b.dataset.tips = n + v > 9 ? '9+' : n + v; b.setAttribute('aria-label', ['Vrienden', n && `${n} ${n > 1 ? 'nieuwe tips' : 'nieuwe tip'}`, v && `${v} keer wachtwoord vergeten`].filter(Boolean).join(', ')); } else { delete b.dataset.tips; b.removeAttribute('aria-label'); }
+  const n = test || !films.length ? 0 : openTips().filter((x) => x.t > (A?.tg || 0) && (serieBij || x.s === 'f')).length, v = test || !A ? 0 : vragen.length, z = test ? 0 : (A?.vz?.in || []).length, b = $('#pal');
+  if (n + v + z) { b.dataset.tips = n + v + z > 9 ? '9+' : n + v + z; b.setAttribute('aria-label', ['Vrienden', n && `${n} ${n > 1 ? 'nieuwe tips' : 'nieuwe tip'}`, z && `${z} ${z > 1 ? 'vriendschapsverzoeken' : 'vriendschapsverzoek'}`, v && `${v} keer wachtwoord vergeten`].filter(Boolean).join(', ')); } else { delete b.dataset.tips; b.removeAttribute('aria-label'); }
 }
 const namen = (l) => new Intl.ListFormat('nl').format(l.map((p) => p.n));
 // Lijstjes van nul of één element, zodat je ze zo in append kunt zetten.
@@ -2302,11 +2385,20 @@ function paintFace(e) {
 }
 function avatar(k, name) { const e = el('span', 'av'); e.dataset.k = k || ''; e.dataset.n = name || ''; loadFaces(); paintFace(e); return e; }
 const myName = () => (A && !test ? A.name : V.name), myFace = () => (A && !test ? A.av : V.av) || '';
+// Het vinkje hoort bij het account van de maker (app.account.beheer), niet bij de naam: wie zich ook zo noemt, krijgt het niet.
+const isMaker = (p) => !test && !!(p.eigen || (p.id && A?.vz?.baas?.includes(p.id)));
+function vinkje(p) {
+  if (!isMaker(p)) return [];
+  const e = el('span', 'maker'); e.title = 'Maker van Tinderboxd'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', e.title);
+  e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.200 4.200L18.500 8"/></svg>'; return [e];
+}
+function naamVan(p) { const b = el('b', '', p.n); b.append(...vinkje(p)); return b; }
 function meCards() {
   document.querySelectorAll('#me,#me2').forEach((b) => {
     const pic = el('span', 'edit'), pen = el('i'), t = el('span');
     pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
-    pic.append(avatar(myFace(), myName()), pen); t.append(el('b', '', myName() || 'Jij'), el('small', '', myFace() ? 'Andere profielfoto kiezen' : 'Kies je profielfoto'));
+    pic.append(avatar(myFace(), myName()), pen); if (A?.gn && !test) t.append(naamVan({ n: myName(), eigen: A.vz?.zelf }), el('small', 'gn', '@' + A.gn)); else t.append(el('b', '', myName() || 'Jij'));
+    t.append(el('small', '', myFace() ? 'Andere profielfoto kiezen' : 'Kies je profielfoto'));
     b.replaceChildren(pic, t); b.onclick = () => openFaces(b);
   });
 }
@@ -2340,11 +2432,11 @@ let faceBack = null;
 function openFaces(from) { faceBack = from; $('#fmsg').textContent = ''; $('#faces').hidden = false; $('#faces').scrollTop = 0; faces(); loadFaces().then(() => { if (!FACES) $('#fmsg').textContent = why(); }); $('#fdone').focus(); }
 $('#fdone').onclick = () => { $('#faces').hidden = true; meCards(); faceBack?.focus(); };
 // Zonder account en zonder naam kun je nog geen link sturen: dan staat dat deel meteen open.
-function openFriends() { closePages(); tipStand = ''; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+function openFriends() { closePages(); tipStand = ''; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg', '#vzmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); meCards(); relink(); };
 $('#send').onclick = async () => {
-  const say = (t) => ($('#smsg').textContent = t), text = `${(!test && A?.name) || V.name} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
+  const say = (t) => ($('#smsg').textContent = t), text = `${test || !A ? V.name : A.name + (A.gn ? ` (@${A.gn})` : '')} wil zien welke films jullie allebei hebben gezien. Tik op de link:`;
   if (!myLink) return;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) {
     try { await navigator.share({ text, url: myLink }); return say(A && !test ? 'Verstuurd. Zodra je vriend de link opent en is ingelogd, zijn jullie vrienden.' : 'Verstuurd. Laat je vriend een link terugsturen.'); } catch (e) { if (e.name === 'AbortError') return; }
@@ -2481,7 +2573,7 @@ function expo() {
   $('#lbinfo').textContent = L.t ? `${L.n} films ingelezen op ${new Date(L.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}, waarvan ${L.s.length} in deze app voorkomen.` : 'Lees je export in, dan sla je over wat er al op je Letterboxd staat.';
   $('#lbh').textContent = L.t ? 'Jouw Letterboxd' : 'Gebruikte je Letterboxd al?';
   document.querySelectorAll('.new').forEach((e) => (e.hidden = !!L.t));
-  $('#where').textContent = test ? 'Testmodus: niets wordt bewaard.' : A ? `Je lijst wordt bewaard bij je account ${A.name}.` : doc ? 'Je swipes worden bij je Claude-account bewaard.' : 'Je swipes worden alleen in deze browser bewaard. Importeer ze op tijd.';
+  $('#where').textContent = test ? 'Testmodus: niets wordt bewaard.' : A ? `Je lijst wordt bewaard bij je account ${A.gn ? '@' + A.gn : A.name}.` : doc ? 'Je swipes worden bij je Claude-account bewaard.' : 'Je swipes worden alleen in deze browser bewaard. Importeer ze op tijd.';
 }
 // Alles bij elkaar: eerst je swipes (nieuwste eerst), dan wat al op je Letterboxd stond.
 function mine(a) {
@@ -2562,7 +2654,6 @@ async function openPeople(v = null) {
   const id = v?.id || '', hier = () => (van?.id || '') === id;
   van = v;
   $('#okop').textContent = v ? 'Vrienden van ' + v.n : 'Vrienden zoeken';
-  $('#owat').textContent = v ? 'Tik op Vriend worden en jullie zien meteen elkaars films en series.' : 'Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films en series.';
   $('#oq').value = ''; $('#omsg').textContent = lijsten[id] ? '' : 'Even geduld…'; $('#people').hidden = false; $('#people').scrollTop = 0; $('#oclose').focus(); folk();
   let r; try { r = await (v ? rpc('friendsof', { token: A.token, id }) : rpc('people', { token: A.token })); } catch {}
   if (r?.people) lijsten[id] = r.people; else if (r?.error) delete lijsten[id];
@@ -2570,27 +2661,64 @@ async function openPeople(v = null) {
   $('#omsg').textContent = r?.people ? '' : why(r);
   folk();
 }
+// Wie is dit voor jou? Eén knop voor overal waar je iemand tegenkomt.
+function vriendKnop(p) {
+  const is = (A?.f || []).some((x) => x.id === p.id), vroeg = (A?.vz?.in || []).some((x) => x.id === p.id), wacht = (A?.vz?.uit || []).includes(p.id);
+  const t = is ? 'Bekijk films' : vroeg ? 'Accepteren' : wacht ? 'Verzoek verstuurd' : 'Vriend worden', b = el('button', is ? 'is' : '', t);
+  b.dataset.id = p.id; b.disabled = adding.has(p.id) || (wacht && !is && !vroeg);
+  b.setAttribute('aria-label', (is ? 'Bekijk films van ' : vroeg ? 'Accepteer het verzoek van ' : wacht ? 'Verzoek verstuurd aan ' : 'Vriend worden met ') + p.n + (p.gn ? ` (@${p.gn})` : ''));
+  b.onclick = () => (is ? openBuddy(p.id) : addFriend(p)); return b;
+}
+function folkRij(p, ...knoppen) {
+  const li = el('li'), d = el('div'), s = el('small');
+  d.append(naamVan(p)); if (p.gn) s.append('@' + p.gn); if (p.lbn) s.append(p.gn ? ' · ' : '', Object.assign(lbLink(p.lbn), { textContent: 'Letterboxd' })); if (s.firstChild) d.append(s);
+  li.append(avatar(p.av, p.n), d, ...knoppen); return li;
+}
 function folk() {
-  const mates = new Set((A?.f || []).map((p) => p.id)), q = norm($('#oq').value.trim()), lijst = lijsten[van?.id || ''], all = (lijst || []).filter((p) => norm(p.n + ' ' + (p.lbn || '')).includes(q));
-  $('#folk').replaceChildren(...all.map((p) => {
-    const li = el('li'), d = el('div', '', p.n), is = mates.has(p.id), b = el('button', is ? 'is' : '', is ? 'Bekijk films' : 'Vriend worden');
-    if (p.lbn) d.append(' ', lbLink(p.lbn));
-    b.dataset.id = p.id; b.disabled = adding.has(p.id); b.setAttribute('aria-label', is ? 'Bekijk films van ' + p.n : 'Vriend worden met ' + p.n);
-    b.onclick = () => (is ? openBuddy(p.id) : addFriend(p));
-    li.append(avatar(p.av, p.n), d, b); return li;
-  }));
-  $('#owat').hidden = !!van && !lijst?.some((p) => !mates.has(p.id));
-  $('#oq').hidden = !!van && !q && (lijst?.length || 0) < 8;
+  const lijst = lijsten[van?.id || ''], mij = new Set((A?.f || []).map((p) => p.id));
+  $('#ouitleg').textContent = (van ? '' : 'Iedereen met een account op Tinderboxd. ') + (A?.vz?.zelf ? 'Jij bent de maker: tik op Vriend worden en jullie zijn meteen vrienden.' : 'Tik op Vriend worden om een verzoek te sturen. Zegt diegene ja, dan zien jullie elkaars films en series.');
+  $('#ouitleg').hidden = !!van && !lijst?.some((p) => !mij.has(p.id));
+  const t = $('#oq').value.trim(), q = norm(t.replace(/^@/, '')), all = (lijst || []).filter((p) => norm(t[0] === '@' ? p.gn || '' : [p.n, p.gn, p.lbn].filter(Boolean).join(' ')).includes(q));
+  $('#oq').hidden = !!van && !t && (lijst?.length || 0) < 8;
+  $('#folk').replaceChildren(...all.map((p) => folkRij(p, vriendKnop(p))));
   if (lijst && !all.length) $('#folk').append(el('li', '', q ? 'Niemand gevonden met deze naam.' : van ? `${van.n} heeft verder nog geen vrienden.` : 'Er zijn nog geen andere gebruikers. Stuur je link om iemand uit te nodigen.'));
 }
 async function addFriend(p) {
   adding.add(p.id); folk();
   let r; try { r = await rpc('add', { token: A.token, id: p.id }); } catch {}
   // Een lading die al liep, kent de nieuwe vriend nog niet.
-  if (r?.name) { await syncing; await sync(); }
+  if (r?.name) { await syncing; await sync(); await loadVerzoeken(); }
   adding.delete(p.id); folk();
-  $('#omsg').textContent = r?.name ? `${r.name} is nu je vriend.` : why(r);
+  $('#omsg').textContent = !r?.name ? why(r) : r.verzoek ? `Je verzoek aan ${r.name} is verstuurd.` : `${r.name} is nu je vriend.`;
   $(`#folk [data-id="${p.id}"]`)?.focus({ preventScroll: true });
+}
+// ---------- Vriendschapsverzoeken ----------
+// A.vz: { in: [{ id, n, gn, lbn, av }], uit: [id], baas: [id], zelf }. Zie database/verzoeken.sql.
+let vzN = 0;
+async function loadVerzoeken() {
+  const token = A?.token, n = ++vzN; if (!token) return;
+  let r; try { r = await rpc('requested', { token }); } catch {}
+  if (!r?.in || n !== vzN || A?.token !== token || JSON.stringify(r) === JSON.stringify(A.vz)) return;
+  A.vz = r; keepA(); if (test) return;
+  paintTips(); if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); if (!$('#account').hidden) meCards();
+}
+function paintVerzoeken() {
+  const l = A && !test ? A.vz?.in || [] : [], box = $('#vraagt'), stand = JSON.stringify(l);
+  box.hidden = !l.length && !$('#vzmsg').textContent;
+  if (box.dataset.stand === stand) return; box.dataset.stand = stand; // niet opnieuw tekenen: dan blijft de focus staan
+  box.lastElementChild.replaceChildren(...l.map((p) => {
+    const ja = el('button', '', 'Accepteren'), nee = el('button', 'nee', 'Weigeren'), wie = p.n + (p.gn ? ` (@${p.gn})` : '');
+    ja.setAttribute('aria-label', 'Accepteer het verzoek van ' + wie); nee.setAttribute('aria-label', 'Weiger het verzoek van ' + wie);
+    const zeg = async (v) => {
+      ja.disabled = nee.disabled = true;
+      let r; try { r = await rpc('answer', { token: A.token, id: p.id, ja: v }); } catch {}
+      $('#vzmsg').textContent = !r?.name ? why(r) : v ? `${r.name} is nu je vriend. Jullie zien elkaars lijst.` : `Je hebt het verzoek van ${r.name} geweigerd. Die krijgt daar geen bericht van.`;
+      if (r?.name && v) { await syncing; await sync(); }
+      await loadVerzoeken(); ja.disabled = nee.disabled = false; $('#pclose').focus({ preventScroll: true });
+    };
+    ja.onclick = () => zeg(true); nee.onclick = () => zeg(false);
+    return folkRij(p, ja, nee);
+  }));
 }
 $('#find').onclick = () => openPeople();
 $('#oq').oninput = folk;
@@ -2658,8 +2786,8 @@ function buddy(top) {
   const by = $('#bsort'); for (const o of by.options) if (['stars', 'fav'].includes(o.value)) o.hidden = o.disabled = !p.z;
   if (by.selectedOptions[0]?.disabled) by.value = 'pop';
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
-  $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
-  { const t = el('span'); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
+  $('#btop h2').replaceChildren(p.n, ...vinkje({ ...p, id: B.id })); $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
+  { const t = el('span'); if (p.gn) t.append(`@${p.gn}${isMaker({ id: B.id }) ? ' · Maker van Tinderboxd' : ''}${p.lbn ? ' · ' : ''}`); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
   $('#bpals').hidden = !p.live; $('#bpals').textContent = 'Vrienden van ' + p.n;
   const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
   document.querySelectorAll('[data-b]').forEach((b) => {
