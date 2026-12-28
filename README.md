@@ -25,6 +25,8 @@ Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een Q
 
 Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
+Wie zijn wachtwoord kwijt is, tikt bij het inloggen op Wachtwoord vergeten. Er zijn geen e-mailadressen, dus de aanvraag komt bij de beheerder: die ziet hem bovenaan Vrienden en stuurt de persoon zelf een link (`#nieuw=`), die één keer en hooguit 24 uur werkt. Een aanvraag bewijst niet wie hem deed, dus stuur de link alleen rechtstreeks naar die persoon. Dit staat in `database/vergeten.sql` (draaien na `tips.sql`); de beheerder wijs je daarna met de hand aan (`app.account.beheer`).
+
 De vriendenlijst toont per vriend een banner met diens favoriete films: eerst hartjes, dan de hoogste sterren, aangevuld met bekende films die diegene heeft gezien. Iedereen kiest een profielfoto uit bekende filmpersonages. Die staan in `gezichten.webp` en `gezichten.json`, uit de posters gesneden door `tools/profielfotos.py`; daar voeg je ook nieuwe toe. Bij een account staat de keuze online (`database/profielfoto.sql`, draaien na `sterren.sql`), anders gaat hij mee in de vriendenlink. Wie niets kiest, krijgt een vast plaatje bij zijn naam. De beelden zijn van de filmstudio's: vervang ze of regel toestemming voordat je met de app geld verdient.
 
 Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Tests zetten `gezien-tour` in sessionStorage op 1 om hem over te slaan.
@@ -134,12 +136,13 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql en tips.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql, tips.sql en vergeten.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/vriendenseries.js   # zonder PSQL alleen vrienden via een link
     PSQL="psql -h … -U postgres" node tests/tips.js   # alleen met PSQL, want tips gaan tussen accounts
+    PSQL="psql -h … -U postgres" node tests/vergeten.js   # alleen met PSQL
     node tests/rondleiding.js
     node tests/extensie.js
 
