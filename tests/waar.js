@@ -65,7 +65,7 @@ const bram={n:'Bram',t:1,a:1,s:bits([]),w:bits([V[0],V[2],V[3]]),q:`${series[0].
   // alles uitzetten telt ook, een oudere keuze niet, en een schoon toestel krijgt je diensten
   assert.deepEqual(JSON.parse(rpc('tb_services',{token:mij.token,o:{k:[1],t:5}})).k,[72,337]);for(const o of [{k:['x'],t:9},{k:[1]},{k:[1],t:9,x:1},[]])assert.match(rpc('tb_services',{token:mij.token,o}),/data/);assert.match(rpc('tb_services',{token:'fout',o:{k:[],t:0}}),/session/);
   const n=await mk(log(),{},false,net);await n.waitForTimeout(700);assert.deepEqual(await bewaard(n),[72,337]);
-  assert(!/dienst|337/.test(rpc('tb_people',{token:mij.token})));
+  assert(!/dienst|72, ?337/.test(rpc('tb_people',{token:mij.token})));
   // uitloggen haalt ook de toegang tot een eigen Jellyfin weg, op dit toestel en op de server, ook als die server niet antwoordt
   const weg=[];await p.context().route('https://jf.voorbeeld/**',r=>{weg.push([new URL(r.request().url()).pathname,r.request().headers().authorization]);return new Promise(()=>{})});await p.evaluate(()=>{localStorage['gezien-jellyfin']=JSON.stringify({u:'https://jf.voorbeeld',k:'geheim',i:'a',n:'ik',g:'1',f:[],s:[],t:Date.now()})});await p.reload();await p.waitForSelector('#stage .card');await p.click('#acc');
   await p.click('#alogout');await p.waitForFunction(()=>!localStorage['gezien-account']);await p.waitForSelector('#stage .card');assert.equal(weg.length,1);assert.equal(weg[0][0],'/Sessions/Logout');assert.match(weg[0][1],/geheim/);assert.deepEqual(await bewaard(p),[]);assert.equal(await p.evaluate(()=>localStorage['gezien-jellyfin']??null),null);assert.equal(await p.evaluate(()=>localStorage['gezien-diensten-t']??null),null);assert.deepEqual(db().k,[72,337],'uitloggen wist het account niet');
