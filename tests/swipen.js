@@ -1,6 +1,6 @@
 // Swipen met echte aanraakbewegingen: schuin naar links blijft 'niet gezien', recht omlaag is 'weet niet' en staat in de lijst.
 // Slaat de accountvraag over; die staat in account.js.
-const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-start']=sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium,devices}=require('playwright'),fs=require('fs'),path=require('path');
 const P=path.join(__dirname,'../gezien-mobiel'),O=process.argv[2],assert=require('assert'),F=JSON.parse(fs.readFileSync(P+'/films.json'));
 const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);

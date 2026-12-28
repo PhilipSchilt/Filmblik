@@ -1,4 +1,4 @@
-# Tinderboxd
+# Filmblik (voorheen Tinderboxd)
 
 Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. Hier staan alleen de afspraken en valkuilen.
 
@@ -9,6 +9,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 - De app bestaat ook als privé Claude-artifact "Tinderboxd", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
 
 ## Niet doen
+- In de app heet alles Filmblik. Verander `tinderboxd` in het webadres, in IndexedDB en in de `Client` van Jellyfin niet zomaar: daar hangen links, opgeslagen gegevens en koppelingen aan.
 - `films.json` nooit herschikken of films eruit halen: vriendenlinks, posterbladen, `info.json` en `kast.json` gaan op volgorde. Alleen achteraan toevoegen (`tools/toevoegen.mjs`) of op dezelfde plek vervangen (`tools/vervangen.mjs`, en het paar in `VERHUISD` in `index.html` zetten).
 - `series.json` ook nooit herschikken: de posters in `s/` gaan op volgorde. Sterren van series staan apart, want TMDB-nummers van films en series overlappen.
 - Deze repository is openbaar: geen tokens, exports, swipes of andere persoonlijke gegevens. De Supabase-sleutel in `index.html` is openbaar en mag er staan.
