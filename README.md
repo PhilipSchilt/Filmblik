@@ -1,4 +1,6 @@
-# Tinderboxd
+# Filmblik
+
+Heette tot 28 december 2026 Tinderboxd. Het webadres, de repository, de opslag in de browser en de naam waarmee Jellyfin de app kent, heten nog zo.
 
 Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er zijn twee versies die niets van elkaars swipes weten.
 
@@ -28,6 +30,8 @@ Op de website kun je een account maken (voornaam, gebruikersnaam en wachtwoord).
 Wie zijn wachtwoord kwijt is, tikt bij het inloggen op Wachtwoord vergeten. Er zijn geen e-mailadressen, dus de aanvraag komt bij de beheerder: die ziet hem bovenaan Vrienden en stuurt de persoon zelf een link (`#nieuw=`), die één keer en hooguit 24 uur werkt. Een aanvraag bewijst niet wie hem deed, dus stuur de link alleen rechtstreeks naar die persoon. Dit staat in `database/vergeten.sql` (draaien na `tips.sql`); de beheerder wijs je daarna met de hand aan (`app.account.beheer`).
 
 De vriendenlijst toont per vriend een banner met diens favoriete films: eerst hartjes, dan de hoogste sterren, aangevuld met bekende films die diegene heeft gezien. Iedereen kiest een profielfoto uit bekende filmpersonages. Die staan in `gezichten.webp` en `gezichten.json`, uit de posters gesneden door `tools/profielfotos.py`; daar voeg je ook nieuwe toe. Bij een account staat de keuze online (`database/profielfoto.sql`, draaien na `sterren.sql`), anders gaat hij mee in de vriendenlink. Wie niets kiest, krijgt een vast plaatje bij zijn naam. De beelden zijn van de filmstudio's: vervang ze of regel toestemming voordat je met de app geld verdient.
+
+Bij het opstarten knippert het filmblik één keer (`#start` in `index.html`) en schuift het naar de kop. Dat gebeurt één keer per opening, niet na herladen en niet als iemand minder beweging heeft ingesteld; tikken slaat het over. Tests zetten `gezien-start` in sessionStorage op 1. Het blik zelf staat als `#blik` in `index.html` en neemt de kleur van de stijl aan.
 
 Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html`), bij elke opening tot iemand Volgende keer overslaan aanvinkt. Onder Instellingen kun je hem opnieuw bekijken. Verplaats je een knop, pas dan ook `TOUR` aan. Vrienden en Instellingen hebben elk een eigen korte uitleg (`UITLEG`), die één keer komt, bij het eerste bezoek; na opnieuw bekijken nog een keer. Tests zetten `gezien-tour` in sessionStorage op 1 en `gezien-uitleg` in localStorage op `{"friends":1,"account":1}` om alles over te slaan.
 
@@ -116,6 +120,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/balk.js
     node tests/app.js
     node tests/start.js
+    node tests/knipper.js   # het filmblik bij het opstarten
     node tests/profiel.js
     node tests/kast.js
     node tests/toetsen.js

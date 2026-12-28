@@ -23,7 +23,7 @@ const J=(fn,a)=>JSON.parse(rpc(fn,a)),X=Date.now().toString(36);
  // ---- app
  const mk=async(w,hash='')=>{const c=await b.newContext({...devices['iPhone 14'],...(OUT?{}:{deviceScaleFactor:1})});
   await c.route(/supabase\.co/,async r=>{const t=rpc(r.request().url().split('/rpc/')[1],r.request().postDataJSON());r.fulfill({status:t?200:204,contentType:'application/json',body:t})});await c.route(/fonts\.googleapis|image\.tmdb/,r=>r.abort());
-  await c.addInitScript(a=>{navigator.share=async o=>{window._s=o};sessionStorage['gezien-tour']=1;localStorage['gezien-uitleg']='{"friends":1,"account":1}';localStorage['gezien-raten']??=0;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;if(a)localStorage['gezien-account']??=JSON.stringify(a)},w&&{token:w.token,name:w.n,f:[]});
+  await c.addInitScript(a=>{navigator.share=async o=>{window._s=o};sessionStorage['gezien-start']=sessionStorage['gezien-tour']=1;localStorage['gezien-uitleg']='{"friends":1,"account":1}';localStorage['gezien-raten']??=0;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;if(a)localStorage['gezien-account']??=JSON.stringify(a)},w&&{token:w.token,name:w.n,f:[]});
   const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto(U+hash);await p.waitForSelector('#stage .card:not(.back)');return p};
  const shot=async(p,n)=>{if(OUT){await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${n}.png`})}},zegt=(p,s,t)=>p.waitForFunction(([s,t])=>document.querySelector(s).textContent.includes(t),[s,t]);
  // aanvragen vanaf het startscherm
