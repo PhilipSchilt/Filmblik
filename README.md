@@ -1,6 +1,6 @@
 # Filmblik
 
-Heette tot 28 december 2026 Tinderboxd. Het webadres, de repository, de opslag in de browser en de naam waarmee Jellyfin de app kent, heten nog zo.
+Heette tot 28 december 2026 Tinderboxd. De opslag in de browser, de `id` in `manifest.json` en de naam waarmee Jellyfin de app kent, heten nog zo.
 
 Swipe door films om te zeggen of je ze hebt gezien, en zet ze op Letterboxd. Er zijn twee versies die niets van elkaars swipes weten.
 
@@ -66,7 +66,7 @@ In de testmodus (Instellingen > Zet op Letterboxd > Testmodus) swipe je als nieu
 1. Maak de repository openbaar (bij een gratis account): Settings > General > Change repository visibility.
 2. Ga naar Settings > Pages, kies bij Source **Deploy from a branch**, dan **main** en **/ (root)**, en klik op Save.
 
-Na een paar minuten staat de app op https://philipschilt.github.io/Tinderboxd/. Elke push naar `main` werkt de website bij.
+Na een paar minuten staat de app op https://philipschilt.github.io/Filmblik/. Elke push naar `main` werkt de website bij.
 
 ## Films bijwerken
 

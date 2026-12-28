@@ -4,12 +4,12 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Werkwijze
 - Teksten in de app en antwoorden aan de eigenaar zijn in het Nederlands, kort en gewoon.
-- Er is alleen `main`. Elke push zet de website live: https://philipschilt.github.io/Tinderboxd/. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
+- Er is alleen `main`. Elke push zet de website live: https://philipschilt.github.io/Filmblik/. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
 - De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
 - De app bestaat ook als privé Claude-artifact "Filmblik", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
 
 ## Niet doen
-- In de app heet alles Filmblik. Verander `tinderboxd` in het webadres, in IndexedDB en in de `Client` van Jellyfin niet zomaar: daar hangen links, opgeslagen gegevens en koppelingen aan.
+- In de app heet alles Filmblik. Verander `tinderboxd` in IndexedDB, in de `id` van `manifest.json` en in de `Client` van Jellyfin niet: daar hangen opgeslagen gegevens, installaties en koppelingen aan. Het oude webadres `/Tinderboxd/` wordt doorgestuurd door de repository `philipschilt.github.io`; laat die staan en maak geen nieuwe repository met de naam Tinderboxd.
 - `films.json` nooit herschikken of films eruit halen: vriendenlinks, posterbladen, `info.json` en `kast.json` gaan op volgorde. Alleen achteraan toevoegen (`tools/toevoegen.mjs`) of op dezelfde plek vervangen (`tools/vervangen.mjs`, en het paar in `VERHUISD` in `index.html` zetten).
 - `series.json` ook nooit herschikken: de posters in `s/` gaan op volgorde. Sterren van series staan apart, want TMDB-nummers van films en series overlappen.
 - Deze repository is openbaar: geen tokens, exports, swipes of andere persoonlijke gegevens. De Supabase-sleutel in `index.html` is openbaar en mag er staan.
