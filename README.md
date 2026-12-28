@@ -31,6 +31,8 @@ Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html
 
 Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.js`): kies een of meer vrienden en zie welke films of series jullie allemaal op de watchlist hebben, en daaronder wat sommigen willen zien en niemand van jullie nog heeft gezien.
 
+Wie een account heeft, kan een vriend een film of serie tippen, met de knop onder Je vrienden bij de informatie (`openTip` in `index.html`, voor films en series dezelfde). De tip komt bij die vriend snel langs bij het swipen, met de naam erbij en steeds twee andere titels ertussen, ook als hij die eerder op niet gezien zette. Wat nog open staat, staat ook bovenaan Vrienden onder Tips voor jou; nieuwe tips geven een getal op die knop. Wat een vriend al zag of wil zien, kun je niet tippen. Tips staan in `database/tips.sql` (draaien na `diensten.sql`) en verdwijnen als je geen vrienden meer bent. Zonder account en in Claude zijn er geen tips.
+
 Onderin staat een balk met Films, Series, Vrienden, Videotheek en Instellingen; bovenin alleen de ratingmodus en het filter. Films en Series zijn allebei het swipen, met dezelfde indeling. In de Videotheek staan je eigen lijsten, op een tabblad Films en een tabblad Series (`openList` en `soort` in `index.html`); hij opent bij wat je het laatst bekeek. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in de Videotheek gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Filmhuis-stijl (standaard), Letterboxd-stijl of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb` en `.fh`. De Filmhuis-stijl haalt scherpe posters en filmbeelden rechtstreeks van image.tmdb.org; welke dat zijn staat in `beeld.json` (`tools/beeld.mjs`, op volgorde van `films.json` en `series.json`). Laden ze niet, dan zie je de posterbladen.
 
 Bij elke film en serie staat onder Waar te kijken bij welke streamingdiensten hij in Nederland staat, en anders waar je hem kunt huren of kopen. Onder Instellingen kies je je eigen diensten; die gelden voor films en series samen. Bij een account staan ze online (`database/diensten.sql`, draaien na `vriendenseries.sql`) en gelden ze op al je toestellen; de nieuwste keuze wint en vrienden zien ze niet. De knop Alleen op mijn diensten (`waarKnop` in `index.html`) staat in het filter, bij je watchlist en bij Samen kijken, en blijft op dit toestel staan zoals je hem zet. De gegevens staan in `waar.json` en komen van JustWatch via TMDB; die bronvermelding is verplicht, dus laat haar staan. De logo's staan in `diensten.webp`.
@@ -132,11 +134,12 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql en diensten.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql en tips.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/vriendenseries.js   # zonder PSQL alleen vrienden via een link
+    PSQL="psql -h … -U postgres" node tests/tips.js   # alleen met PSQL, want tips gaan tussen accounts
     node tests/rondleiding.js
     node tests/extensie.js
 
