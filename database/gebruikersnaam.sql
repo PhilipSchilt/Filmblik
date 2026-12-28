@@ -1,4 +1,4 @@
--- Gebruikersnamen (@naam). Draaien na tips.sql. Lijsten, vrienden en wachtwoorden blijven zoals ze zijn; elk bestaand account krijgt een gebruikersnaam.
+-- Gebruikersnamen (@naam). Draaien na vergeten.sql. Lijsten, vrienden en wachtwoorden blijven zoals ze zijn; elk bestaand account krijgt een gebruikersnaam.
 -- gn is uniek, de voornaam (name) sinds dit bestand niet meer: er kunnen dus twee Anna's zijn.
 -- key: waarmee je inlogt. Bij nieuwe accounts gelijk aan gn. Bij oude accounts nog de voornaam van toen, tot je je gebruikersnaam wijzigt.
 begin;
@@ -120,6 +120,24 @@ begin
   return jsonb_build_object('people', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'n', x.name, 'gn', x.gn, 'lbn', x.lbn, 'av', x.av) order by lower(x.name), x.gn), '[]')
     from (select a.id, a.name, a.gn, a.lbn, a.av from app.account a where a.id <> who order by lower(a.name), a.gn limit 1000) x));
 end $$;
+
+-- Gelijk aan vergeten.sql, maar op gebruikersnaam (of de voornaam van een oud account), en met gn erbij omdat voornamen dubbel kunnen zijn.
+create or replace function public.tb_forgot(name text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare who uuid := (app.vind(tb_forgot.name)).id;
+begin
+  if app.busy('+forgot', 100, interval '1 hour') then return '{"error":"busy"}'; end if;
+  if who is null then return '{"error":"nobody"}'; end if;
+  insert into app.reset (account) values (who) on conflict (account) do update set at = now();
+  return jsonb_build_object('ok', true, 'wie', (select a.name from app.account a where a.beheer order by a.made limit 1));
+end $$;
+create or replace function public.tb_requests(token text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not app.beheerder(token) then return '{"beheer":false}'; end if;
+  return jsonb_build_object('beheer', true, 'r', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'n', a.name, 'gn', a.gn, 'link', r.made is not null) order by r.at desc), '[]')
+    from app.reset r join app.account a on a.id = r.account where r.at > now() - interval '14 days'));
+end $$;
+create or replace function public.tb_resetname(code text) returns jsonb language sql stable security definer set search_path = '' as
+$$ select coalesce((select jsonb_build_object('name', a.name, 'gn', a.gn) from app.account a where a.id = app.resetter(code)), '{"error":"reset"}') $$;
 
 revoke execute on function public.tb_handle(text, text), public.tb_join(text, text, text), public.tb_username(text, text) from public, authenticated;
 grant execute on function public.tb_handle(text, text), public.tb_join(text, text, text), public.tb_username(text, text) to anon;

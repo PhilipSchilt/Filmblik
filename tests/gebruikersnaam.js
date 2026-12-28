@@ -9,7 +9,7 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
  // Oude accounts: iedereen houdt zijn wachtwoord, vrienden en inlognaam, en krijgt een eigen gebruikersnaam.
  {const N='oud_'+process.pid,db=['-d',N];sql(`create database ${N}`);try{
   sql('create schema extensions; grant usage on schema extensions to anon;',db);
-  for(const f of ['accounts','letterboxd','zoeken','wachtwoord','sterren','profielfoto','series','vriendenseries','diensten','tips'])sql(fs.readFileSync(`${DB}/${f}.sql`,'utf8'),db);
+  for(const f of ['accounts','letterboxd','zoeken','wachtwoord','sterren','profielfoto','series','vriendenseries','diensten','tips','vergeten'])sql(fs.readFileSync(`${DB}/${f}.sql`,'utf8'),db);
   const maak=n=>J('tb_signup',{name:n,pw:'popcorn1'},db),namen=['Philip','José','Jose','Jan Peter','jan_peter','😀😀','Een Heel Lange Voornaam','Admin'],t=namen.map(maak);J('tb_befriend',{token:t[0].token,code:t[1].invite},db);
   sql(fs.readFileSync(DB+'/gebruikersnaam.sql','utf8'),db);
   assert.deepEqual(sql('select gn from app.account order by made',db).split('\n'),['philip','jose2','jose','jan_peter2','jan_peter','film','een_heel_lange_voorn','admin2']);
@@ -19,6 +19,8 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
   // de oude inlognaam van een ander is bezet, ook als niemand hem als gebruikersnaam heeft
   assert.equal(J('tb_handle',{gn:'admin'},db).error,'taken');assert.equal(J('tb_signup',{name:'José',pw:'popcorn1'},db).error,'taken');
   assert.equal(J('tb_username',{token:t[3].token,gn:'janp'},db).gn,'janp');assert.notEqual(J('tb_login',{name:'jan peter',pw:'popcorn1'},db).name,'Jan Peter');assert.equal(J('tb_login',{name:'JanP',pw:'popcorn1'},db).name,'Jan Peter');
+ // wachtwoord vergeten: met de voornaam van toen of de gebruikersnaam, en de beheerder ziet welk account het is
+  assert.equal(J('tb_forgot',{name:'José'},db).ok,true);assert.equal(J('tb_forgot',{name:'@janp'},db).ok,true);assert.equal(J('tb_forgot',{name:'niemand'},db).error,'nobody');sql("update app.account set beheer=true where gn='philip'",db);const r=J('tb_requests',{token:t[0].token},db).r;assert.deepEqual(r.map(x=>x.gn).sort(),['janp','jose2']);assert.equal(J('tb_resetname',{code:J('tb_resetlink',{token:t[0].token,id:r.find(x=>x.gn==='jose2').id},db).code},db).gn,'jose2');
  }finally{sql(`drop database ${N} with (force)`)}}
  // Server: regels en rechten
  for(const g of ['a','met spatie','é','x'.repeat(21),"a'b"])assert.equal(J('tb_handle',{gn:g}).error,'gn');
@@ -37,7 +39,7 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
  const d=await mk();await d.fill('#jn','Anna'+X);await d.fill('#jp','popcorn1');await d.keyboard.press('Enter');await d.waitForSelector('#join',{state:'hidden'});await d.waitForTimeout(500);assert.equal(await d.evaluate(()=>JSON.parse(localStorage['gezien-account']).gn),`anna${X}2`);
  // zoeken op gebruikersnaam, met en zonder @
  await d.click('#pal');assert.match(await d.textContent('#me'),new RegExp(`@anna${X}2`));await d.click('#find');await d.waitForSelector('#folk button');assert(await d.locator('#folk li').count()>=2);await d.fill('#oq','@fan_'+X);assert.equal(await d.locator('#folk li').count(),1);await d.fill('#oq','FAN_'+X);assert.equal(await d.locator('#folk li').count(),1);await shot(d,'3-zoeken');
- await d.click('#folk button');await wacht(d,'#omsg','nu je vriend');await d.fill('#oq','anna'+X);await d.click(`#folk button[aria-label*="(@anna${X})"]`);await wacht(d,'#folk li:first-child','Bekijk films');await d.waitForFunction(()=>[...document.querySelectorAll('#folk button')].every(b=>b.textContent==='Bekijk films'));await d.click('#oclose');
+ await d.click('#folk button');await wacht(d,'#omsg','is verstuurd');sql(`insert into app.friend select x.id,y.id from app.account x, app.account y where x.id<>y.id and 'anna${X}2' in (x.gn,y.gn) and x.name='Anna${X}' and y.name='Anna${X}'`);await d.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await d.fill('#oq','anna'+X);await wacht(d,'#folk li:first-child','Bekijk films');await d.waitForFunction(()=>[...document.querySelectorAll('#folk button')].every(b=>b.textContent==='Bekijk films'));await d.click('#oclose');
  // twee vrienden met dezelfde voornaam houd je uit elkaar
  assert.match(await d.textContent('#pals'),new RegExp(`Anna${X} \\(@anna${X}\\)`));assert.match(await d.textContent('#pals'),new RegExp(`\\(@fan_${X}\\)`));await shot(d,'4-vrienden');
  if(await d.locator('#addbox').isHidden())await d.click('#padder');await d.click('#send:not([disabled])');assert.match(await d.evaluate(()=>window._s.text),new RegExp(`@anna${X}2`));

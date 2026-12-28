@@ -474,7 +474,7 @@ export async function begin(x) {
     // Testmodus aan of uit: andere lijst.
     reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; },
     // Bij Vrienden: de poster van een getipte serie.
-    tegel(id) { const f = list[at.get(id)]; if (!f) return null; const b = tile(f); b.onclick = () => detail(at.get(id), true); return b; },
+    tegel(id) { const f = list[at.get(id)]; if (!f) return null; const b = tile(f); b.querySelector('.badge')?.remove(); b.onclick = () => detail(at.get(id), true); return b; },
     refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
