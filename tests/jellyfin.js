@@ -4,14 +4,16 @@ const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2],F=JSON.parse
 const srv=http.createServer((q,r)=>{const f=path.join(P,q.url==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'image/webp'});fs.createReadStream(f).pipe(r)}).listen(0);
 // V0 en serie 0 (TMDB) en serie 1 (alleen IMDb) staan op Jellyfin, na 1000 onbekende films, dus op de tweede bladzijde. Serie 5 heeft hetzelfde nummer als de film Spectre.
 const film=(n,k='Tmdb')=>({Type:'Movie',ProviderIds:{[k]:String(n)}}),basis=[...Array.from({length:1000},(_,i)=>film(90000000+i)),{Type:'Movie'},film(V[0].id),{Type:'Series',ProviderIds:{Tmdb:String(series[0].id)}},{Type:'Series',ProviderIds:{Imdb:series[1].i}},{Type:'Series',ProviderIds:{Tmdb:'206647'}}];
-const jf={items:basis,geldig:true,log:[]};
+const jf={baas:false,stuk:false,items:basis,geldig:true,log:[]};
 const jsrv=http.createServer((q,r)=>{const h={'access-control-allow-origin':'*'};if(q.method==='OPTIONS'){r.writeHead(204,{...h,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'*'});return r.end()}
  let b='';q.on('data',d=>b+=d).on('end',()=>{const u=new URL(q.url,'http://x'),a=q.headers.authorization||'',uit=(s,o)=>{r.writeHead(s,{...h,'content-type':'application/json'});r.end(o===undefined?'':JSON.stringify(o))};jf.log.push([q.method,u.pathname,a,b]);
   if(!u.pathname.startsWith('/film/'))return uit(404);
   if(!/^MediaBrowser Client="Tinderboxd", Device="Browser", DeviceId="[^"]+", Version="1"/.test(a))return uit(400);
-  if(u.pathname==='/film/Users/AuthenticateByName'){const o=JSON.parse(b);return o.Username==='kijker'&&o.Pw==='geheim!'?uit(200,{AccessToken:'sleutel1',User:{Id:'u1'}}):uit(401)}
+  if(u.pathname==='/film/Users/AuthenticateByName'){const o=JSON.parse(b);return o.Username==='kijker'&&o.Pw==='geheim!'?uit(200,{AccessToken:'sleutel1',User:{Id:'u1',Policy:{IsAdministrator:jf.baas}}}):uit(401)}
   if(!a.includes('Token="sleutel1"')||!jf.geldig)return uit(401);
   if(u.pathname==='/film/Sessions/Logout')return uit(204);
+  if(u.pathname==='/film/Users/Me')return uit(200,{Id:'u1',Policy:{IsAdministrator:jf.baas}});
+  if(u.pathname==='/film/Items'&&jf.stuk)return uit(500);
   if(u.pathname==='/film/Items'){assert.equal(u.searchParams.get('userId'),'u1');const s=+u.searchParams.get('startIndex');return uit(200,{Items:jf.items.slice(s,s+ +u.searchParams.get('limit')),TotalRecordCount:jf.items.length})}uit(404)})}).listen(0);
 const nep={t:'2026-12-27',d:echt.d,f:{[V[1].id]:[[0]]},s:{}},ik={d:Object.fromEntries(V.slice(0,3).map((f,i)=>[f.id,['watch',9-i]]))};
 (async()=>{const b=await chromium.launch(),errs=[],adres='http://localhost:'+jsrv.address().port+'/film';
@@ -24,6 +26,10 @@ const nep={t:'2026-12-27',d:echt.d,f:{[V[1].id]:[[0]]},s:{}},ik={d:Object.fromEn
   await p.click('#acc');await p.waitForSelector('#awaar [data-d]');assert.equal(await p.locator('#awaar [data-d=jf]').count(),0);await p.locator('#jf-form').scrollIntoViewIfNeeded();await shot(p,'koppelen-'+w);
   // fouten: niets bewaard
   await vul(p,'niet een adres','kijker','x');await msg(p,'adres klopt niet');await vul(p,adres,'kijker','fout');await msg(p,'naam of wachtwoord');await vul(p,'http://localhost:1','kijker','x');await msg(p,'niet te bereiken');await vul(p,adres.replace('/film','/anders'),'kijker','x');await msg(p,'fout (404)');assert.equal(await lees(p),null);
+  const uitgelogd=()=>jf.log.filter(l=>l[1]==='/film/Sessions/Logout').length;
+  await vul(p,'http://jellyfin.voorbeeld','kijker','x');await msg(p,'onbeveiligd');jf.stuk=true;await vul(p,adres,'kijker','geheim!');await msg(p,'fout (500)');jf.stuk=false;assert.equal(uitgelogd(),1,'mislukt ophalen laat geen toegang achter');assert.equal(await lees(p),null);
+  // een beheerder: wel de lijst, geen sleutel
+  jf.baas=true;await vul(p,adres,'kijker','geheim!');await msg(p,'bijgewerkt');assert.equal(uitgelogd(),2);assert.equal((await lees(p)).k,undefined);assert(!(await p.evaluate(()=>JSON.stringify(localStorage))).includes('sleutel1'));assert.match(await p.textContent('#jf-stand'),/beheerdersaccount/);assert(await p.isVisible('#jf-form')&&!await p.isVisible('#jf-nu'));await p.locator('#jf-out').scrollIntoViewIfNeeded();await shot(p,'beheerder-'+w);jf.baas=false;
   // koppelen, ook met het adres uit de adresbalk
   await vul(p,adres+'/web/index.html#!/home','kijker','geheim!');await msg(p,'bijgewerkt');assert.match(await p.textContent('#jf-stand'),/1 film uit Tinderboxd staat/);await p.waitForFunction(()=>/Ook 3 series/.test(document.querySelector('#jf-stand').textContent));
   assert.equal(await p.getAttribute('#awaar [data-d=jf]','aria-pressed'),'true');assert(!(await p.evaluate(()=>JSON.stringify(localStorage))).includes('geheim!'),'wachtwoord niet bewaard');assert.equal(await p.inputValue('#jf-p'),'');
@@ -35,11 +41,17 @@ const nep={t:'2026-12-27',d:echt.d,f:{[V[1].id]:[[0]]},s:{}},ik={d:Object.fromEn
   await p.click('[data-v=series]');await p.click('[data-sp=watch]');await p.click('#swaar [data-m]');assert.deepEqual(await ids(p,'#sgrid'),[0,1]);await p.click('#sgrid button');await p.waitForSelector('#sinfo .bij .mijn .logo.jf');await shot(p,'serie-'+w);await p.keyboard.press('Escape');
   // na herladen nog gekoppeld; een verse lijst wordt niet opnieuw opgehaald, een oude wel
   let n=jf.log.length;await p.reload();await p.waitForTimeout(3600);assert.equal(jf.log.length,n);jf.items=[film(V[2].id)];await p.evaluate(()=>{const j=JSON.parse(localStorage['gezien-jellyfin']);j.t=1;localStorage['gezien-jellyfin']=JSON.stringify(j)});await p.reload();await p.waitForFunction(()=>JSON.parse(localStorage['gezien-jellyfin']).t>1);assert.deepEqual((await lees(p)).f,[V[2].id]);
+  // een oude koppeling van een beheerder raakt zijn sleutel kwijt
+  jf.baas=true;await p.evaluate(()=>{const j=JSON.parse(localStorage['gezien-jellyfin']);j.t=1;delete j.b;localStorage['gezien-jellyfin']=JSON.stringify(j)});await p.reload();await p.waitForFunction(()=>!JSON.parse(localStorage['gezien-jellyfin']).k);assert.deepEqual((await lees(p)).f,[V[2].id]);await p.waitForTimeout(200);assert.equal(uitgelogd(),3);jf.baas=false;await p.click('#acc');await p.fill('#jf-p','geheim!');await p.click('#jf-form button');await msg(p,'bijgewerkt');assert((await lees(p)).k);
   // testmodus kent hem niet
   await p.evaluate(()=>document.querySelector('[data-test]').click());await p.click('#acc');await p.waitForSelector('#awaar [data-d]');assert.equal(await p.locator('#awaar [data-d=jf]').count(),0);assert(!await p.isVisible('#jf-form'));await p.click('#tstop');await p.click('#acc');await p.waitForSelector('#awaar [data-d=jf]');
   // toegang verlopen: lijst blijft, opnieuw inloggen kan
   jf.geldig=false;await p.click('#jf-nu');await msg(p,'verlopen');assert(await p.isVisible('#jf-form'));assert.equal(await p.inputValue('#jf-url'),adres);assert.deepEqual((await lees(p)).f,[V[2].id]);jf.geldig=true;await p.fill('#jf-p','geheim!');await p.click('#jf-form button');await msg(p,'bijgewerkt');assert(!await p.isVisible('#jf-form'));
+  // ontkoppeld in een ander tabblad: verversen zet niets terug
+  {const oud=await p.evaluate(()=>{const o=localStorage['gezien-jellyfin'];localStorage.removeItem('gezien-jellyfin');return o});await p.click('#jf-nu');await msg(p,'bijgewerkt');assert.equal(await lees(p),null);await p.evaluate(o=>localStorage['gezien-jellyfin']=o,oud)}
   // ontkoppelen haalt alles weg, ook op de server
-  await p.click('#jf-weg');await msg(p,'ontkoppeld');assert.equal(await lees(p),null);assert.equal(await p.locator('#awaar [data-d=jf]').count(),0);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['gezien-diensten'])),[]);await p.waitForTimeout(200);assert(jf.log.some(l=>l[1]==='/film/Sessions/Logout'));
+  await p.click('#jf-weg');await msg(p,'ontkoppeld');assert.equal(await lees(p),null);assert.equal(await p.locator('#awaar [data-d=jf]').count(),0);assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['gezien-diensten'])),[]);await p.waitForTimeout(200);assert.equal(uitgelogd(),4);
+  // server weg bij ontkoppelen: dat zegt hij erbij
+  await vul(p,adres,'kijker','geheim!');await msg(p,'bijgewerkt');await p.context().route('**/film/Sessions/Logout',r=>r.abort());await p.click('#jf-weg');await msg(p,'niet te bereiken');assert.equal(await lees(p),null);
   assert(jf.log.every(l=>l[1].endsWith('AuthenticateByName')||!l[3].includes('geheim')));await p.close()}
  assert.deepEqual(errs,[]);console.log('jellyfin ok');process.exit(0)})().catch(e=>{console.log('FOUT',e.message.slice(0,700),(e.stack.match(/jellyfin\.js:\d+:\d+/)||[])[0]);process.exit(1)});

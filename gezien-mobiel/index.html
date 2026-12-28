@@ -469,7 +469,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
    <label class="f"><span>Gebruikersnaam</span><input id="jf-n" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
    <label class="f"><span>Wachtwoord</span><input id="jf-p" type="password" autocomplete="off"></label>
    <button class="alt">Koppel Jellyfin</button>
-   <p class="small" style="margin-top:6px">Je wachtwoord gaat alleen naar je eigen server en wordt niet bewaard. Het adres en de toegang blijven op dit toestel. Vrienden zien er niets van.</p></form>
+   <p class="small" style="margin-top:6px">Je wachtwoord gaat alleen naar je eigen server en wordt niet bewaard. Het adres, de toegang en de lijst blijven op dit toestel. Ze gaan niet naar je account en niemand anders ziet ze. Gebruik liefst een gewone Jellyfin-gebruiker, geen beheerder.</p></form>
   <div id="jf-out" hidden><p id="jf-stand"></p><button id="jf-nu" class="alt">Ververs de lijst</button><button id="jf-weg" class="alt">Ontkoppel Jellyfin</button></div>
   <p id="jf-msg" role="status"></p></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
@@ -670,7 +670,7 @@ const loadWaar = () => (waarLoad ??= fetch('waar.json' + vers()).then((r) => { i
 // Alleen series hebben seizoenen (f.s). Nummers van films en series overlappen.
 const waar = (f) => { const r = W?.[f.s ? 's' : 'f'][f.id] || [[]]; return W && opJf(f) ? [[W.n, ...r[0]], r[1]] : r; };
 // Je eigen Jellyfin is een extra dienst achter die uit waar.json, met 'jf' als nummer. J = null: niet gekoppeld.
-// J: u adres, k toegangssleutel, i toestelnummer, n naam, f en s nummers van films en series, t laatst opgehaald, x toegang verlopen.
+// J: u adres, k toegangssleutel (geen bij een beheerder), b nagekeken of het een beheerder is, i toestelnummer, n naam, f en s nummers van films en series, t laatst opgehaald, x toegang verlopen.
 let J, jfF, jfS;
 const zetJf = () => { if (W) W.d = [...W.d.slice(0, W.n), ...(J ? [['jf', 'Jellyfin', 1]] : [])]; };
 function leesJf() { J = globalThis.claude?.use ? null : store('gezien-jellyfin'); jfF = new Set(J?.f); jfS = new Set(J?.s); zetJf(); }
@@ -1003,14 +1003,14 @@ function jfAdres(t) {
   let u;
   try { u = new URL(/^[a-z]+:\/\//i.test(t) ? t : 'https://' + t); } catch { throw Error('Dit adres klopt niet.'); }
   if (!/^https?:$/.test(u.protocol) || /[\s%]/.test(u.hostname)) throw Error('Dit adres klopt niet.');
-  if (u.protocol === 'http:' && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) throw Error('Dit adres begint met http://. Je browser laat dat niet toe vanaf deze website. Gebruik een adres met https://.');
+  if (u.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(u.hostname)) throw Error('Dit adres begint met http://. Dan gaat je wachtwoord onbeveiligd over het internet. Gebruik een adres met https://.');
   return u.origin + u.pathname.replace(/\/web(\/.*)?$/, '').replace(/\/+$/, '');
 }
 async function jfVraag(j, pad, body) {
   const kop = { Client: 'Tinderboxd', Device: 'Browser', DeviceId: j.i, Version: '1', ...(j.k && { Token: j.k }) };
   let r;
   try {
-    r = await fetch(j.u + pad, { method: body ? 'POST' : 'GET', credentials: 'omit', signal: AbortSignal.timeout(60000), body: body && JSON.stringify(body),
+    r = await fetch(j.u + pad, { method: body ? 'POST' : 'GET', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(60000), body: body && JSON.stringify(body),
       headers: { Authorization: 'MediaBrowser ' + Object.entries(kop).map(([k, v]) => `${k}="${encodeURIComponent(v)}"`).join(', '), ...(body && { 'Content-Type': 'application/json' }) } });
   } catch { throw Error('Je server is niet te bereiken. Controleer het adres en of hij aanstaat. Lukt het in je browser wel, dan houdt de server andere websites tegen (CORS).'); }
   if (r.status === 401) throw Object.assign(Error('Je naam of wachtwoord klopt niet.'), { toegang: true });
@@ -1035,22 +1035,33 @@ async function jfLijst(j) {
 function bewaarJf(j) { store('gezien-jellyfin', j); leesJf(); }
 // Haalt de lijst opnieuw op. Is er intussen ontkoppeld of opnieuw gekoppeld, dan telt het antwoord niet meer.
 async function verversJf() {
-  const j = J, zelfde = () => !test && J?.k === j.k;
-  try { const l = await jfLijst(j); if (zelfde()) bewaarJf({ ...J, ...l }); }
+  // Ook in een ander tabblad kan zijn ontkoppeld.
+  const j = J, zelfde = () => !test && J?.k === j.k && store('gezien-jellyfin')?.k === j.k;
+  try {
+    // Koppelingen van voor deze controle.
+    const baas = !j.b && isBaas(await jfJson(j, '/Users/Me')), l = await jfLijst(j);
+    if (!zelfde()) return;
+    if (baas) { bewaarJf({ ...J, ...l, k: undefined, b: 1 }); await jfUit(j); } else bewaarJf({ ...J, ...l, b: 1 });
+  }
   catch (e) {
     if (e.toegang) { if (zelfde()) bewaarJf({ ...J, x: 1 }); throw Error('Je toegang is verlopen. Log opnieuw in.'); }
     throw e;
   }
 }
+// Met de sleutel van een beheerder kun je de hele server aanpassen. Die bewaren we daarom niet: de lijst wordt een keer opgehaald en de toegang meteen ingetrokken.
+const isBaas = (u) => u?.Policy?.IsAdministrator !== false;
+// Trekt de toegang in op de server. Geeft terug of dat is gelukt; een sleutel die al niet meer werkte, telt ook.
+const jfUit = (j) => jfVraag(j, '/Sessions/Logout', {}).then(() => true, (e) => !!e.toegang);
 // Bij het openen, hooguit eens per zes uur en zonder iets te melden: lukt het niet, dan blijft de vorige lijst staan.
-const jfVanzelf = () => { if (J && !J.x && !test && Date.now() - J.t > DAY / 4) verversJf().catch(() => {}); };
+const jfVanzelf = () => { if (J?.k && !J.x && !test && Date.now() - J.t > DAY / 4) verversJf().catch(() => {}); };
 function toonJf(msg = '') {
-  const in_ = !J || J.x;
+  const in_ = !J || J.x || !J.k;
   $('#jf-form').hidden = !in_; $('#jf-out').hidden = !J; $('#jf-nu').hidden = !!in_; $('#jf-msg').textContent = msg;
+  if (!msg) $('#jf-p').value = '';
   if (!J) return;
   const nf = films.filter(opJf).length, tijd = new Date(J.t).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  if (J.x) { $('#jf-url').value = J.u; $('#jf-n').value = J.n; }
-  $('#jf-stand').textContent = (J.x ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld met ${J.u.replace(/^https?:\/\//, '')}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
+  if (in_) { $('#jf-url').value = J.u; $('#jf-n').value = J.n; }
+  $('#jf-stand').textContent = (!J.k ? 'Dit is een beheerdersaccount van Jellyfin. Voor de veiligheid bewaart Tinderboxd daarvan geen toegang, dus de lijst ververst niet vanzelf: log daarvoor hierboven opnieuw in. Met een gewone Jellyfin-gebruiker gaat het wel vanzelf. ' : J.x ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld met ${J.u.replace(/^https?:\/\//, '')}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
   // Series laden pas als je ze nodig hebt; hier alleen om te tellen.
   const j = J;
   if (J.s.length) fetch('series.json' + vers()).then((r) => r.json()).then((l) => { if (J === j) { const n = l.filter(opJf).length; $('#jf-stand').append(` Ook ${n} ${n === 1 ? 'serie' : 'series'}.`); } }).catch(() => {});
@@ -1067,16 +1078,20 @@ $('#jf-form').onsubmit = (e) => {
     const j = { u: jfAdres($('#jf-url').value), i: J?.i || newId(), n: $('#jf-n').value.trim() }, w = $('#jf-p').value, o = await jfJson(j, '/Users/AuthenticateByName', { Username: j.n, Pw: w });
     if (!o?.AccessToken || !o.User?.Id) throw Error('Op dit adres staat geen Jellyfin.');
     j.k = o.AccessToken; j.g = o.User.Id;
-    const l = await jfLijst(j);
+    const baas = isBaas(o.User);
+    // Gaat het ophalen mis, dan blijft er geen toegang openstaan die niemand meer kent.
+    let l; try { l = await jfLijst(j); } catch (e) { await jfUit(j); throw e; }
+    if (baas) { await jfUit(j); delete j.k; }
     if (!J) { mijn.add('jf'); store('gezien-diensten', [...mijn]); }
-    bewaarJf({ ...j, ...l }); $('#jf-form').reset();
+    bewaarJf({ ...j, ...l, b: 1 }); $('#jf-form').reset();
   });
 };
 $('#jf-nu').onclick = () => jfBezig($('#jf-nu'), verversJf);
 $('#jf-weg').onclick = () => {
-  jfVraag(J, '/Sessions/Logout', {}).catch(() => {});
+  const j = J;
   try { localStorage.removeItem('gezien-jellyfin'); } catch {}
   mijn.delete('jf'); store('gezien-diensten', [...mijn]); leesJf(); $('#jf-form').reset(); anders(); mijnDiensten(); toonJf('Jellyfin is ontkoppeld.');
+  if (j?.k) jfUit(j).then((ok) => { if (!ok && !J) toonJf('Jellyfin is ontkoppeld op dit toestel, maar je server was niet te bereiken. Verwijder daar zelf nog het apparaat Tinderboxd, bij Dashboard > Apparaten.'); });
 };
 async function info(i, own = false) {
   if (holding || shown === i || (!own && deck[0] !== i)) return;
@@ -1504,6 +1519,7 @@ addEventListener('online', sync);
 addEventListener('storage', (e) => {
   if (e.storageArea !== localStorage) return;
   if (!globalThis.claude?.use && (e.key === null || e.key === 'gezien-account')) { let t = null; try { t = store.raw('gezien-account')?.token; } catch {} if ((t || null) !== (A?.token || null)) return location.reload(); }
+  if (!test && e.key === 'gezien-jellyfin') { leesJf(); if (!$('#account').hidden) { mijnDiensten(); toonJf(); } }
   if (test || !e.newValue) return;
   try { if (e.key === KEY) merge(JSON.parse(e.newValue)); else if (e.key === 'gezien-lb') gotLb(JSON.parse(e.newValue)); } catch {}
 });
@@ -1739,7 +1755,7 @@ $('#alogout').onclick = async (e) => {
     if (dienstT()) await syncDiensten();
     await rpc('logout', { token: A.token });
     // Ook de toegang tot je eigen Jellyfin gaat weg. Is die server er even niet, dan houdt dat het uitloggen niet tegen.
-    if (J) await Promise.race([jfVraag(J, '/Sessions/Logout', {}).catch(() => {}), new Promise((k) => setTimeout(k, 2000))]);
+    if (J?.k) await Promise.race([jfUit(J), new Promise((k) => setTimeout(k, 2000))]);
     for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-diensten', 'gezien-diensten-t', 'gezien-alleen', 'gezien-jellyfin', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
