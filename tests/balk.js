@@ -29,4 +29,8 @@ const srv=require('http').createServer((q,r)=>{const f=path.join(P,q.url==='/'?'
   await p.click('#nosync button');assert(!await vrij(p,'#nav button'));await p.click('#aclose');await wie('list','Videotheek');await p.close();
   // een nieuwe gebruiker kan meteen swipen
   const n=await mk(null);assert.equal(await n.locator('.sheet:not([hidden])').count(),0);assert(await vrij(n,'#nav button'));await n.close()}));
+ // Android meldt soms een te hoge pagina: de balk blijft dan toch in het zichtbare deel, ook onder een open scherm
+ for(const st of ['','lb','fh']){const p=await b.newPage({viewport:{width:360,height:787}});p.on('pageerror',e=>assert.fail(e.message));await p.route(/supabase\.co/,r=>r.abort());await p.addInitScript(st=>{sessionStorage['gezien-start']=sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1;localStorage['gezien-uitleg']='{"friends":1,"account":1}';localStorage['gezien-stijl']=st;Object.defineProperty(visualViewport,'height',{get:()=>window.hoog||731})},st);await p.goto(U);await p.waitForSelector('.card:not(.back)');
+  const onder=s=>p.$eval(s,e=>e.getBoundingClientRect().bottom);assert.equal(await onder('#nav'),731);if(OUT)await p.screenshot({path:`${OUT}/balk-hoog-${st||'t'}.png`});await p.click('#acc');assert(await onder('#account')<=731-50);await p.click('#acc');await p.click('#filter');assert(await onder('#fsheet')<=731);
+  await p.evaluate(()=>{window.hoog=787;visualViewport.dispatchEvent(new Event('resize'))});assert.equal(await onder('#nav'),787);await p.close()}
  console.log('balk ok');process.exit(0)})().catch(e=>{console.log('FOUT',e.message.slice(0,500),(e.stack.match(/balk\.js:\d+:\d+/)||[])[0]);process.exit(1)})
