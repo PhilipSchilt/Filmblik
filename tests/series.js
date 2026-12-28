@@ -23,7 +23,7 @@ const HEAD='Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMD
 
  const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/',errs=[];let off=false;
  const mk=async(o={},init={})=>{const c=await b.newContext({...devices['iPhone 14'],...o});await c.route(/supabase\.co/,async r=>{if(off||!PS)return r.abort();const t=rpc(r.request().url().split('/rpc/')[1],r.request().postDataJSON());r.fulfill({status:t?200:204,contentType:'application/json',body:t})});await c.route(/fonts\.googleapis/,r=>r.abort());await leid(c);
-  await c.addInitScript(d=>{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;localStorage['gezien-v1']??=JSON.stringify({d:{680:['seen',5]}});for(const k in d)localStorage[k]??=d[k]},init);
+  await c.addInitScript(d=>{sessionStorage['gezien-start']=sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;localStorage['gezien-mijlpaal']=localStorage['gezien-lbvraag']=1;localStorage['gezien-v1']??=JSON.stringify({d:{680:['seen',5]}});for(const k in d)localStorage[k]??=d[k]},init);
   const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await p.waitForSelector('#stage .card:not(.back)');return p};
  const top=p=>p.textContent('#sstage .card:not(.back):not(.fly) h2'),keuzes=p=>p.evaluate(()=>JSON.parse(localStorage['gezien-series']||'{}')),films=p=>p.evaluate(()=>localStorage['gezien-v1']),shot=async(p,n)=>{if(OUT){await p.waitForTimeout(450);await p.screenshot({path:`${OUT}/${n}.png`})}};
  const tik=async(p,q)=>{await p.waitForTimeout(330);await p.click(q)};
@@ -85,7 +85,7 @@ const HEAD='Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMD
  // importeren in de app: series en films uit één bestand; eigen keuze blijft
  {const p=await mk({},{'gezien-series':JSON.stringify({900001:['no',5,0,0,0,0]})});await p.click('#acc');await p.click('#haal');await p.click('#import .chips >> text=IMDb');
   await p.setInputFiles('#import [data-zip]',{name:'ratings.csv',mimeType:'text/csv',buffer:Buffer.from(HEAD+rij(series[0].i,9,'x',1)+rij(series[1].i,8,'x',1)+rij(series[5].i,6,'x',1)+rij('tt3',8,'Weg',1990)+`tt4,8,2024-01-01,Spectre,Spectre,u,Movie,7,148,2015,,1,,Sam Mendes\n`)});
-  await p.waitForFunction(()=>/Bezig met/.test(document.querySelector('#import .imsg').textContent)===false&&document.querySelector('#import .imsg').textContent);const t=await p.textContent('#import .imsg');assert.match(t,/Ingelezen van IMDb: 1 film, waarvan 1 met sterren\. 3 series staan nu in je Videotheek, bij Series\..* 1 serie staat niet in Tinderboxd/);
+  await p.waitForFunction(()=>/Bezig met/.test(document.querySelector('#import .imsg').textContent)===false&&document.querySelector('#import .imsg').textContent);const t=await p.textContent('#import .imsg');assert.match(t,/Ingelezen van IMDb: 1 film, waarvan 1 met sterren\. 3 series staan nu in je Videotheek, bij Series\..* 1 serie staat niet in Filmblik/);
   const k=await keuzes(p);assert.equal(k[900001][0],'no');assert.deepEqual(k[900000].toSpliced(1,1),['seen',0,0,4.5,0]);
   // zelfde TMDB-nummer als een film: sterren lopen niet door elkaar
   assert.deepEqual([k[206647][4],JSON.parse(await films(p)).r[206647][0]],[3,4]);

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="nl" class="fh"><head><meta charset="utf-8">
-<title>Tinderboxd</title>
+<title>Filmblik</title>
 <meta name="claude:search" content="Swipe-app voor films, in het Nederlands, wit en rustig als de website van een filmhuis. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Een donkere en een Tinder-stijl zijn ook te kiezen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Tinderboxd"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
-<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Tinderboxd">
+<meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Filmblik"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Filmblik">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
 <script>/* Filmhuis-stijl is standaard; '' = Tinder-stijl, 'lb' = Letterboxd-stijl. Elke stijl onthoudt een eigen stand: licht, donker of systeem. */
@@ -22,6 +22,8 @@ html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:col
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
+.merk{display:flex;align-items:center;gap:.22em;white-space:nowrap}.blik{flex:none;display:block;width:1.2em;height:1.147em;margin:-.12em 0 0;overflow:visible}
+#start{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);transition:background-color .4s .08s}#start .merk{font-size:clamp(44px,14vw,76px)!important;transition:transform .46s cubic-bezier(.6,0,.2,1)}#start.klaar{background:#0000;pointer-events:none}
 .pill{border:1.5px solid var(--btn);border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:var(--on);color:var(--onink)}:is(#filter,#sfilter).on{background:var(--red);border-color:var(--red);color:#fff}
 body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,body.test #lib{top:calc(54px + env(safe-area-inset-top));padding-top:4px}
 #testbar{position:fixed;z-index:9;left:0;right:0;top:calc(5px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 8px 8px;padding:4px 6px 4px 14px;border-radius:10px;background:#000;color:#fff;font-size:14px}#testbar button{color:#fff;border-color:#fff;min-height:36px}
@@ -297,7 +299,26 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  .fh :is(#lib #info,#sinfo){width:min(100cqw,980px)}.fh .hero{height:56cqh}.fh .about{padding-inline:40px}.fh .about h2{font-size:42px}.fh :is(#iclose,#sdclose){right:40px}.fh .about>p{font-size:18px;max-width:68ch}
 }
 </style></head><body>
-<header><h1>Tinderboxd</h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="blikbak" viewBox="5 11 90 86" overflow="visible"><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" style="fill:var(--red)"/><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" fill-opacity=".28"/><ellipse cx="50" cy="54" rx="43" ry="21.500" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="37" ry="18.500" fill="#fff" fill-opacity=".78"/><ellipse cx="50" cy="54" rx="24" ry="12" fill="#111"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" fill="#fff" fill-opacity=".78"/></symbol>
+<symbol id="blik" viewBox="5 11 90 86"><use href="#blikbak" x="5" y="11" width="90" height="86"/><path d="M7 23.56V15.73A43 8.94 0 0 1 93 15.73V23.56A43 8.94 0 0 1 7 23.56Z" style="fill:var(--red)"/><ellipse cx="50" cy="23.56" rx="37" ry="7.69" fill-opacity=".28"/></symbol></svg>
+<div id="start" aria-hidden="true" hidden><h1 class="merk"><svg class="blik" viewBox="5 11 90 86"><use href="#blikbak" x="5" y="11" width="90" height="86"/><g></g></svg><span>Filmblik</span></h1></div>
+<script>{ // Opstarten: het filmblik knippert één keer en schuift dan naar zijn plek in de kop. Eén keer per opening; tikken of typen slaat het over.
+const box=document.getElementById('start'),klep=box.querySelector('g'),logo=box.firstChild;let gezien;try{gezien=sessionStorage.getItem('gezien-start');sessionStorage.setItem('gezien-start',1)}catch{}
+const stap=(t,a,b)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+// Het deksel draait om de achterrand van het blik (y 32,5): 0 graden is dicht, 42 is open. Na het openen veert het even door.
+function deksel(t){const h=(t<500?42*(1-stap(t,250,410)):42*stap(t,500,700)+7*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-680)/260))))*Math.PI/180,r=43*(Math.cos(h)*.5-Math.sin(h)*.866),y=32.5+r,b=y-8*(Math.cos(h)*.866+Math.sin(h)*.5),q=Math.max(.3,Math.abs(r)),
+ rand=`<path d="M7 ${y}V${b}A43 ${q} 0 0 1 93 ${b}V${y}A43 ${q} 0 0 1 7 ${y}Z"`,rond=(c,f)=>`<ellipse cx="50" cy="${c}" rx="${43*f}" ry="${q*f}"`,rood=' style="fill:var(--red)"/>',donker=' fill-opacity=".28"/>';
+ klep.innerHTML=rand+rood+(r>0?rand+donker+rond(b,1)+rood+rond(b,.6)+' fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/>':rond(y,.86)+donker)}
+if(!gezien&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const weg=()=>{box.remove();removeEventListener('keydown',weg,true)};box.hidden=false;deksel(0);box.onpointerdown=weg;addEventListener('keydown',weg,true);
+ const naarKop=()=>{const doel=document.querySelector('body>header .blik')?.getBoundingClientRect(),van=logo.firstChild.getBoundingClientRect();
+  if(doel?.width)logo.style.transform=`translate(${doel.left-van.left}px,${doel.top-van.top}px) scale(${doel.width/van.width})`,logo.style.transformOrigin=`${van.left-logo.getBoundingClientRect().left}px ${van.top-logo.getBoundingClientRect().top}px`;
+  box.classList.add('klaar');setTimeout(weg,480)};
+ let t0;const beeld=n=>{if(!box.isConnected)return;t0??=n;const t=n-t0;deksel(t);t<1050?requestAnimationFrame(beeld):naarKop()};
+ // Even wachten op het lettertype, zodat de naam niet verspringt
+ Promise.race([document.fonts?.ready,new Promise(k=>setTimeout(k,400))]).then(()=>requestAnimationFrame(beeld))}
+else box.remove()}</script>
+<header><h1 class="merk"><svg class="blik" viewBox="5 11 90 86" aria-hidden="true"><use href="#blik" x="5" y="11" width="90" height="86"/></svg><span>Filmblik</span></h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
 <main><div id="stage" class="podium"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
@@ -353,7 +374,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <h2 id="vh">Wachtwoord vergeten</h2>
  <form id="vform">
   <p>Ben je ergens nog ingelogd? Kies daar een nieuw wachtwoord onder Instellingen. Lukt dat niet, vraag dan hier een link aan.</p>
-  <label class="f"><span>Je naam op Tinderboxd</span><input id="vn" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
+  <label class="f"><span>Je naam op Filmblik</span><input id="vn" type="text" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false" required></label>
   <button class="main">Vraag een link aan</button>
  </form>
  <p id="vmsg" role="status"></p>
@@ -383,7 +404,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="series" class="sheet page" hidden aria-label="Series">
- <header><h1>Tinderboxd</h1><button id="srmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="sfilter" class="pill">Filter</button></header>
+ <header><h1 class="merk"><svg class="blik" viewBox="5 11 90 86" aria-hidden="true"><use href="#blik" x="5" y="11" width="90" height="86"/></svg><span>Filmblik</span></h1><button id="srmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="sfilter" class="pill">Filter</button></header>
  <p id="sload" role="status"></p>
  <div id="sswipe"><div id="sstage" class="podium"><div id="srtip" role="status" hidden></div></div></div>
 </section>
@@ -451,7 +472,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 </div></section>
 <section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
  <div class="top"><h2>Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
- <p>Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films en series.</p>
+ <p>Iedereen met een account op Filmblik. Tik op Vriend worden en jullie zien meteen elkaars films en series.</p>
  <input id="oq" type="search" placeholder="Zoek op naam" aria-label="Zoek op naam" autocomplete="off" spellcheck="false">
  <p id="omsg" role="status"></p>
  <ul id="folk"></ul>
@@ -504,7 +525,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <div id="jf-out" hidden><p id="jf-stand"></p><button id="jf-nu" class="alt">Ververs de lijst</button><button id="jf-weg" class="alt">Ontkoppel Jellyfin</button></div>
   <p id="jf-msg" role="status"></p></div>
   <h3>Rondleiding</h3><button id="tagain" class="alt">Bekijk de rondleiding opnieuw</button>
-  <div id="app" hidden><h3>Als app op je telefoon</h3><p id="apphoe"></p><button id="appzet" class="main" hidden>Installeer Tinderboxd</button></div></div>
+  <div id="app" hidden><h3>Als app op je telefoon</h3><p id="apphoe"></p><button id="appzet" class="main" hidden>Installeer Filmblik</button></div></div>
  <div id="invoer"><h3>Letterboxd en andere sites</h3>
  <p>Haal je films en sterren van Letterboxd, IMDb, MovieMeter, Trakt of een andere site hierheen. Van IMDb komen ook je series mee.</p>
  <button id="haal" class="alt" style="margin-bottom:8px">Importeren</button>
@@ -918,7 +939,7 @@ function choose(f) {
   }
   paint();
   if (![...L.s, ...L.w].includes(f.id)) return wrap;
-  wrap.append(el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Tinderboxd.')); return wrap;
+  wrap.append(el('p', 'meta', 'Deze film komt van je Letterboxd. Wat je hier kiest, geldt alleen in Filmblik.')); return wrap;
 }
 // Wat je vrienden van een film vinden: wie sterren gaf eerst, dan wie hem zag, dan wie hem nog wil zien. Niemand: null.
 function verdicts(i) {
@@ -1121,7 +1142,7 @@ async function toonJf(msg = '') {
     const o = await jfOpen(j).catch(() => ({})); if (nr !== jfToon) return;
     const nf = films.filter(opJf).length, tijd = new Date(j.t).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     if (in_) { $('#jf-url').value ||= o.u || ''; $('#jf-n').value ||= o.n || ''; }
-    $('#jf-stand').textContent = (in_ ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld${o.u ? ` met ${o.u.replace(/^https?:\/\//, '')}` : ''}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Tinderboxd ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
+    $('#jf-stand').textContent = (in_ ? 'Je toegang is verlopen. Log hierboven opnieuw in. ' : '') + `Gekoppeld${o.u ? ` met ${o.u.replace(/^https?:\/\//, '')}` : ''}. ${nf} ${nf === 1 ? 'film' : 'films'} uit Filmblik ${nf === 1 ? 'staat' : 'staan'} op je Jellyfin, bijgewerkt op ${tijd}.`;
     // Series laden pas als je ze nodig hebt; hier alleen om te tellen.
     if (j.s.length) fetch('series.json' + vers()).then((r) => r.json()).then((l) => { if (nr === jfToon) { const n = l.filter(opJf).length; $('#jf-stand').append(` Ook ${n} ${n === 1 ? 'serie' : 'series'}.`); } }).catch(() => {});
   }
@@ -1661,7 +1682,7 @@ document.querySelectorAll('[data-kast]').forEach((b) => (b.onclick = () => { kas
 const skipped = (v) => { try { if (v) sessionStorage.setItem('gezien-profiel', 1); else if (v === false) sessionStorage.removeItem('gezien-profiel'); return !!sessionStorage.getItem('gezien-profiel'); } catch { return false; } };
 const asksJoin = () => !A && $('#reset').hidden && !test && !globalThis.claude?.use && !skipped();
 function openJoin() {
-  $('#jwhy').textContent = code ? `${code.n} nodigt je uit als vriend. Maak een profiel, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : Object.keys(S.d).length || L.t ? 'Je films staan nu alleen op dit toestel. Met een profiel raak je ze niet kwijt en zien je vrienden wat je hebt gezien. Alles wat je al hebt geswiped, gaat mee.' : 'Welkom bij Tinderboxd. Swipe door films, bouw je eigen filmlijst en kijk wat je vrienden hebben gezien. Een profiel is gratis en zo gemaakt.';
+  $('#jwhy').textContent = code ? `${code.n} nodigt je uit als vriend. Maak een profiel, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : Object.keys(S.d).length || L.t ? 'Je films staan nu alleen op dit toestel. Met een profiel raak je ze niet kwijt en zien je vrienden wat je hebt gezien. Alles wat je al hebt geswiped, gaat mee.' : 'Welkom bij Filmblik. Swipe door films, bouw je eigen filmlijst en kijk wat je vrienden hebben gezien. Een profiel is gratis en zo gemaakt.';
   if ($('#join').hidden) { $('#join').hidden = false; $('#join').scrollTop = 0; $('#jn').focus({ preventScroll: true }); }
 }
 $('#jno').onclick = () => { skipped(true); $('#join').hidden = true; };
@@ -1691,7 +1712,7 @@ const isApp = () => navigator.standalone === true || matchMedia('(display-mode: 
 function paintApp() {
   $('#app').hidden = !!globalThis.claude?.use || isApp() || !(install || android || iphone);
   $('#appzet').hidden = !install;
-  $('#apphoe').innerHTML = install ? 'Tinderboxd krijgt dan een eigen icoon en opent zonder adresbalk.'
+  $('#apphoe').innerHTML = install ? 'Filmblik krijgt dan een eigen icoon en opent zonder adresbalk.'
     : iphone ? 'Open deze pagina in Safari, tik op <b>Deel</b> (soms eerst op de drie puntjes) en kies <b>Zet op beginscherm</b>. ' + (A ? 'Log daarna in de app in, dan staat je lijst er meteen.' : 'Maak eerst een account en log daarna in de app in. Anders begin je daar met een lege lijst.')
     : 'Open het menu van je browser (drie puntjes of streepjes) en kies <b>Toevoegen aan startscherm</b> of <b>App installeren</b>.';
 }
@@ -1923,7 +1944,7 @@ function paintVragen() {
   }));
 }
 async function stuurReset(x, li, say) {
-  const url = resetLinks[x.id], text = `Hoi ${x.n}, met deze link kies je een nieuw wachtwoord voor Tinderboxd:`;
+  const url = resetLinks[x.id], text = `Hoi ${x.n}, met deze link kies je een nieuw wachtwoord voor Filmblik:`;
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text, url }); return say('Verstuurd.'); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(`${text} ${url}`); say(`Bericht met link gekopieerd. Plak het in een gesprek met ${x.n}.`); }
   catch { let i = li.querySelector('input'); if (!i) { i = Object.assign(el('input'), { type: 'text', readOnly: true, value: url }); i.setAttribute('aria-label', 'Link'); li.append(i); } i.focus(); i.select(); say('Kopieer de link hieronder.'); }
@@ -2010,9 +2031,9 @@ async function readExport(list) {
   const [h = [], row = []] = parseCsv(x.profile || ''), name = lbName(row[h.indexOf('Username')]);
   if (name && !test && !globalThis.claude?.use) { try { localStorage.setItem('gezien-lbnaam', name); } catch {} if (A) await linkLb(); }
   const telt = (n) => n + (n === 1 ? ' film' : ' films');
-  const z = x.series, reeks = !z ? '' : z.error ? ' De series laden nu niet. Probeer het later opnieuw.' : `${z.found ? ` ${z.found} ${z.found === 1 ? 'serie staat' : 'series staan'} nu in je Videotheek, bij Series. Kies daar hoe ver je bent.` : ''}${z.missed ? ` ${z.missed} ${z.missed === 1 ? 'serie staat' : 'series staan'} niet in Tinderboxd.` : ''}`;
+  const z = x.series, reeks = !z ? '' : z.error ? ' De series laden nu niet. Probeer het later opnieuw.' : `${z.found ? ` ${z.found} ${z.found === 1 ? 'serie staat' : 'series staan'} nu in je Videotheek, bij Series. Kies daar hoe ver je bent.` : ''}${z.missed ? ` ${z.missed} ${z.missed === 1 ? 'serie staat' : 'series staan'} niet in Filmblik.` : ''}`;
   if (z && !x.n) return `Ingelezen van IMDb.${reeks}`;
-  return `Ingelezen${x.site && ' van ' + x.site}: ${telt(x.found)}${x.r.size ? `, waarvan ${x.r.size} met sterren` : ''}.${x.missed ? ` ${telt(x.missed)} ${x.missed === 1 ? 'staat' : 'staan'} niet in Tinderboxd.` : ''}${reeks}`;
+  return `Ingelezen${x.site && ' van ' + x.site}: ${telt(x.found)}${x.r.size ? `, waarvan ${x.r.size} met sterren` : ''}.${x.missed ? ` ${telt(x.missed)} ${x.missed === 1 ? 'staat' : 'staan'} niet in Filmblik.` : ''}${reeks}`;
 }
 // Uitleg per site: naam, link, tekst op de knop, wat je daar doet, en wat erbij hoort te staan.
 const SITES = [
@@ -2193,7 +2214,7 @@ async function relink() {
 }
 function friends() {
   const acc = A && !test;
-  $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
+  $('#pintro').textContent = acc ? 'Zoek wie er al op Filmblik zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
   $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
