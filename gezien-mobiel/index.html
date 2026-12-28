@@ -88,7 +88,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 /* Vrienden: een banner van favoriete films per vriend, met de profielfoto eroverheen */
 .av{display:block;flex:none;width:60px;aspect-ratio:1;border-radius:12%;background:var(--hole) no-repeat}
 #me,#me2{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0 14px;padding:12px;border-radius:12px;background:var(--soft);text-align:left;color:var(--ink);line-height:1.35}#me[hidden],#me2[hidden]{display:none}.lb #me,.lb #me2{background:var(--vlak)}
-#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}:is(#me,#me2) .gn{display:block;color:var(--ink)}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}.wie{display:block;overflow-wrap:anywhere}.wie b{display:inline!important}.wie .gn{margin-left:7px;color:var(--dim);font-size:15px;font-weight:400}.ban .wie .gn{color:#cde}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 #friends .top .pill:first-of-type{margin-left:auto;margin-right:8px}#addbox{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:6px}#smsg:empty{display:none}
 #pals{list-style:none;margin:0;padding:0}#pals .none{color:var(--dim)}#pals .ban{position:relative;height:146px;margin-bottom:12px;border-radius:12px;overflow:hidden;background:#1c2228}
 .doek{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}.doek span{aspect-ratio:2/3;background:0 0/800% 800% no-repeat}
@@ -108,7 +108,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #pal svg{overflow:visible}#pal[data-tips]{position:relative}#pal[data-tips]::after{content:attr(data-tips);position:absolute;box-sizing:border-box;left:calc(50% + 3px);top:3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d3222f;color:#fff;box-shadow:0 0 0 2px var(--bg);font-size:13px;font-weight:700;line-height:20px;text-align:center}
 #tipaan{z-index:8}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
 #tipwie{list-style:none;margin:0;padding:0}#tipwie li{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}#tipwie .av{width:44px}#tipwie li>div{flex:1;overflow-wrap:anywhere;line-height:1.3}#tipwie small{display:block;color:var(--dim);font-size:14px}#tipwie button{flex:none;min-width:84px;padding:0 14px;border-radius:8px;font-size:15px;background:var(--btn);color:var(--btnink)}#tipwie [aria-pressed=true]{background:var(--soft);color:var(--ink)}.fh #tipwie button{border-radius:6px;font-weight:600}.lb #tipwie button{border-radius:4px;font-weight:600}#tipmsg:empty{display:none}#tipmsg{margin:12px 0 0}
-#people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}.folk{list-style:none;margin:0;padding:0}.folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}.folk .av{width:44px}.folk b{font-weight:inherit;color:inherit}.folk .nee{margin-left:-4px}.folk button:disabled{background:none;color:var(--dim);opacity:1}.folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}.folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb .folk button{border-radius:4px;font-weight:600}.folk .is,.folk .nee{background:var(--soft);color:var(--ink)}.folk li small{display:block;color:var(--dim);font-size:14px}#omsg:empty{display:none}#omsg{margin:12px 0 0}
+#people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}.folk{list-style:none;margin:0;padding:0}.folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}.folk .av{width:44px}.folk b{font-weight:inherit;color:inherit}.folk .nee{margin-left:-4px}.folk button:disabled{background:none;color:var(--dim);opacity:1}.folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}.folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb .folk button{border-radius:4px;font-weight:600}.folk .is,.folk .nee{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}label.f .at{position:relative;margin:0}.at::before{content:"@";position:absolute;left:14px;top:0;line-height:46px;color:var(--dim)}.at input[type=text]{padding-left:34px}#jgm{margin:-6px 0 12px}#jgm:empty{display:none}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
@@ -1520,7 +1520,7 @@ if (globalThis.claude?.use) document.body.classList.add('incl');
 const nosync = () => { $('#nosync').hidden = !!A || !!test || !Object.keys(S.d).length; };
 const keepA = () => { nosync(); zetTips(); try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
 // Twee vrienden met dezelfde voornaam: zet de gebruikersnaam erbij, zodat je ze overal uit elkaar houdt.
-const uitElkaar = (l) => l.map((p) => (p.gn && l.some((q) => q !== p && norm(q.n) === norm(p.n)) ? { ...p, n: `${p.n} (@${p.gn})` } : p));
+const uitElkaar = (l) => l.map((p) => (p.gn && l.some((q) => q !== p && norm(q.n) === norm(p.n)) ? { ...p, kaal: p.n, n: `${p.n} (@${p.gn})` } : p));
 async function rpc(fn, args) {
   const body = JSON.stringify(args);
   const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000, signal: AbortSignal.timeout?.(25000) });
@@ -2392,12 +2392,13 @@ function vinkje(p) {
   const e = el('span', 'maker'); e.title = 'Maker van Tinderboxd'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', e.title);
   e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.200 4.200L18.500 8"/></svg>'; return [e];
 }
-function naamVan(p) { const b = el('b', '', p.n); b.append(...vinkje(p)); return b; }
+// Naam met de gebruikersnaam ernaast. Letterboxd staat alleen op het profiel (buddy).
+function naamVan(p) { const e = el('span', 'wie'); e.append(el('b', '', p.kaal || p.n), ...vinkje(p)); if (p.gn) e.append(' ', el('span', 'gn', '@' + p.gn)); return e; }
 function meCards() {
   document.querySelectorAll('#me,#me2').forEach((b) => {
     const pic = el('span', 'edit'), pen = el('i'), t = el('span');
     pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
-    pic.append(avatar(myFace(), myName()), pen); if (A?.gn && !test) t.append(naamVan({ n: myName(), eigen: A.vz?.zelf }), el('small', 'gn', '@' + A.gn)); else t.append(el('b', '', myName() || 'Jij'));
+    pic.append(avatar(myFace(), myName()), pen); if (A?.gn && !test) t.append(naamVan({ n: myName(), gn: A.gn, eigen: A.vz?.zelf })); else t.append(el('b', '', myName() || 'Jij'));
     t.append(el('small', '', myFace() ? 'Andere profielfoto kiezen' : 'Kies je profielfoto'));
     b.replaceChildren(pic, t); b.onclick = () => openFaces(b);
   });
@@ -2670,8 +2671,7 @@ function vriendKnop(p) {
   b.onclick = () => (is ? openBuddy(p.id) : addFriend(p)); return b;
 }
 function folkRij(p, ...knoppen) {
-  const li = el('li'), d = el('div'), s = el('small');
-  d.append(naamVan(p)); if (p.gn) s.append('@' + p.gn); if (p.lbn) s.append(p.gn ? ' · ' : '', Object.assign(lbLink(p.lbn), { textContent: 'Letterboxd' })); if (s.firstChild) d.append(s);
+  const li = el('li'), d = el('div'); d.append(naamVan(p));
   li.append(avatar(p.av, p.n), d, ...knoppen); return li;
 }
 function folk() {
@@ -2786,7 +2786,7 @@ function buddy(top) {
   const by = $('#bsort'); for (const o of by.options) if (['stars', 'fav'].includes(o.value)) o.hidden = o.disabled = !p.z;
   if (by.selectedOptions[0]?.disabled) by.value = 'pop';
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
-  $('#btop h2').replaceChildren(p.n, ...vinkje({ ...p, id: B.id })); $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
+  $('#btop h2').replaceChildren(p.kaal || p.n, ...vinkje({ ...p, id: B.id })); $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
   { const t = el('span'); if (p.gn) t.append(`@${p.gn}${isMaker({ id: B.id }) ? ' · Maker van Tinderboxd' : ''}${p.lbn ? ' · ' : ''}`); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
   $('#bpals').hidden = !p.live; $('#bpals').textContent = 'Vrienden van ' + p.n;
   const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
