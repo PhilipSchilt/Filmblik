@@ -22,7 +22,7 @@ html{overflow:hidden}body{margin:0;height:100dvh;display:flex;flex-direction:col
 button{font:400 16px/1.2 Lexend,system-ui,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;padding:0;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:6px 12px 8px 16px}header h1{margin-right:auto!important}
-.merk{display:flex;align-items:center;gap:.22em;white-space:nowrap}.blik{flex:none;display:block;width:1.2em;height:1.147em;margin:-.12em 0 0;overflow:visible}
+.merk{display:flex;align-items:center;gap:.22em;white-space:nowrap}.blik{flex:none;display:block;width:1.2em;height:1.213em;margin:-.1em 0 0;overflow:visible}header .merk{position:relative}header .merk::before{content:"";position:absolute;left:-12px;top:50%;width:calc(1.4em + 14px);height:44px;translate:0 -50%;cursor:pointer}[data-opstart] header .merk{visibility:hidden}
 #start{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg);transition:background-color .4s .08s}#start .merk{font-size:clamp(44px,14vw,76px)!important;transition:transform .46s cubic-bezier(.6,0,.2,1)}#start.klaar{background:#0000;pointer-events:none}
 .pill{border:1.5px solid var(--btn);border-radius:22px;padding:0 15px;min-height:40px;font-size:15px;white-space:nowrap}.pill:active{background:var(--on);color:var(--onink)}:is(#filter,#sfilter).on{background:var(--red);border-color:var(--red);color:#fff}
 body.test{padding-top:calc(54px + env(safe-area-inset-top))}body.test .sheet,body.test #lib{top:calc(54px + env(safe-area-inset-top));padding-top:4px}
@@ -300,26 +300,28 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  .fh :is(#lib #info,#sinfo){width:min(100cqw,980px)}.fh .hero{height:56cqh}.fh .about{padding-inline:40px}.fh .about h2{font-size:42px}.fh :is(#iclose,#sdclose){right:40px}.fh .about>p{font-size:18px;max-width:68ch}
 }
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="blikbak" viewBox="5 11 90 86" overflow="visible"><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" style="fill:var(--red)"/><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" fill-opacity=".28"/><ellipse cx="50" cy="54" rx="43" ry="21.500" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="37" ry="18.500" fill="#fff" fill-opacity=".78"/><ellipse cx="50" cy="54" rx="24" ry="12" fill="#111"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" fill="#fff" fill-opacity=".78"/></symbol>
-<symbol id="blik" viewBox="5 11 90 86"><use href="#blikbak" x="5" y="11" width="90" height="86"/><path d="M7 23.56V15.73A43 8.94 0 0 1 93 15.73V23.56A43 8.94 0 0 1 7 23.56Z" style="fill:var(--red)"/><ellipse cx="50" cy="23.56" rx="37" ry="7.69" fill-opacity=".28"/></symbol></svg>
-<div id="start" aria-hidden="true" hidden><h1 class="merk"><svg class="blik" viewBox="5 11 90 86"><use href="#blikbak" x="5" y="11" width="90" height="86"/><g></g></svg><span>Filmblik</span></h1></div>
-<script>{ // Opstarten: het filmblik knippert één keer en schuift dan naar zijn plek in de kop. Eén keer per opening; tikken of typen slaat het over.
-const box=document.getElementById('start'),klep=box.querySelector('g'),logo=box.firstChild;let gezien;try{gezien=sessionStorage.getItem('gezien-start');sessionStorage.setItem('gezien-start',1)}catch{}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="blikbak" viewBox="5 6 90 91" overflow="visible"><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" style="fill:var(--red)"/><path d="M7 54V74A43 21.500 0 0 0 93 74V54Z" fill-opacity=".28"/><ellipse cx="50" cy="54" rx="43" ry="21.500" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="37" ry="18.500" fill="#fff" fill-opacity=".78"/><ellipse cx="50" cy="54" rx="24" ry="12" fill="#111"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" style="fill:var(--red)"/><ellipse cx="50" cy="54" rx="7.300" ry="3.700" fill="#fff" fill-opacity=".78"/></symbol></svg>
+<div id="start" aria-hidden="true" hidden><h1 class="merk"><svg class="blik" viewBox="5 6 90 91"><use href="#blikbak" x="5" y="6" width="90" height="91"/><g></g></svg><span>Filmblik</span></h1></div>
+<script>{ // Opstarten: het filmblik knippert één keer en schuift dan naar zijn plek in de kop. Eén keer per opening; tikken of typen slaat het over. Tot het er is, blijft die plek leeg.
+const html=document.documentElement,box=document.getElementById('start'),logo=box.firstChild;let gezien;try{gezien=sessionStorage.getItem('gezien-start');sessionStorage.setItem('gezien-start',1)}catch{}
 const stap=(t,a,b)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
 // Het deksel draait om de achterrand van het blik (y 32,5): 0 graden is dicht, 42 is open. Na het openen veert het even door.
-function deksel(t){const h=(t<500?42*(1-stap(t,250,410)):42*stap(t,500,700)+7*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-680)/260))))*Math.PI/180,r=43*(Math.cos(h)*.5-Math.sin(h)*.866),y=32.5+r,b=y-8*(Math.cos(h)*.866+Math.sin(h)*.5),q=Math.max(.3,Math.abs(r)),
+function deksel(t,klep){const h=(t<500?42*(1-stap(t,250,410)):42*stap(t,500,700)+7*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-680)/260))))*Math.PI/180,r=43*(Math.cos(h)*.5-Math.sin(h)*.866),y=32.5+r,b=y-8*(Math.cos(h)*.866+Math.sin(h)*.5),q=Math.max(.3,Math.abs(r)),
  rand=`<path d="M7 ${y}V${b}A43 ${q} 0 0 1 93 ${b}V${y}A43 ${q} 0 0 1 7 ${y}Z"`,rond=(c,f)=>`<ellipse cx="50" cy="${c}" rx="${43*f}" ry="${q*f}"`,rood=' style="fill:var(--red)"/>',donker=' fill-opacity=".28"/>';
  klep.innerHTML=rand+rood+(r>0?rand+donker+rond(b,1)+rood+rond(b,.6)+' fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/>':rond(y,.86)+donker)}
 if(!gezien&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const weg=()=>{box.remove();removeEventListener('keydown',weg,true)};box.hidden=false;deksel(0);box.onpointerdown=weg;addEventListener('keydown',weg,true);
+ const klep=box.querySelector('g'),weg=()=>{delete html.dataset.opstart;box.remove();removeEventListener('keydown',weg,true)};box.hidden=false;html.dataset.opstart=1;deksel(0,klep);box.onpointerdown=weg;addEventListener('keydown',weg,true);
  const naarKop=()=>{const doel=document.querySelector('body>header .blik')?.getBoundingClientRect(),van=logo.firstChild.getBoundingClientRect();
   if(doel?.width)logo.style.transform=`translate(${doel.left-van.left}px,${doel.top-van.top}px) scale(${doel.width/van.width})`,logo.style.transformOrigin=`${van.left-logo.getBoundingClientRect().left}px ${van.top-logo.getBoundingClientRect().top}px`;
   box.classList.add('klaar');setTimeout(weg,480)};
- let t0;const beeld=n=>{if(!box.isConnected)return;t0??=n;const t=n-t0;deksel(t);t<1050?requestAnimationFrame(beeld):naarKop()};
+ let t0;const beeld=n=>{if(!box.isConnected)return;t0??=n;const t=n-t0;deksel(t,klep);t<1050?requestAnimationFrame(beeld):naarKop()};
  // Even wachten op het lettertype, zodat de naam niet verspringt
  Promise.race([document.fonts?.ready,new Promise(k=>setTimeout(k,400))]).then(()=>requestAnimationFrame(beeld))}
-else box.remove()}</script>
-<header><h1 class="merk"><svg class="blik" viewBox="5 11 90 86" aria-hidden="true"><use href="#blik" x="5" y="11" width="90" height="86"/></svg><span>Filmblik</span></h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
+else box.remove();
+// Tik op het blik in de kop: het knippert één keer
+addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.querySelector('g');if(!k||k.bezig||e.clientX>m.querySelector('.blik').getBoundingClientRect().right+6)return;
+ k.bezig=1;let t0;const f=n=>{t0??=n;const t=Math.min(1050,n-t0+230);deksel(t,k);if(t<1050)requestAnimationFrame(f);else k.bezig=0};requestAnimationFrame(f)})}</script>
+<header><h1 class="merk"><svg class="blik" viewBox="5 6 90 91" aria-hidden="true"><use href="#blikbak" x="5" y="6" width="90" height="91"/><g><path d="M7 23.56V15.73A43 8.94 0 0 1 93 15.73V23.56A43 8.94 0 0 1 7 23.56Z" style="fill:var(--red)"/><ellipse cx="50" cy="23.56" rx="37" ry="7.69" fill-opacity=".28"/></g></svg><span>Filmblik</span></h1><button id="rmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="filter" class="pill">Filter</button></header>
 <div id="testbar" hidden><span>Testmodus: niets wordt bewaard</span><button id="tstop" class="pill">Stoppen</button></div>
 <p id="note" role="status" hidden></p>
 <main><div id="stage" class="podium"><div id="rtip" role="status" hidden></div><div class="empty">Films laden…</div>
@@ -407,7 +409,7 @@ else box.remove()}</script>
  <div class="bar"><button id="fclear">Wissen</button><button id="fgo" class="main"></button></div>
 </div></section>
 <section id="series" class="sheet page" hidden aria-label="Series">
- <header><h1 class="merk"><svg class="blik" viewBox="5 11 90 86" aria-hidden="true"><use href="#blik" x="5" y="11" width="90" height="86"/></svg><span>Filmblik</span></h1><button id="srmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="sfilter" class="pill">Filter</button></header>
+ <header><h1 class="merk"><svg class="blik" viewBox="5 6 90 91" aria-hidden="true"><use href="#blikbak" x="5" y="6" width="90" height="91"/><g><path d="M7 23.56V15.73A43 8.94 0 0 1 93 15.73V23.56A43 8.94 0 0 1 7 23.56Z" style="fill:var(--red)"/><ellipse cx="50" cy="23.56" rx="37" ry="7.69" fill-opacity=".28"/></g></svg><span>Filmblik</span></h1><button id="srmode" class="pill" aria-pressed="false" aria-label="Ratingmodus" title="Ratingmodus: geef sterren na elke geziene serie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg></button><button id="sfilter" class="pill">Filter</button></header>
  <p id="sload" role="status"></p>
  <div id="sswipe"><div id="sstage" class="podium"><div id="srtip" role="status" hidden></div></div></div>
 </section>
