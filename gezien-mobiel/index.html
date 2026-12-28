@@ -96,6 +96,12 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
 #nosync:not([hidden]){margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px}#nosync p{margin:0 0 10px}
+/* Tips van en aan vrienden */
+.tipvan{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;line-height:1.25}.tipvan .av{width:34px}.card .tipvan{position:absolute;z-index:1;left:12px;top:12px;max-width:calc(100% - 24px);padding:5px 13px 5px 5px;border-radius:8px;background:#000c;color:#fff}.card .tipvan span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vonden .tipvan{margin:0 0 14px}.vonden .tipknop{margin-top:14px;padding:6px 14px}.fh .card .tipvan{border-radius:0;background:#111}
+#tips{margin-bottom:18px}#tips h3{margin:18px 0 10px}.tiprij{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}.tiprij>div{flex:none;width:104px}.tiprij button{display:block;width:100%;aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat}.lb .tiprij button{border-radius:4px}.fh .tiprij button{border-radius:0}.tiprij small{display:block;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pal svg{overflow:visible}#pal[data-tips]{position:relative}#pal[data-tips]::after{content:attr(data-tips);position:absolute;left:calc(50% + 7px);top:5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:var(--onink);font-size:12px;font-weight:600;line-height:18px;text-align:center}.fh #pal[data-tips]::after{color:#111}
+#tipaan{z-index:8}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
+#tipwie{list-style:none;margin:0;padding:0}#tipwie li{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}#tipwie .av{width:44px}#tipwie li>div{flex:1;overflow-wrap:anywhere;line-height:1.3}#tipwie small{display:block;color:var(--dim);font-size:14px}#tipwie button{flex:none;min-width:84px;padding:0 14px;border-radius:8px;font-size:15px;background:var(--btn);color:var(--btnink)}#tipwie [aria-pressed=true]{background:var(--soft);color:var(--ink)}.fh #tipwie button{border-radius:6px;font-weight:600}.lb #tipwie button{border-radius:4px;font-weight:600}#tipmsg:empty{display:none}#tipmsg{margin:12px 0 0}
 #folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk .av{width:44px}#folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
@@ -410,6 +416,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <p id="smsg" role="status"></p>
  <button id="me"></button>
  <button id="gopen" class="kastje" hidden><svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;fill:none;stroke:var(--on);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M12 6v7M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/></svg><span>Samen kijken</span></button>
+ <div id="tips" hidden><h3>Tips voor jou</h3><div class="tiprij"></div></div>
  <ul id="pals"></ul>
  <div class="mylb acc" style="margin-top:20px" hidden></div>
 </div></section>
@@ -532,6 +539,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="top"><h2>Kies je profielfoto</h2><button id="fdone" class="pill">Klaar</button></div>
  <div id="fnow"></div><p id="fmsg" role="status"></p><div id="fall"></div>
 </div></section>
+<section id="tipaan" class="sheet" hidden role="dialog" aria-labelledby="tipkop"><div>
+ <div class="top"><h2 id="tipkop">Tip een vriend</h2><button id="tipklaar" class="pill">Klaar</button></div>
+ <div id="tipwat"></div><p id="tipuitleg"></p><ul id="tipwie"></ul><p id="tipmsg" role="status"></p><p id="tiplink" class="small" hidden>Vrienden die je via een link toevoegde, kunnen geen tips krijgen. Daarvoor hebben ze een account nodig.</p>
+</div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
  <button id="iyes" class="main"></button><button id="ino">Niet nu</button>
@@ -576,7 +587,7 @@ const now = (id) => { const k = S.d[id]?.[0]; return lbSeen.has(id) ? 'seen' : l
 // Sterren en hartje van een film: wat je hier gaf, anders wat er op je Letterboxd stond.
 const rated = (id) => { const r = S.r[id]; return r ? [r[0], r[2]] : L.r?.[id] || [0, 0]; };
 // Een nieuwe keuze is altijd nieuwer dan de vorige, ook als de klok van een ander toestel voorloopt.
-const stamp = (id) => Math.max(Date.now(), (S.d[id]?.[1] || 0) + 1, L.t + 1);
+const stamp = (id) => Math.max(Date.now(), (S.d[id]?.[1] || 0) + 1, L.t + 1, (tipVan('f', id)?.t || 0) + 1);
 // Filter: g = genres, e = periodes, d = regisseurs.
 let Q = { g: [], e: [], d: [], ...store('gezien-filter') };
 
@@ -647,7 +658,7 @@ function learn(x, y) {
   for (const k in PRIOR) w[k] = S.w[k] + .06 * e * x[k] - .003 * (S.w[k] - PRIOR[k]);
   S.w = w;
 }
-const free = (f) => { const d = S.d[f.id]; return !onLB.has(f.id) && (!d || !d[0] || (d[0] === 'skip' && Date.now() - d[1] > 30 * DAY)); };
+const free = (f) => { const d = S.d[f.id]; return tipped(f) || !onLB.has(f.id) && (!d || !d[0] || (d[0] === 'skip' && Date.now() - d[1] > 30 * DAY)); };
 // wie: de regisseurs, of bij een serie de makers.
 // ---------- Waar te kijken ----------
 // waar.json (tools/waar.mjs): bij welke diensten iets in Nederland staat. W = null: nog niet geladen. mijn: TMDB-nummers van jouw diensten, voor films en series samen.
@@ -692,6 +703,8 @@ function best(n) {
   const early = (f) => (f.q ? 2.2 : 0) + 1.5 * Math.max(0, ...f.g.map((g) => 1 / (1 + (genres.get(g) || 0) / 2))) - 1.2 * Math.min(3, colls.get(f.c) || 0);
   films.forEach((f, i) => { if (free(f) && fits(f) && !deck.includes(i)) { const x = feats(i), p = prob(x); r.push([Math.log(p / (1 - p)) + boost * Math.log(votes(f) + 1) + fade * early(f) + TASTE * taste(f), i]); } });
   const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), hits = r.filter(([, i]) => films[i].b), out = [];
+  // Tips van vrienden komen snel langs, de oudste eerst, met steeds twee andere films ertussen.
+  const tips = r.filter(([, i]) => tipped(films[i])).sort((a, b) => tipVan('f', films[a[1]].id).t - tipVan('f', films[b[1]].id).t), before = [...hist.slice(-2).map((h) => h.i), ...deck];
   // Laatste films, nieuwste eerst. Wat daarop lijkt, schuift naar achteren, en steeds minder naarmate het langer geleden is.
   const last = [...[...deck].reverse(), ...Object.entries(S.d).filter(([id, d]) => d[0] && at.has(+id)).sort((a, b) => b[1][1] - a[1][1]).map(([id]) => at.get(+id))];
   const gap = DUTCH_GAP / Math.exp(prof.nl);
@@ -701,8 +714,8 @@ function best(n) {
     const from = last.length >= DUTCH_FROM && since >= gap && hits.length ? hits : pool, recent = last.slice(0, LOOKBACK);
     let k = 0, top = -Infinity;
     from.forEach(([z, i], j) => { const v = z - vary * recent.reduce((t, o, m) => t + alike(i, o) * .9 ** m, 0); if (v > top) { top = v; k = j; } });
-    const i = from[k][1];
-    for (const l of [pool, hits]) { const j = l.findIndex((x) => x[1] === i); if (j >= 0) l.splice(j, 1); }
+    const i = tips.length && ![...before, ...out].slice(-2).some((j) => tipVan('f', films[j].id)) ? tips[0][1] : from[k][1];
+    for (const l of [pool, hits, tips]) { const j = l.findIndex((x) => x[1] === i); if (j >= 0) l.splice(j, 1); }
     since = films[i].b ? 0 : since + 1;
     out.push(i); last.unshift(i);
   }
@@ -760,6 +773,7 @@ function card(i, back) {
   h.append(el('span', '', f.y)); bg.append(poster(i));
   txt.append(h, el('p', '', f.d.join(' & ')), el('p', '', [f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')));
   c.append(bg, still(i), pic, txt);
+  if (!redo) c.append(...tipLabel('f', f.id));
   if (back) c.setAttribute('aria-hidden', 'true');
   else { for (const a in LABEL) c.append(el('div', 'stamp ' + a, redo && REDO[a]?.[0] || LABEL[a]));
     const m = el('button', 'more');
@@ -782,7 +796,7 @@ function setRedo() {
   for (const a in REDO) { const b = $(`#acts [data-a=${a}]`); b.dataset.l = redo ? REDO[a][0] : LABEL[a]; b.title = redo ? REDO[a][1] : LABEL[a]; b.setAttribute('aria-label', b.title); }
 }
 function draw() {
-  const was = redo; setRedo();
+  const was = redo; setRedo(); paintTips();
   deck = deck.filter((i) => (redo ? toRate(films[i]) && !later.has(films[i].id) : free(films[i])));
   const next = redo ? reswipe(6) : best(6);
   while (deck.length < 2 && next.length) deck.push(next.shift());
@@ -857,6 +871,7 @@ function closeInfo() {
   if (!$('#rater').hidden) { rater(); draw(); $(`#rlist [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#samen').hidden) { samen(); draw(); $(`#guit [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#buddy').hidden) { buddy(); draw(); $(`#bgrid [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
+  if (!$('#friends').hidden) { friends(); draw(); $(`#tips .f [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   list(); draw(); $(`#grid [data-i="${i}"]`)?.focus({ preventScroll: true });
 }
 // Keuze aanpassen vanuit de lijst, of als je opnieuw langs je geziene films swipet.
@@ -1082,7 +1097,7 @@ async function info(i, own = false) {
   };
   a.append(h, meta, tags);
   // Meteen bovenaan, dus nog voordat de beschrijving geladen is.
-  if (pals().length) { const v = el('div', 'vonden'); v.append(el('h3', '', 'Je vrienden'), verdicts(i) || el('p', 'meta', 'Nog niemand heeft deze film gezien of op de watchlist.')); a.append(v); }
+  if (pals().length) { const v = el('div', 'vonden'); v.append(...tipLabel('f', f.id), el('h3', '', 'Je vrienden'), verdicts(i) || el('p', 'meta', 'Nog niemand heeft deze film gezien of op de watchlist.'), ...tipKnop('f', f, () => poster(i), (p) => (has(p.s, i) ? 'seen' : has(p.w, i) ? 'watch' : ''))); a.append(v); }
   if (own || redo) a.append(choose(f));
   a.append(waarBlok(f), text, rest);
   box.replaceChildren(hero, a); box.hidden = false; box.scrollTop = 0; x.focus({ preventScroll: true });
@@ -1313,7 +1328,7 @@ document.querySelector('[data-test]').onclick = startTest;
 const TOUR = [
   ['#acts', 'Swipe door de films', 'Veeg de poster naar rechts als je de film hebt gezien, naar links als dat niet zo is, en omhoog voor je watchlist. Deze knoppen doen hetzelfde. Tik op de poster voor meer over de film.'],
   ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je dan tot 5 sterren, ook halve, en een hartje voor je favorieten.'],
-  ['#pal', 'Vrienden', 'Voeg vrienden toe, bekijk wat zij hebben gezien en zoek samen iets uit om te kijken.'],
+  ['#pal', 'Vrienden', 'Voeg vrienden toe, bekijk wat zij hebben gezien, geef ze tips en zoek samen iets uit om te kijken.'],
   ['#open', 'Videotheek', 'Hier staan je films en series, elk met een eigen kast. Hield je ze al bij op Letterboxd, IMDb of een andere site? Haal ze dan op via Instellingen.'],
 ];
 let tourDue = false, tourAt = -1, tourBack = 0, tourT;
@@ -1377,7 +1392,7 @@ let code = globalThis.claude?.use ? null : store('gezien-uitnodiging');
 const keepCode = (c) => { code = c; try { if (c) localStorage.setItem('gezien-uitnodiging', JSON.stringify(c)); else localStorage.removeItem('gezien-uitnodiging'); } catch {} };
 if (globalThis.claude?.use) document.body.classList.add('incl');
 const nosync = () => { $('#nosync').hidden = !!A || !!test || !Object.keys(S.d).length; };
-const keepA = () => { nosync(); try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
+const keepA = () => { nosync(); zetTips(); try { if (A) localStorage.setItem('gezien-account', JSON.stringify(A)); else localStorage.removeItem('gezien-account'); } catch {} };
 async function rpc(fn, args) {
   const body = JSON.stringify(args);
   const r = await fetch(API + 'tb_' + fn, { method: 'POST', headers: { apikey: APIKEY, 'content-type': 'application/json' }, body, keepalive: body.length < 50000, signal: AbortSignal.timeout?.(25000) });
@@ -1437,7 +1452,7 @@ async function pull() {
         const l = test ? test.L : L;
         if (l.t > (r.lb?.t || 0)) lbdoc?.set(l).catch(() => {});
       } else if (dirty) push();
-      stuurDiensten();
+      stuurDiensten(); loadTips();
       // Wie al een profielfoto had gekozen zonder account, neemt die mee.
       if (!A.av && V.av && !test) await saveFace(V.av).catch(() => {});
       if (JSON.stringify([A.f, A.av]) !== was) { if (!$('#friends').hidden) friends(); else if (!$('#buddy').hidden) buddy(); }
@@ -1454,7 +1469,7 @@ addEventListener('storage', (e) => {
 });
 // Wie naar zijn vrienden kijkt, ziet hun nieuwe films vanzelf verschijnen.
 setInterval(() => { if (A && !test && !document.hidden && !($('#friends').hidden && $('#buddy').hidden)) { sync(); if (!$('#buddy').hidden && B.kind === 'series') loadPalSeries().then(() => buddySeries()); else if (!$('#samen').hidden && G.kind === 'series') samen(); } }, 20000);
-const ERR = { gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
+const ERR = { friend: 'Jullie zijn geen vrienden meer.', tips: 'Je hebt veel tips gegeven. Probeer het later nog eens.', gone: 'Dit account bestaat niet meer.', many: 'Een van jullie heeft het maximale aantal vrienden.', lbn: 'Dit is geen Letterboxd-naam. Je vindt hem in de link van je profiel: letterboxd.com/jouwnaam.', name: 'Kies een naam van 2 tot 24 tekens.', password: 'Kies een wachtwoord van minstens 6 tekens.', taken: 'Deze naam is al bezet. Is hij van jou, log dan in. Kies anders een andere naam.', wrong: 'Deze naam en dit wachtwoord horen niet bij elkaar.', busy: 'Te vaak geprobeerd. Wacht een kwartier en probeer het opnieuw.', invite: 'Deze link werkt niet meer. Vraag je vriend om een nieuwe.', self: 'Dit is je eigen link. Stuur hem naar een vriend.' };
 const why = (o) => ERR[o?.error] || 'Dit lukt nu niet. Controleer je verbinding en probeer het opnieuw.';
 // ---------- Letterboxd-naam bij je account ----------
 // Neemt 'naam', '@naam' en een link naar het profiel aan.
@@ -1613,7 +1628,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => ($('#samen').hidden ? buddySeries() : samen()), half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); vkind = 'series'; $('#series').hidden = false; $('#sfilter').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
@@ -1981,6 +1996,7 @@ function friends() {
   }));
   if (!all.length) { $('#pals').append(el('li', 'none', 'Nog niemand toegevoegd.')); addBox(true); }
   $('#gopen').hidden = !all.length;
+  tipRij();
   if (!$('#buddy').hidden) buddy();
   if (!$('#samen').hidden) samen();
   if (!$('#people').hidden) folk();
@@ -1999,6 +2015,101 @@ function favorites(p, used) {
 }
 function addBox(on) { $('#addbox').hidden = !on; $('#padder').setAttribute('aria-expanded', !!on); }
 $('#padder').onclick = () => { addBox($('#addbox').hidden); if (!$('#addbox').hidden) $('#friends').scrollTop = 0; };
+// ---------- Tips: raad een vriend een film of serie aan. Alleen tussen accounts, zie database/tips.sql ----------
+// A.tips: { in: [[van, soort, id, tijd]], uit: [[naar, soort, id]] }, soort 'f' of 's'. A.tg: tot wanneer je tips hebt gezien bij Vrienden.
+let tipIn = new Map(), tipUit = new Set(), tipN = 0, tipStand = '';
+function zetTips() {
+  const wie = new Map((A?.f || []).map((p) => [p.id, p])); tipIn = new Map(); tipUit = new Set((A?.tips?.uit || []).map((x) => x.join()));
+  for (const [van, s, id, t] of A?.tips?.in || []) { const p = wie.get(van), k = s + id; if (p) { const x = tipIn.get(k) || { t, van: [] }; x.van.push(p); tipIn.set(k, x); } }
+  paintTips();
+}
+// Wie dit tipte en wanneer het laatst. In de testmodus zijn er geen tips.
+function tipVan(s, id) { return test ? undefined : tipIn.get(s + id); }
+// Moet een tip nog langskomen? Ook als je hem eerder op niet gezien of weet niet zette.
+const tipOpen = (s, id, k, t) => { const x = tipVan(s, id); return !!x && (!k || (['no', 'skip'].includes(k) && t < x.t)); };
+const tipped = (f) => tipOpen('f', f.id, now(f.id), S.d[f.id]?.[1]);
+// Alle open tips, nieuwste eerst.
+function openTips() {
+  if (!tipIn.size) return [];
+  const S2 = store('gezien-series') || {};
+  return [...tipIn].map(([k, x]) => ({ s: k[0], id: +k.slice(1), ...x })).filter((x) => (x.s === 'f' ? at.has(x.id) && tipped(films[at.get(x.id)]) : tipOpen('s', x.id, S2[x.id]?.[0], S2[x.id]?.[1]))).sort((a, b) => b.t - a.t);
+}
+// Wat je op een ander toestel met een getipte serie deed, staat hier pas na het ophalen. Tot dan tellen tips voor series niet mee.
+let serieBij = false, serieLoad = null;
+const serieTips = () => (serieLoad ??= loadSeries().then((s) => s.flush()).then(() => { serieBij = true; paintTips(); }).catch(() => {}).finally(() => (serieLoad = null)));
+// Het getal bij Vrienden: tips die je daar nog niet zag.
+function paintTips() {
+  const n = test || !films.length ? 0 : openTips().filter((x) => x.t > (A?.tg || 0) && (serieBij || x.s === 'f')).length, b = $('#pal');
+  if (n) { b.dataset.tips = n > 9 ? '9+' : n; b.setAttribute('aria-label', `Vrienden, ${n} ${n > 1 ? 'nieuwe tips' : 'nieuwe tip'}`); } else { delete b.dataset.tips; b.removeAttribute('aria-label'); }
+}
+const namen = (l) => new Intl.ListFormat('nl').format(l.map((p) => p.n));
+// Lijstjes van nul of één element, zodat je ze zo in append kunt zetten.
+function tipLabel(s, id) {
+  const x = tipVan(s, id); if (!x) return [];
+  const e = el('div', 'tipvan'); e.append(avatar(x.van[0].av, x.van[0].n), el('span', '', 'Tip van ' + (x.van.length > 2 ? x.van.length + ' vrienden' : namen(x.van)))); return [e];
+}
+// kent(vriend): 'seen', 'watch' of ''. pic(): de poster.
+function tipKnop(s, f, pic, kent) {
+  if (!A?.f?.length || test) return [];
+  const b = el('button', 'alt tipknop');
+  b.paint = () => { const l = (A?.f || []).filter((p) => tipUit.has([p.id, s, f.id].join())); b.textContent = l.length ? 'Getipt aan ' + namen(l) : `Tip deze ${s === 'f' ? 'film' : 'serie'} aan een vriend`; };
+  b.paint(); b.onclick = () => openTip(s, f, pic, kent); return [b];
+}
+function openTip(s, f, pic, kent) {
+  $('#tipwat').replaceChildren(pic(), el('div')); $('#tipwat').lastChild.append(el('b', '', f.t), el('small', '', f.y));
+  $('#tipuitleg').textContent = `Je vriend krijgt je tip te zien bij het swipen door ${s === 'f' ? 'films' : 'series'}, met je naam erbij.`;
+  $('#tiplink').hidden = !pals().some(([, p]) => !p.live); $('#tipmsg').textContent = '';
+  $('#tipwie').replaceChildren(...[...A.f].sort((a, b) => a.n.localeCompare(b.n, 'nl')).map((p) => {
+    const li = el('li'), d = el('div', '', p.n), sub = el('small'), b = el('button'), k = kent(p), key = [p.id, s, f.id].join();
+    const paint = () => {
+      const on = tipUit.has(key);
+      sub.textContent = k === 'seen' ? (on ? 'Getipt, en gezien' : 'Heeft hem al gezien') : k === 'watch' ? (on ? 'Getipt, en op de watchlist' : 'Wil hem al zien') : ''; sub.hidden = !sub.textContent;
+      b.textContent = on ? 'Getipt' : 'Tip'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? `Tip aan ${p.n} terugnemen` : `Tip aan ${p.n}`);
+    };
+    b.onclick = async () => {
+      const on = !tipUit.has(key), token = A?.token; let r;
+      if (!token) return;
+      b.disabled = true; tipN++;
+      try { r = await rpc('tip', { token, naar: p.id, soort: s, item: f.id, aan: on }); } catch {}
+      tipN++; b.disabled = false;
+      if (r?.ok && A?.token === token) { const uit = (A.tips?.uit || []).filter((x) => x.join() !== key); A.tips = { in: [], ...A.tips, uit: on ? [[p.id, s, f.id], ...uit] : uit }; keepA(); }
+      $('#tipmsg').textContent = !r?.ok ? why(r) : on ? `${p.n} krijgt je tip.` : `Je tip aan ${p.n} is teruggenomen.`;
+      paint(); if (document.activeElement === document.body) b.focus({ preventScroll: true });
+    };
+    paint(); d.append(sub); li.append(avatar(p.av, p.n), d, ...(k ? [] : [b])); return li;
+  }));
+  $('#tipaan').hidden = false; $('#tipaan').scrollTop = 0; $('#tipklaar').focus();
+}
+$('#tipklaar').onclick = () => { $('#tipaan').hidden = true; document.querySelectorAll('.tipknop').forEach((b) => { b.paint(); if (b.offsetParent) b.focus({ preventScroll: true }); }); };
+// Gaat mee met elke keer dat je lijst ververst. Gaf je intussen zelf een tip, dan is het antwoord al oud en telt het niet.
+async function loadTips() {
+  const token = A?.token, n = tipN; let r;
+  try { r = await rpc('tips', { token }); } catch {}
+  if (!r?.in || !r.uit || n !== tipN || A?.token !== token) return;
+  const nu = () => { if (!serieBij && !test && openTips().some((x) => x.s === 's')) serieTips(); };
+  if (JSON.stringify(r) === JSON.stringify(A.tips)) return nu();
+  A.tips = r; if (!$('#friends').hidden && !test) A.tg = Math.max(A.tg || 0, ...r.in.map((x) => x[3])); keepA(); nu();
+  if (test) return;
+  if (!holding && shown === null && !$('.card.drag') && $('#rate').hidden) draw();
+  seriesLoad?.then((s) => s.refresh(), () => {});
+  if (!$('#friends').hidden) tipRij();
+}
+// Bij Vrienden: wat je vrienden je aanraadden en je nog niet had gekozen.
+async function tipRij() {
+  if (!test && !serieBij && openTips().some((x) => x.s === 's')) await serieTips();
+  if ($('#friends').hidden) return;
+  const l = test ? [] : openTips(), stand = JSON.stringify(l.map((x) => [x.s, x.id, x.van.map((p) => p.n)])), box = $('#tips'), rij = box.lastElementChild;
+  if (stand === tipStand) return;
+  tipStand = stand; let tegel = () => null;
+  if (l.some((x) => x.s === 's')) { try { tegel = (await loadSeries()).tegel; } catch { if (tipStand === stand) tipStand = ''; } if (tipStand && tipStand !== stand) return; }
+  nearTips.disconnect();
+  rij.replaceChildren(...l.map((x) => {
+    const b = x.s === 'f' ? thumb(films[at.get(x.id)], nearTips) : tegel(x.id); if (!b) return null;
+    const e = el('div', x.s); b.setAttribute('aria-label', `${b.title}, ${x.s === 'f' ? 'film' : 'serie'}, tip van ${namen(x.van)}`);
+    e.append(b, el('small', '', 'van ' + namen(x.van))); return e;
+  }).filter(Boolean));
+  box.hidden = !rij.children.length;
+}
 // ---------- Profielfoto: een personage uit gezichten.webp (tools/profielfotos.py). Zonder keuze hoort bij elke naam een vast plaatje. ----------
 let FACES = null, faceAt = {}, faceLoad = null;
 const loadFaces = () => (faceLoad ??= fetch('gezichten.json' + vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((g) => {
@@ -2051,7 +2162,7 @@ let faceBack = null;
 function openFaces(from) { faceBack = from; $('#fmsg').textContent = ''; $('#faces').hidden = false; $('#faces').scrollTop = 0; faces(); loadFaces().then(() => { if (!FACES) $('#fmsg').textContent = why(); }); $('#fdone').focus(); }
 $('#fdone').onclick = () => { $('#faces').hidden = true; meCards(); faceBack?.focus(); };
 // Zonder account en zonder naam kun je nog geen link sturen: dan staat dat deel meteen open.
-function openFriends() { closePages(); addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+function openFriends() { closePages(); tipStand = ''; if (A && !test) { A.tg = Math.max(0, ...(A.tips?.in || []).map((x) => x[3])); keepA(); } addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); meCards(); relink(); };
 $('#send').onclick = async () => {
@@ -2204,7 +2315,7 @@ let limit = PAGE, rowsNow = [], vkind = 'films';
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
 const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { if (isIntersecting) scherp(b, +b.dataset.i, `url(t/${Math.floor(b.dataset.i / 64)}.webp)`, '800% 800%'); else b.style.backgroundImage = ''; }), { root: $(root), rootMargin: '500px 0px' });
 const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
-const near = posters('#list'), nearPals = posters('#friends');
+const near = posters('#list'), nearPals = posters('#friends'), nearTips = posters('#friends');
 atEnd('#list', '#end', () => { if (limit < rowsNow.length) grid(limit, limit += PAGE); });
 function thumb(f, watch) {
   const b = el('button'), i = at.get(f.id), k = i % 64;
@@ -2485,6 +2596,7 @@ addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (tourAt) $('#tprev').click(); }
     return;
   }
+  if (!$('#tipaan').hidden) { if (esc) $('#tipklaar').click(); return; }
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
   if (!$('#faces').hidden) { if (esc) $('#fdone').click(); return; }
   if (!$('#lbask').hidden) { if (esc) $('#lbno').click(); return; }
@@ -2503,7 +2615,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!$('#rater').hidden) { if (esc) $('#rclose').click(); return; }
-  if (!($('#buddy').hidden && $('#samen').hidden) && !$('#sdetail').hidden) { seriesLoad?.then((s) => s.key(e, esc, back), () => {}); return; }
+  if (!$('#friends').hidden && !$('#sdetail').hidden) { seriesLoad?.then((s) => s.key(e, esc, back), () => {}); return; }
   if (!$('#samen').hidden) { if (esc) $('#gclose').click(); return; }
   if (!$('#buddy').hidden) { if (esc) $('#bclose').click(); return; }
   if (!$('#people').hidden) { if (esc) $('#oclose').click(); return; }
@@ -2525,7 +2637,7 @@ try {
   films.forEach((f, i) => at.set(f.id, i));
   // Staat het filter op jouw diensten, dan wacht de eerste film daar even op.
   if (Q.m) await Promise.race([loadWaar(), new Promise((k) => setTimeout(k, 5000))]);
-  rebuild(); draw(); connect().catch(greet); fromHash(); bijgewerkt(); setTimeout(loadMore, 2000); setTimeout(loadWaar, alleen ? 0 : 2500); setTimeout(jfVanzelf, 3000);
+  zetTips(); rebuild(); draw(); connect().catch(greet); fromHash(); bijgewerkt(); setTimeout(loadMore, 2000); setTimeout(loadWaar, alleen ? 0 : 2500); setTimeout(jfVanzelf, 3000);
 } catch { $('.empty').textContent = 'De films laden niet. Controleer je verbinding en open de pagina opnieuw.'; }
 }
 </script></body></html>

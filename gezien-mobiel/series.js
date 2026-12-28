@@ -48,10 +48,12 @@ export async function begin(x) {
 
   // ---------- Bewaren: op dit toestel, en bij een account of in Claude ook online ----------
   let dirty = false, busy = null, timer, bound = null;
+  // Een tip van een vriend komt langs, ook als je de serie eerder op niet gezien zette.
+  const tipped = (f) => { const t = x.tipVan('s', f.id), r = rec(f); return !!t && (!r?.[0] || (['no', 'skip'].includes(r[0]) && r[1] < t.t)); };
   const read = () => { S = { ...x.store(KEY) }; Q = { g: [], e: [], d: [], ...x.store(FILTER) }; };
   // Per serie wint de nieuwste keuze.
   function merge(o) { let any = false; for (const id in o || {}) if (!S[id] || o[id][1] > S[id][1]) { S[id] = o[id]; any = true; } return any; }
-  function save() { merge(x.store(KEY)); x.store(KEY, S); if (x.inTest()) return; dirty = true; clearTimeout(timer); timer = setTimeout(() => push().catch(() => {}), 900); }
+  function save() { merge(x.store(KEY)); x.store(KEY, S); x.paintTips(); if (x.inTest()) return; dirty = true; clearTimeout(timer); timer = setTimeout(() => push().catch(() => {}), 900); }
   const push = () => (busy ??= send().finally(() => (busy = null)));
   async function send() {
     if (x.inTest()) return;
@@ -85,11 +87,11 @@ export async function begin(x) {
   document.addEventListener('visibilitychange', () => { if (document.hidden ? dirty : !$('#series').hidden || x.inList()) push().catch(() => {}); });
   function put(f, o) {
     const r = rec(f) || ['', 0, 0, 0, 0, 0], n = { k: r[0], s: r[2], e: r[3], n: r[4], h: r[5], ...o };
-    S[f.id] = [n.k, Math.max(Date.now(), r[1] + 1), n.s, n.e, n.n, n.h ? 1 : 0]; save();
+    S[f.id] = [n.k, Math.max(Date.now(), r[1] + 1, (x.tipVan('s', f.id)?.t || 0) + 1), n.s, n.e, n.n, n.h ? 1 : 0]; save();
   }
 
   // ---------- Volgorde: bekende series eerst, en wat lijkt op wat je hebt gezien ----------
-  const free = (f) => { const r = rec(f); return !r?.[0] || (r[0] === 'skip' && Date.now() - r[1] > MONTH); };
+  const free = (f) => { const r = rec(f); return tipped(f) || !r?.[0] || (r[0] === 'skip' && Date.now() - r[1] > MONTH); };
   const fits = (f) => x.fits(f, Q, f.c), filtered = () => x.nFilter(Q);
   // Alles gehad en de ratingmodus staat aan: opnieuw langs geziene series zonder sterren, net als bij de films.
   let redo = false;
@@ -108,7 +110,15 @@ export async function begin(x) {
     const last = [...deck, ...hist.slice(-3).map((h) => h.i)].map((i) => list[i]);
     const score = (f, i) => Math.log(votes(f) + 1) + .5 * Math.max(-2, Math.min(3, like.get(i) || 0)) + .6 * Math.tanh(f.g.reduce((s, g) => s + (taste.get(g) || 0), 0) / 10)
       - .25 * last.reduce((s, o) => s + o.g.filter((g) => f.g.includes(g)).length / (f.g.length || 1), 0);
-    return list.map((f, i) => [f, i]).filter(([f, i]) => free(f) && fits(f) && !deck.includes(i)).map(([f, i]) => [score(f, i), i]).sort((a, b) => b[0] - a[0]).slice(0, n).map((a) => a[1]);
+    const pool = list.map((f, i) => [f, i]).filter(([f, i]) => free(f) && fits(f) && !deck.includes(i)).map(([f, i]) => [score(f, i), i]).sort((a, b) => b[0] - a[0]).map((a) => a[1]);
+    // Tips komen snel langs, de oudste eerst, met steeds twee andere series ertussen. Net als bij de films.
+    const tip = (i) => x.tipVan('s', list[i].id), tips = pool.filter((i) => tipped(list[i])).sort((a, b) => tip(a).t - tip(b).t), out = [], before = [...hist.slice(-2).map((h) => h.i), ...deck];
+    while (out.length < n && pool.length) {
+      const i = tips.length && ![...before, ...out].slice(-2).some(tip) ? tips[0] : pool[0];
+      for (const l of [pool, tips]) { const j = l.indexOf(i); if (j >= 0) l.splice(j, 1); }
+      out.push(i);
+    }
+    return out;
   }
 
   // ---------- Posters: s/N.webp 4x8 groot, s/kN.webp klein, 16x16 ----------
@@ -138,6 +148,7 @@ export async function begin(x) {
     h.append(el('span', '', years(f))); bg.append(poster(i));
     t.append(h, el('p', '', f.c.join(' & ') || f.l), el('p', '', `${seasons(f)}, ${count(total(f))}`));
     c.append(bg, x.still(i, 's'), poster(i), t);
+    if (!redo) c.append(...x.tipLabel('s', f.id));
     if (back) { c.setAttribute('aria-hidden', 'true'); return c; }
     for (const a in LABEL) c.append(el('div', 'stamp ' + a, redo && REDO[a]?.[0] || LABEL[a]));
     const m = el('button', 'more');
@@ -399,7 +410,8 @@ export async function begin(x) {
   };
   function known(f) {
     const v = el('div', 'vonden');
-    if (x.pals().length) v.append(el('h3', '', 'Je vrienden'), chips(at.get(f.id)) || el('p', 'meta', x.palsBad() ? 'De series van je vrienden laden niet. Controleer je verbinding.' : 'Nog niemand heeft deze serie gezien of op de watchlist.'));
+    if (x.pals().length) v.append(...x.tipLabel('s', f.id), el('h3', '', 'Je vrienden'), chips(at.get(f.id)) || el('p', 'meta', x.palsBad() ? 'De series van je vrienden laden niet. Controleer je verbinding.' : 'Nog niemand heeft deze serie gezien of op de watchlist.'),
+      ...x.tipKnop('s', f, () => small(el('div', 'pic'), at.get(f.id)), (p) => x.pals().find(([id]) => id === p.id)?.[2]?.[f.id]?.[0] || ''));
     return v;
   }
 
@@ -434,7 +446,7 @@ export async function begin(x) {
     // Alleen uit het eerste seizoen, zodat je niets te vroeg ziet.
     const l = await x.stills(i, 's'); if (shown === i && text.isConnected) x.strooi(text, rest, l[0] || []);
   }
-  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
+  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); if ($('#buddy').hidden && $('#samen').hidden) return $(`#tips .s [data-i="${i}"]`)?.focus({ preventScroll: true }); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
 
   // ---------- Scherm ----------
   // Swipen staat onder de knop Series, je eigen lijst in de Videotheek.
@@ -461,6 +473,8 @@ export async function begin(x) {
     mode() { later.clear(); if (!x.rmode()) hist = hist.filter((h) => !h.redo); refresh(); },
     // Testmodus aan of uit: andere lijst.
     reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; },
+    // Bij Vrienden: de poster van een getipte serie.
+    tegel(id) { const f = list[at.get(id)]; if (!f) return null; const b = tile(f); b.onclick = () => detail(at.get(id), true); return b; },
     refresh, friend, together, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
