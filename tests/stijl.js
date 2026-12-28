@@ -1,6 +1,6 @@
 // Wisselen van uitstraling: werkt direct, blijft na herladen, alle knoppen passen, en teruggaan herstelt alles.
 // Slaat de accountvraag over; die staat in account.js.
-const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}';}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
+const zonderVraag=b=>{const n=b.newContext.bind(b);b.newContext=async o=>{const c=await n(o);await c.addInitScript(()=>{try{sessionStorage['gezien-profiel']=sessionStorage['gezien-tour']=1,localStorage['gezien-uitleg']='{"friends":1,"account":1}',localStorage['gezien-raten']??=0;}catch{}});return c};b.newPage=async o=>(await b.newContext(o)).newPage();return b};
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const innerW=w=>w/2-30;
 const P=path.join(__dirname,'../gezien-mobiel'),OUT=process.argv[2];

@@ -1209,13 +1209,14 @@ function giver(f, done, get = (g) => rated(g.id), set = rate) {
   paint();
   return { row, heart };
 }
-// Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. Heb je alles gehad, zie setRedo. De keuze geldt op dit toestel.
-let rmode = !!store('gezien-raten'), rateDone = null, rateAt = 0, tipT;
+// Ratingmodus: na elke film die je op gezien zet, vraagt de app wat je ervan vond. Heb je alles gehad, zie setRedo.
+// Hij staat aan tot je hem zelf uitzet (0). De keuze geldt op dit toestel.
+let rmode = store('gezien-raten') !== 0, rateDone = null, rateAt = 0, tipT;
 const paintMode = () => { for (const q of ['#rmode', '#srmode']) $(q).setAttribute('aria-pressed', rmode); };
 paintMode();
 // Een stand voor films en series samen.
 function flipMode(wat, where) {
-  rmode = !rmode; try { rmode ? localStorage.setItem('gezien-raten', 1) : localStorage.removeItem('gezien-raten'); } catch {}
+  rmode = !rmode; try { localStorage.setItem('gezien-raten', rmode ? 1 : 0); } catch {}
   paintMode(); closeInfo();
   later.clear(); if (!rmode) hist = hist.filter((h) => !h.r);
   tip(rmode ? `Ratingmodus aan: geef sterren na elke geziene ${wat}` : 'Ratingmodus uit', 2600, where);
@@ -1327,7 +1328,7 @@ document.querySelector('[data-test]').onclick = startTest;
 // [wat er oplicht, kop, uitleg]. Wat niet in beeld staat, valt weg.
 const TOUR = [
   ['#acts', 'Swipe door de films', 'Veeg de poster naar rechts als je de film hebt gezien, naar links als dat niet zo is, en omhoog voor je watchlist. Deze knoppen doen hetzelfde. Tik op de poster voor meer over de film.'],
-  ['#rmode', 'Ratingmodus', 'Zet de ster aan om films meteen sterren te geven. Na elke film die je op gezien zet, kies je dan tot 5 sterren, ook halve, en een hartje voor je favorieten.'],
+  ['#rmode', 'Ratingmodus', 'Staat de ster aan, dan kies je na elke film die je op gezien zet tot 5 sterren, ook halve, en een hartje voor je favorieten. Liever niet? Tik op de ster om dit uit te zetten.'],
   ['#pal', 'Vrienden', 'Voeg vrienden toe, bekijk wat zij hebben gezien, geef ze tips en zoek samen iets uit om te kijken.'],
   ['#open', 'Videotheek', 'Hier staan je films en series, elk met een eigen kast. Hield je ze al bij op Letterboxd, IMDb of een andere site? Haal ze dan op via Instellingen.'],
 ];
