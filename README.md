@@ -23,7 +23,7 @@ Exports inlezen gebeurt in `importeer.js`, helemaal in de browser. Letterboxd ko
 
 Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
 
-Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
+Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). Op de pagina van een vriend staat een knop naar diens vrienden, in hetzelfde scherm als het zoeken (`openPeople`); je ziet ze alleen van wie je zelf vriend bent, en alleen tussen accounts (`database/vriendenvan.sql`, draaien na `vergeten.sql`). In Claude zijn er geen accounts.
 
 Wie zijn wachtwoord kwijt is, tikt bij het inloggen op Wachtwoord vergeten. Er zijn geen e-mailadressen, dus de aanvraag komt bij de beheerder: die ziet hem bovenaan Vrienden en stuurt de persoon zelf een link (`#nieuw=`), die één keer en hooguit 24 uur werkt. Een aanvraag bewijst niet wie hem deed, dus stuur de link alleen rechtstreeks naar die persoon. Dit staat in `database/vergeten.sql` (draaien na `tips.sql`); de beheerder wijs je daarna met de hand aan (`app.account.beheer`).
 
@@ -137,13 +137,14 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql, tips.sql en vergeten.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql, tips.sql, vergeten.sql en vriendenvan.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/vriendenseries.js   # zonder PSQL alleen vrienden via een link
     PSQL="psql -h … -U postgres" node tests/tips.js   # alleen met PSQL, want tips gaan tussen accounts
     PSQL="psql -h … -U postgres" node tests/vergeten.js   # alleen met PSQL
+    PSQL="psql -h … -U postgres" node tests/vriendenvan.js   # alleen met PSQL
     node tests/rondleiding.js
     node tests/extensie.js
 

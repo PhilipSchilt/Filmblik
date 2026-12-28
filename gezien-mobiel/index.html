@@ -107,7 +107,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 #pal svg{overflow:visible}#pal[data-tips]{position:relative}#pal[data-tips]::after{content:attr(data-tips);position:absolute;box-sizing:border-box;left:calc(50% + 3px);top:3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d3222f;color:#fff;box-shadow:0 0 0 2px var(--bg);font-size:13px;font-weight:700;line-height:20px;text-align:center}
 #tipaan{z-index:8}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
 #tipwie{list-style:none;margin:0;padding:0}#tipwie li{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}#tipwie .av{width:44px}#tipwie li>div{flex:1;overflow-wrap:anywhere;line-height:1.3}#tipwie small{display:block;color:var(--dim);font-size:14px}#tipwie button{flex:none;min-width:84px;padding:0 14px;border-radius:8px;font-size:15px;background:var(--btn);color:var(--btnink)}#tipwie [aria-pressed=true]{background:var(--soft);color:var(--ink)}.fh #tipwie button{border-radius:6px;font-weight:600}.lb #tipwie button{border-radius:4px;font-weight:600}#tipmsg:empty{display:none}#tipmsg{margin:12px 0 0}
-#folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk .av{width:44px}#folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
+#people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}#folk{list-style:none;margin:0;padding:0}#folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}#folk .av{width:44px}#folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}#folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb #folk button{border-radius:4px;font-weight:600}#folk .is{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
 label.f{display:block;margin-bottom:12px}label.f span{display:block;margin-bottom:4px}#invite{z-index:8}#invite>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#invite h2{font-size:34px;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}#invite .main{width:100%;margin:8px 0}
 #qr{display:block;width:min(100%,440px);margin:12px auto;image-rendering:pixelated}
@@ -329,7 +329,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  </form>
  <button id="jin" class="alt">Ik heb al een profiel: inloggen</button>
  <button id="jno">Nu niet</button>
- <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films en series, met sterren en hartjes. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus een nieuw wachtwoord krijg je niet meteen.</p>
+ <p class="small">Andere gebruikers zien je naam en kunnen vriend met je worden. Dan zien ze ook je films en series, met sterren en hartjes, en wie je vrienden zijn. Kies een wachtwoord dat je nergens anders gebruikt en onthoud het goed: we vragen geen e-mailadres, dus een nieuw wachtwoord krijg je niet meteen.</p>
 </div></section>
 <section id="mile" class="sheet" hidden role="dialog" aria-label="Tussenstand"><div>
  <h2><span id="milen"></span> films gezien</h2>
@@ -450,8 +450,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
  <div class="mylb acc" style="margin-top:20px" hidden></div>
 </div></section>
 <section id="people" class="sheet page" hidden aria-label="Vrienden zoeken"><div>
- <div class="top"><h2>Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
- <p>Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films en series.</p>
+ <div class="top"><h2 id="okop">Vrienden zoeken</h2><button id="oclose" class="pill">Terug</button></div>
+ <p id="owat"></p>
  <input id="oq" type="search" placeholder="Zoek op naam" aria-label="Zoek op naam" autocomplete="off" spellcheck="false">
  <p id="omsg" role="status"></p>
  <ul id="folk"></ul>
@@ -459,6 +459,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 <section id="buddy" class="sheet page" hidden aria-label="Films en series van je vriend"><div>
  <div class="top" id="btop"><span></span><h2></h2><button id="bclose" class="pill">Terug</button></div>
  <p id="bsub"></p>
+ <button id="bpals" class="alt" style="margin-bottom:14px" hidden></button>
  <div class="tabs" id="bsoort"><button data-bs="films">Films</button><button data-bs="series">Series</button></div>
  <div id="bseries" hidden></div>
  <div id="bfilms"><button id="bkast" class="kastje"></button><p id="bkmsg" role="status" hidden></p>
@@ -518,7 +519,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
   <button id="vergeet" type="button">Wachtwoord vergeten?</button>
   <button id="anew" type="button" class="alt">Nieuw account maken</button>
   <p id="amsg" role="status"></p>
-  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films en series, met sterren en hartjes. We vragen geen e-mailadres.</p>
+  <p class="small">Kies een wachtwoord van minstens 6 tekens dat je nergens anders gebruikt. Andere gebruikers zien je naam en kunnen vriend met je worden; dan zien ze ook je films en series, met sterren en hartjes, en wie je vrienden zijn. We vragen geen e-mailadres.</p>
  </form>
  <div id="aout" hidden>
   <button id="me2"></button>
@@ -2148,7 +2149,7 @@ async function relink() {
 function friends() {
   const acc = A && !test;
   $('#pintro').textContent = acc ? 'Zoek wie er al op Tinderboxd zit, of stuur je link naar iemand die nog geen account heeft. Jullie zijn dan meteen vrienden en zien elkaars films en series.' : 'Stuur je link naar een vriend. Die tikt erop en stuurt er één terug. Daarna zie je bij elke film of je vriend hem heeft gezien.';
-  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
+  $('#pwarn').textContent = acc ? 'Iedereen met een account kan je vinden, vriend met je worden en dan je lijst en je vrienden zien. Je krijgt daar geen vraag over.' : 'In de link staan je naam, je geziene films, je series en je watchlist. Stuur hem dus alleen naar mensen die dat mogen zien.';
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
@@ -2554,16 +2555,23 @@ $('#rq').oninput = () => rater(true);
 $('#raten').onclick = () => { R.tab = 'todo'; $('#rq').value = ''; $('#rater').hidden = false; rater(true); $('#rclose').focus(); };
 $('#rclose').onclick = () => { $('#rater').hidden = true; list(); draw(); ($('#raten').hidden ? $('#close') : $('#raten')).focus(); };
 // ---------- Vrienden zoeken ----------
-let everyone = null, adding = new Set();
-async function openPeople() {
-  $('#oq').value = ''; $('#omsg').textContent = everyone ? '' : 'Even geduld…'; $('#people').hidden = false; $('#people').scrollTop = 0; $('#oclose').focus(); folk();
-  let r; try { r = await rpc('people', { token: A.token }); } catch {}
-  if (r?.people) everyone = r.people;
+// Hetzelfde scherm toont iedereen, of de vrienden van één vriend: dan is van { id, n, kind, terug }. Van de ene vriend kun je door naar de volgende, dus terug is
+// wat hier daarvoor stond (undefined: dit scherm was dicht). lijsten: per vriend de laatst geladen lijst, '' is iedereen.
+let van = null, lijsten = {}, adding = new Set();
+async function openPeople(v = null) {
+  const id = v?.id || '', hier = () => (van?.id || '') === id;
+  van = v;
+  $('#okop').textContent = v ? 'Vrienden van ' + v.n : 'Vrienden zoeken';
+  $('#owat').textContent = v ? 'Tik op Vriend worden en jullie zien meteen elkaars films en series.' : 'Iedereen met een account op Tinderboxd. Tik op Vriend worden en jullie zien meteen elkaars films en series.';
+  $('#oq').value = ''; $('#omsg').textContent = lijsten[id] ? '' : 'Even geduld…'; $('#people').hidden = false; $('#people').scrollTop = 0; $('#oclose').focus(); folk();
+  let r; try { r = await (v ? rpc('friendsof', { token: A.token, id }) : rpc('people', { token: A.token })); } catch {}
+  if (r?.people) lijsten[id] = r.people; else if (r?.error) delete lijsten[id];
+  if (!hier()) return;
   $('#omsg').textContent = r?.people ? '' : why(r);
   folk();
 }
 function folk() {
-  const mates = new Set((A?.f || []).map((p) => p.id)), q = norm($('#oq').value.trim()), all = (everyone || []).filter((p) => norm(p.n + ' ' + (p.lbn || '')).includes(q));
+  const mates = new Set((A?.f || []).map((p) => p.id)), q = norm($('#oq').value.trim()), lijst = lijsten[van?.id || ''], all = (lijst || []).filter((p) => norm(p.n + ' ' + (p.lbn || '')).includes(q));
   $('#folk').replaceChildren(...all.map((p) => {
     const li = el('li'), d = el('div', '', p.n), is = mates.has(p.id), b = el('button', is ? 'is' : '', is ? 'Bekijk films' : 'Vriend worden');
     if (p.lbn) d.append(' ', lbLink(p.lbn));
@@ -2571,7 +2579,9 @@ function folk() {
     b.onclick = () => (is ? openBuddy(p.id) : addFriend(p));
     li.append(avatar(p.av, p.n), d, b); return li;
   }));
-  if (everyone && !all.length) $('#folk').append(el('li', '', q ? 'Niemand gevonden met deze naam.' : 'Er zijn nog geen andere gebruikers. Stuur je link om iemand uit te nodigen.'));
+  $('#owat').hidden = !!van && !lijst?.some((p) => !mates.has(p.id));
+  $('#oq').hidden = !!van && !q && (lijst?.length || 0) < 8;
+  if (lijst && !all.length) $('#folk').append(el('li', '', q ? 'Niemand gevonden met deze naam.' : van ? `${van.n} heeft verder nog geen vrienden.` : 'Er zijn nog geen andere gebruikers. Stuur je link om iemand uit te nodigen.'));
 }
 async function addFriend(p) {
   adding.add(p.id); folk();
@@ -2582,9 +2592,23 @@ async function addFriend(p) {
   $('#omsg').textContent = r?.name ? `${r.name} is nu je vriend.` : why(r);
   $(`#folk [data-id="${p.id}"]`)?.focus({ preventScroll: true });
 }
-$('#find').onclick = openPeople;
+$('#find').onclick = () => openPeople();
 $('#oq').oninput = folk;
-$('#oclose').onclick = () => { $('#people').hidden = true; friends(); $('#find').focus(); };
+$('#oclose').onclick = () => {
+  if (!van) { $('#people').hidden = true; friends(); $('#find').focus(); return; }
+  const { id, kind, terug } = van;
+  if (terug === undefined) $('#people').hidden = true; else openPeople(terug);
+  openBuddy(id);
+  // Intussen geen vrienden meer: dan blijft staan wat eronder ligt.
+  if ($('#buddy').hidden) { if (terug === undefined) friends(); return; }
+  if (kind === 'series') $('[data-bs=series]').click();
+  $('#bpals').focus();
+};
+$('#bpals').onclick = () => {
+  const p = pals().find(([id]) => id === B.id)?.[1]; if (!p) return;
+  const v = { id: B.id, n: p.n, kind: B.kind, terug: $('#people').hidden ? undefined : van };
+  $('#buddy').hidden = true; openPeople(v);
+};
 // ---------- Films van een vriend ----------
 const B = { id: null, kind: 'films', tab: 'all', limit: PAGE, rows: [], own: new Set(), stars: () => [0, 0], near: posters('#buddy') };
 atEnd('#buddy', '#bend', () => { if (B.limit < B.rows.length) bgrid(B.limit, B.limit += PAGE); });
@@ -2636,6 +2660,7 @@ function buddy(top) {
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
   $('#btop h2').textContent = p.n; $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
   { const t = el('span'); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
+  $('#bpals').hidden = !p.live; $('#bpals').textContent = 'Vrienden van ' + p.n;
   const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
   document.querySelectorAll('[data-b]').forEach((b) => {
     b.setAttribute('aria-pressed', !words.length && b.dataset.b === B.tab);
