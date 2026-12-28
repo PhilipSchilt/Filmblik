@@ -2236,7 +2236,17 @@ const bits = (list) => pack(bitmap(list.map((f) => f.id)));
 const here = () => (globalThis.claude?.use ? SITE : location.href.split('#')[0]);
 const bitCache = new Map();
 function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpack(t))); return ((b[i >> 3] || 0) >> (i & 7)) & 1; }
-const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
+// Wie eerst via een losse link vriend werd en nu ook met een account, staat er één keer: zelfde voornaam, en de lijst uit de link zit bijna helemaal in die van het account.
+const zelfde = new Map(), voor = (p) => norm((p.kaal || p.n).trim().split(/\s+/)[0]);
+function dubbel(p) {
+  return !test && !!A?.f?.some((q) => {
+    if (voor(p) !== voor(q)) return false;
+    const k = p.s + '|' + q.s;
+    if (!zelfde.has(k)) { const n = amount(p.s); zelfde.set(k, films.reduce((m, f, i) => m + (has(p.s, i) && has(q.s, i) ? 1 : 0), 0) >= n * .8); }
+    return zelfde.get(k);
+  });
+}
+const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x && !dubbel(p)), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
 const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
 const nf = (n) => n + (n === 1 ? ' film' : ' films');
 // Series in de link: 'id' op de watchlist, 'id.seizoen.aflevering' gezien. Sterren gaan niet mee, net als bij films.
