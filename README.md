@@ -91,9 +91,9 @@ Series ophalen of verversen (nieuwe seizoenen). Bestaande series houden hun plek
     TMDB_TOKEN=... node tools/series.mjs
     python3 tools/seriesposters.py
 
-Daarbovenop staan er altijd 30 Nederlandse series in (`NL` in `series.mjs`). TMDB-stemmen onderschatten die, dus ze hebben een `b`: het aantal stemmen waarmee de app rekent, net als bij Nederlandse films. Zo komen ze bij het swipen tussen de bekende series door in plaats van helemaal achteraan.
+Daarbovenop staan er altijd 40 Nederlandse series in (`NL` in `series.mjs`). TMDB-stemmen onderschatten die, dus ze hebben een `b`: het aantal stemmen waarmee de app rekent, net als bij Nederlandse films. Zo komen ze bij het swipen tussen de bekende series door in plaats van helemaal achteraan.
 
-Hetzelfde geldt voor oude comedy's en klassiekers. Die staan met de hand in `BEKEND` (met `b`) en `MEER` (zonder). Mist er een bekende serie, zet het TMDB-nummer dan achteraan in een van die twee en geef `series.mjs` een hoger aantal mee dan er nu in staan (640). De rest is aangevuld op aantal stemmen, zonder Latijns-Amerikaanse en Turkse series. De kleine posters staan per 256 series in `s/k0.webp`, `s/k1.webp` enzovoort.
+Hetzelfde geldt voor oude comedy's en klassiekers. Die staan met de hand in `BEKEND` (met `b`) en `MEER` (zonder). Mist er een bekende serie, zet het TMDB-nummer dan achteraan in een van die twee en geef `series.mjs` een hoger aantal mee dan er nu in staan (792). De rest is aangevuld op aantal stemmen, zonder Latijns-Amerikaanse en Turkse series. De kleine posters staan per 256 series in `s/k0.webp`, `s/k1.webp` enzovoort.
 
 De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](https://github.com/Sternpaul/letterboxd-lists)) zit er helemaal in. Bijwerken: geef de `id`'s uit `public/letterboxds-top-500-films.json` aan `toevoegen.mjs`; wat er al in zit, wordt overgeslagen.
 
