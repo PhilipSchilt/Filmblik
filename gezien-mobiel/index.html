@@ -1332,50 +1332,89 @@ const TOUR = [
   ['#pal', 'Vrienden', 'Voeg vrienden toe, bekijk wat zij hebben gezien, geef ze tips en zoek samen iets uit om te kijken.'],
   ['#open', 'Videotheek', 'Hier staan je films en series, elk met een eigen kast. Hield je ze al bij op Letterboxd, IMDb of een andere site? Haal ze dan op via Instellingen.'],
 ];
-let tourDue = false, tourAt = -1, tourBack = 0, tourT;
+// Bij het eerste bezoek aan Vrienden en aan Instellingen, elk één keer.
+const UITLEG = {
+  friends: [
+    ['#padder', 'Vrienden toevoegen', 'Hier voeg je iemand toe, bijvoorbeeld door je link te sturen. Daarna zien jullie elkaars films en series.'],
+    ['#me', 'Jouw profielfoto', 'Tik hier om een foto te kiezen. Zo herkennen je vrienden je.'],
+    ['#gopen', 'Samen kijken', 'Kies met wie je gaat kijken en je krijgt films en series die bij jullie allemaal passen.'],
+    ['#tips', 'Tips voor jou', 'Hier staan de films en series die je vrienden je aanraden.'],
+    ['#pals button', 'Je vrienden', 'Tik op een vriend om te zien wat die heeft gezien en wat die ervan vond.'],
+    ['#pals .none', 'Je vrienden', 'Hier komen je vrienden te staan. Heb je er een toegevoegd, dan kun je ook samen iets uitzoeken om te kijken.'],
+  ],
+  account: [
+    ['#look > .looks', 'Uitstraling', 'Kies hoe de app eruitziet. Je ziet het meteen, en je kunt altijd terug.'],
+    ['#look > .kasten', 'Film- en seriekast', 'Kies hoe de kast in je Videotheek eruitziet.'],
+    ['#awaar', 'Mijn streamingdiensten', 'Tik aan wat je hebt. Dan zie je met één tik wat je daar nu kunt kijken.'],
+    ['#haal', 'Letterboxd en andere sites', 'Haal je films en sterren hierheen van Letterboxd, IMDb of een andere site. Met de knop eronder zet je ze juist op Letterboxd.'],
+    ['#ain', 'Account', 'Log in of maak een account. Dan staat je lijst op al je toestellen en zie je wat je vrienden kijken.'],
+    ['#me2', 'Account', 'Je bent ingelogd, dus je lijst staat op al je toestellen. Hieronder kun je uitloggen of je wachtwoord wijzigen.'],
+  ],
+};
+// tourTab: het scherm waar de uitleg bij hoort, of '' voor de rondleiding zelf. tourList: de stappen, vast vanaf het begin.
+let tourDue = false, tourAt = -1, tourBack = 0, tourT, tourTab = '', tourList = [];
+const uitgelegd = (k) => { let o = {}; try { o = JSON.parse(localStorage.getItem('gezien-uitleg')) || {}; if (k) { o[k] = 1; localStorage.setItem('gezien-uitleg', JSON.stringify(o)); } } catch {} return o; }, verteld = {};
+const uitlegTab = () => { const k = test ? '' : Object.keys(UITLEG).find((x) => !$('#' + x).hidden && $('#' + x).classList.contains('page')); return k && !verteld[k] && !uitgelegd()[k] ? k : ''; };
 const tourSkip = () => { try { return !!localStorage.getItem('gezien-tour'); } catch { return false; } }, tourSeen = () => { try { return !!sessionStorage.getItem('gezien-tour'); } catch { return false; } };
 // Zonder kaart, of als je opnieuw langs geziene films swipet, klopt de uitleg over swipen niet.
-const tourStops = () => TOUR.filter(([q]) => q !== '#acts' || ($('.card') && !redo));
+const tourStops = (k) => (k ? UITLEG[k].filter(([q]) => $(q)?.offsetParent) : TOUR.filter(([q]) => q !== '#acts' || ($('.card') && !redo)));
 // Staat er iets anders open, zoals het startscherm of een vriendenlink, dan wacht de rondleiding.
-const tourWaits = () => !films.length || holding || document.hidden || $('#kast') || $('.card.drag') || !$('#rate').hidden || !$('#info').hidden || !$('#lib').hidden || [...document.querySelectorAll('.sheet')].some((e) => !e.hidden);
+const tourWaits = (tab) => !films.length || holding || document.hidden || $('#kast') || $('.card.drag') || !$('#rate').hidden || !$('#info').hidden || !$('#lib').hidden || [...document.querySelectorAll('.sheet')].some((e) => !e.hidden && e.id !== tab);
 function watchTour() {
   clearTimeout(tourT);
-  if (tourAt >= 0) { if (tourWaits() && !document.hidden) { tourBack = tourAt; hideTour(); tourDue = true; } else placeTour(); }
+  const tab = tourAt < 0 && uitlegTab();
+  if (tourAt >= 0) {
+    if (document.hidden || !(tourWaits(tourTab) || (tourTab && $('#' + tourTab).hidden))) placeTour();
+    else { if (!tourTab) { tourBack = tourAt; tourDue = true; } hideTour(); }
+  } else if (tab) { if (!tourWaits(tab)) startTour(0, tab); }
   else if (tourDue) { if (test || tourSkip() || tourSeen()) tourDue = false; else if (!tourWaits()) startTour(tourBack); }
-  if (tourDue || tourAt >= 0) tourT = setTimeout(watchTour, 300);
+  if (tourDue || tourAt >= 0 || tab) { clearTimeout(tourT); tourT = setTimeout(watchTour, 300); }
 }
-function startTour(n = 0) {
-  tourDue = false; $('#tskip').checked = tourSkip(); $('#rtip').hidden = true;
+function startTour(n = 0, tab = '') {
+  tourTab = tab; tourList = tourStops(tab); if (!tab) tourDue = false;
+  $('#tskip').checked = tourSkip(); $('#tbox .tick').hidden = !!tab; $('#rtip').hidden = true;
   for (const e of document.body.children) if (e.id !== 'tour') e.inert = true;
   $('#tour').hidden = false; showTour(n); $('#tbox').focus({ preventScroll: true }); watchTour();
 }
 function showTour(n) {
-  const stops = tourStops(), [, h, t] = stops[tourAt = Math.min(n, stops.length - 1)];
+  const stops = tourList, [q, h, t] = stops[tourAt = Math.min(n, stops.length - 1)];
   $('#th').textContent = h; $('#tp').textContent = t; $('#tn').textContent = `${tourAt + 1} van ${stops.length}`;
   $('#tstars').hidden = h !== 'Ratingmodus'; $('#tstars').innerHTML = [STAR, STAR, STAR, STAR, STAR, HEART].map((d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('');
   $('#tprev').hidden = !tourAt; $('#tnext').textContent = tourAt === stops.length - 1 ? 'Klaar' : 'Volgende';
-  $('#tbox').scrollTop = 0; placeTour();
+  $('#tbox').scrollTop = 0;
+  if (tourTab) {
+    // Staat het niet helemaal in beeld met ruimte voor de uitleg, dan schuift het naar boven. De extra ruimte onderaan is er alleen zolang de uitleg loopt.
+    const p = $('#' + tourTab), at = $(q).getBoundingClientRect(), end = p.getBoundingClientRect().bottom, h = $('#tbox').offsetHeight + 26;
+    if (at.top < 6 || at.bottom > end || (at.top < h && innerHeight - at.bottom < h)) { p.firstElementChild.style.paddingBottom = '100vh'; p.scrollTop += at.top - 12; }
+  }
+  placeTour();
 }
 function placeTour() {
-  const r = $(tourStops()[tourAt][0]).getBoundingClientRect(), box = $('#tbox'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight, up = r.top + r.height / 2 > H / 2;
-  const x = Math.max(4, r.left - 6), y = Math.max(4, r.top - 6), px = (e, o) => { for (const k in o) e.style[k] = o[k] + 'px'; };
-  px($('#tspot'), { left: x, top: y, width: Math.min(W - 4, r.right + 6) - x, height: Math.min(H - 4, r.bottom + 6) - y });
-  px(box, { left: Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2)), top: Math.max(8, Math.min(H - h - 8, up ? r.top - h - 18 : r.bottom + 18)) });
+  const e = $(tourList[tourAt][0]); if (!e) return;
+  // Onder wat oplicht als het past, anders erboven. Is het te hoog voor allebei, dan licht alleen het bovenste deel op.
+  const r = e.getBoundingClientRect(), box = $('#tbox'), W = innerWidth, H = innerHeight, w = box.offsetWidth, h = box.offsetHeight, up = H - r.bottom < h + 26 && r.top >= h + 26;
+  const x = Math.max(4, r.left - 6), y = Math.max(4, r.top - 6), end = Math.min(H - 4, r.bottom + 6, up ? H : Math.max(y + 44, H - h - 20)), px = (e, o) => { for (const k in o) e.style[k] = o[k] + 'px'; };
+  px($('#tspot'), { left: x, top: y, width: Math.min(W - 4, r.right + 6) - x, height: end - y });
+  px(box, { left: Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2)), top: Math.max(8, Math.min(H - h - 8, up ? r.top - h - 18 : end + 12)) });
 }
 function hideTour() {
   tourAt = -1; $('#tour').hidden = true;
+  if (tourTab) $('#' + tourTab).firstElementChild.style.paddingBottom = '';
   for (const e of document.body.children) e.inert = false;
 }
 function endTour() {
-  hideTour(); tourBack = 0; clearTimeout(tourT);
+  hideTour(); clearTimeout(tourT);
+  if (tourTab) { verteld[tourTab] = 1; uitgelegd(tourTab); $('#' + tourTab).scrollTop = 0; $(tourTab === 'friends' ? '#pclose' : '#aclose').focus({ preventScroll: true }); return watchTour(); }
+  tourBack = 0;
   try { sessionStorage.setItem('gezien-tour', 1); } catch {}
   $('#open').focus({ preventScroll: true });
 }
 $('#tend').onclick = endTour;
 $('#tprev').onclick = () => { showTour(tourAt - 1); if ($('#tprev').hidden) $('#tnext').focus(); };
-$('#tnext').onclick = () => { if (tourAt < tourStops().length - 1) showTour(tourAt + 1); else endTour(); };
+$('#tnext').onclick = () => { if (tourAt < tourList.length - 1) showTour(tourAt + 1); else endTour(); };
 $('#tskip').onchange = (e) => { try { if (e.target.checked) localStorage.setItem('gezien-tour', 1); else localStorage.removeItem('gezien-tour'); } catch {} };
-$('#tagain').onclick = () => { closePages(); startTour(); };
+// Opnieuw: dan komt ook de uitleg bij Vrienden en Instellingen weer langs.
+$('#tagain').onclick = () => { for (const k in verteld) delete verteld[k]; try { localStorage.removeItem('gezien-uitleg'); } catch {} closePages(); startTour(); };
 addEventListener('resize', () => { if (tourAt >= 0) placeTour(); });
 let greeted = false;
 function greet() {
@@ -1652,6 +1691,7 @@ function navTab(k, show, close) {
 function paintNav() {
   for (const k in TABS) { const b = $('#' + k); if (k === 'ser' ? !$('#series').hidden : TABS[k].some((x) => !$(x).hidden)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   if ($('#nav [aria-current]:not(#swipe)')) $('#swipe').removeAttribute('aria-current'); else $('#swipe').setAttribute('aria-current', 'page');
+  if (uitlegTab()) { clearTimeout(tourT); tourT = setTimeout(watchTour, 300); }
 }
 { const o = new MutationObserver(paintNav); document.querySelectorAll('.sheet').forEach((e) => o.observe(e, { attributeFilter: ['hidden'] })); }
 $('#swipe').onclick = () => { if (!holding) { closePages(); vkind = 'films'; } };
