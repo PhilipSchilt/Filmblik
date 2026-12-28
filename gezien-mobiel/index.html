@@ -1441,7 +1441,7 @@ const TOUR = [
   ['#pal', 'Vrienden', 'Voeg vrienden toe, bekijk wat zij hebben gezien, geef ze tips en zoek samen iets uit om te kijken.'],
   ['#open', 'Videotheek', 'Hier staan je films en series, elk met een eigen kast. Hield je ze al bij op Letterboxd, IMDb of een andere site? Haal ze dan op via Instellingen.'],
 ];
-// Bij het eerste bezoek aan Vrienden en aan Instellingen, elk één keer.
+// Bij Vrienden en bij Instellingen: bij elke opening van de app één keer, tot iemand daar 'Volgende keer overslaan' aanvinkt.
 const UITLEG = {
   friends: [
     ['#padder', 'Vrienden toevoegen', 'Hier voeg je iemand toe, bijvoorbeeld door je link te sturen. Daarna zien jullie elkaars films en series.'],
@@ -1462,8 +1462,10 @@ const UITLEG = {
 };
 // tourTab: het scherm waar de uitleg bij hoort, of '' voor de rondleiding zelf. tourList: de stappen, vast vanaf het begin.
 let tourDue = false, tourAt = -1, tourBack = 0, tourT, tourTab = '', tourList = [];
-const uitgelegd = (k) => { let o = {}; try { o = JSON.parse(localStorage.getItem('gezien-uitleg')) || {}; if (k) { o[k] = 1; localStorage.setItem('gezien-uitleg', JSON.stringify(o)); } } catch {} return o; }, verteld = {};
-const uitlegTab = () => { const k = test ? '' : Object.keys(UITLEG).find((x) => !$('#' + x).hidden && $('#' + x).classList.contains('page')); return k && !verteld[k] && !uitgelegd()[k] ? k : ''; };
+// uitlegSkip: per scherm aangevinkt, op dit toestel. verteld: per scherm al geweest sinds de app openging. nogEens: opnieuw gevraagd bij Instellingen.
+const lees = (w) => { try { return JSON.parse(w().getItem('gezien-uitleg')) || {}; } catch { return {}; } }, zet = (w, o) => { try { w().setItem('gezien-uitleg', JSON.stringify(o)); } catch {} };
+const uitlegSkip = () => lees(() => localStorage), verteld = lees(() => sessionStorage), nogEens = {};
+const uitlegTab = () => { const k = test ? '' : Object.keys(UITLEG).find((x) => !$('#' + x).hidden && $('#' + x).classList.contains('page')); return k && (nogEens[k] || (!verteld[k] && !uitlegSkip()[k])) ? k : ''; };
 const tourSkip = () => { try { return !!localStorage.getItem('gezien-tour'); } catch { return false; } }, tourSeen = () => { try { return !!sessionStorage.getItem('gezien-tour'); } catch { return false; } };
 // Zonder kaart, of als je opnieuw langs geziene films swipet, klopt de uitleg over swipen niet.
 const tourStops = (k) => (k ? UITLEG[k].filter(([q]) => $(q)?.offsetParent) : TOUR.filter(([q]) => q !== '#acts' || ($('.card') && !redo)));
@@ -1481,7 +1483,7 @@ function watchTour() {
 }
 function startTour(n = 0, tab = '') {
   tourTab = tab; tourList = tourStops(tab); if (!tab) tourDue = false;
-  $('#tskip').checked = tourSkip(); $('#tbox .tick').hidden = !!tab; $('#rtip').hidden = true;
+  $('#tskip').checked = tab ? !!uitlegSkip()[tab] : tourSkip(); $('#rtip').hidden = true;
   for (const e of document.body.children) if (e.id !== 'tour') e.inert = true;
   $('#tour').hidden = false; showTour(n); $('#tbox').focus({ preventScroll: true }); watchTour();
 }
@@ -1513,7 +1515,7 @@ function hideTour() {
 }
 function endTour() {
   hideTour(); clearTimeout(tourT);
-  if (tourTab) { verteld[tourTab] = 1; uitgelegd(tourTab); $('#' + tourTab).scrollTop = 0; $(tourTab === 'friends' ? '#pclose' : '#aclose').focus({ preventScroll: true }); return watchTour(); }
+  if (tourTab) { verteld[tourTab] = 1; delete nogEens[tourTab]; zet(() => sessionStorage, verteld); $('#' + tourTab).scrollTop = 0; $(tourTab === 'friends' ? '#pclose' : '#aclose').focus({ preventScroll: true }); return watchTour(); }
   tourBack = 0;
   try { sessionStorage.setItem('gezien-tour', 1); } catch {}
   $('#open').focus({ preventScroll: true });
@@ -1521,9 +1523,12 @@ function endTour() {
 $('#tend').onclick = endTour;
 $('#tprev').onclick = () => { showTour(tourAt - 1); if ($('#tprev').hidden) $('#tnext').focus(); };
 $('#tnext').onclick = () => { if (tourAt < tourList.length - 1) showTour(tourAt + 1); else endTour(); };
-$('#tskip').onchange = (e) => { try { if (e.target.checked) localStorage.setItem('gezien-tour', 1); else localStorage.removeItem('gezien-tour'); } catch {} };
+$('#tskip').onchange = (e) => {
+  if (tourTab) { const o = uitlegSkip(); if (e.target.checked) o[tourTab] = 1; else delete o[tourTab]; return zet(() => localStorage, o); }
+  try { if (e.target.checked) localStorage.setItem('gezien-tour', 1); else localStorage.removeItem('gezien-tour'); } catch {}
+};
 // Opnieuw: dan komt ook de uitleg bij Vrienden en Instellingen weer langs.
-$('#tagain').onclick = () => { for (const k in verteld) delete verteld[k]; try { localStorage.removeItem('gezien-uitleg'); } catch {} closePages(); startTour(); };
+$('#tagain').onclick = () => { for (const k in UITLEG) nogEens[k] = 1; closePages(); startTour(); };
 addEventListener('resize', () => { if (tourAt >= 0) placeTour(); });
 let greeted = false;
 function greet() {
