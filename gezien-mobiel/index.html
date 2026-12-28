@@ -108,7 +108,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .tipvan{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;line-height:1.25}.tipvan .av{width:34px}.card .tipvan{position:absolute;z-index:1;left:12px;top:12px;max-width:calc(100% - 24px);padding:5px 13px 5px 5px;border-radius:8px;background:#000c;color:#fff}.card .tipvan span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vonden .tipvan{margin:0 0 14px}.vonden .tipknop{margin-top:14px;padding:6px 14px}.fh .card .tipvan{border-radius:0;background:#111}
 #tips{margin-bottom:18px}#tips h3{margin:18px 0 10px}.tiprij{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}.tiprij>div{flex:none;width:104px}#tipleeg{color:var(--dim);margin:0}.tiprij button{position:relative;display:block;width:100%;aspect-ratio:2/3;min-height:0;border-radius:6px;background:var(--hole) 0 0/800% 800% no-repeat}.lb .tiprij button{border-radius:4px}.fh .tiprij button{border-radius:0}.tiprij small{display:block;margin-top:6px;color:var(--dim);font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pal svg{overflow:visible}#pal[data-tips]{position:relative}#pal[data-tips]::after{content:attr(data-tips);position:absolute;box-sizing:border-box;left:calc(50% + 3px);top:3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d3222f;color:#fff;box-shadow:0 0 0 2px var(--bg);font-size:13px;font-weight:700;line-height:20px;text-align:center}
-#tipaan{z-index:8}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
+#tipaan,#gnaam{z-index:8}#gnaam>div{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:460px}#gnaam h2{white-space:normal;overflow-wrap:anywhere;font-size:30px;line-height:1.15;margin-bottom:12px}#gnaam .main{width:100%;margin:8px 0}#friends .gnw{margin:-8px 0 12px}.gnw[hidden]{display:none}.folk .pen{width:44px;min-width:44px;padding:0;background:none;color:var(--dim);margin-right:-6px;display:grid;place-items:center}.pen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#tipwat{display:flex;align-items:center;gap:14px;margin:10px 0 14px}#tipwat .pic{position:relative;flex:none;left:0;translate:none;width:64px;border-radius:4px}.fh #tipwat .pic{border-radius:0}#tipwat b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}#tipwat small{color:var(--dim);font-size:14px}
 #tipwie{list-style:none;margin:0;padding:0}#tipwie li{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}#tipwie .av{width:44px}#tipwie li>div{flex:1;overflow-wrap:anywhere;line-height:1.3}#tipwie small{display:block;color:var(--dim);font-size:14px}#tipwie button{flex:none;min-width:84px;padding:0 14px;border-radius:8px;font-size:15px;background:var(--btn);color:var(--btnink)}#tipwie [aria-pressed=true]{background:var(--soft);color:var(--ink)}.fh #tipwie button{border-radius:6px;font-weight:600}.lb #tipwie button{border-radius:4px;font-weight:600}#tipmsg:empty{display:none}#tipmsg{margin:12px 0 0}
 #people .top{gap:12px}#people .top h2{white-space:normal;overflow-wrap:anywhere;min-width:0}#people .top .pill{flex:none}.folk{list-style:none;margin:0;padding:0}.folk li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}.folk .av{width:44px}.folk b{font-weight:inherit;color:inherit}.folk .nee{margin-left:-4px}.folk button:disabled{background:none;color:var(--dim);opacity:1}.folk li>div{flex:1;overflow-wrap:anywhere;min-width:0}.folk button{flex:none;font-size:15px;border-radius:8px;padding:0 14px;background:var(--btn);color:var(--btnink)}.lb .folk button{border-radius:4px;font-weight:600}.folk .is,.folk .nee{background:var(--soft);color:var(--ink)}#omsg:empty{display:none}#omsg{margin:12px 0 0}
 .grid button.both{position:relative;overflow:visible;box-shadow:0 0 0 3px var(--both)!important}.grid .both svg,#bkey svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--both);fill:none;stroke:var(--bothink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.grid .both svg{position:absolute;right:5px;bottom:5px}#bgrid{gap:11px;padding:3px}#bkey{display:flex;align-items:center;gap:8px;margin:0 0 12px}#bkey svg{flex:none}#btop h2{white-space:normal;overflow-wrap:anywhere}
@@ -471,6 +471,7 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  <div id="vraagt" class="acc" hidden><h3>Vriendschapsverzoeken</h3><p id="vzmsg" role="status"></p><ul class="folk"></ul></div>
  <div id="hulp" class="acc" hidden><h3>Wachtwoord vergeten</h3><p id="hmsg" role="status"></p><ul></ul></div>
  <button id="me"></button>
+ <button class="link gnw" data-naam="ik">Gebruikersnaam wijzigen</button>
  <button id="gopen" class="kastje" hidden><svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;fill:none;stroke:var(--on);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M12 6v7M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/></svg><span>Samen kijken</span></button>
  <div id="tips" hidden><h3>Getipt aan mij</h3><p id="tipleeg" hidden>Nog niets. Tipt een vriend je een film of serie, dan staat die hier.</p><div class="tiprij"></div></div>
  <ul id="pals"></ul>
@@ -550,14 +551,11 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  </form>
  <div id="aout" hidden>
   <button id="me2"></button>
+  <button class="alt gnw" data-naam="ik2">Gebruikersnaam wijzigen</button>
   <p id="ahi"></p>
   <div class="mylb"></div>
   <button id="alogout" class="main">Uitloggen</button>
   <p id="aomsg" role="status"></p>
-  <h3>Gebruikersnaam wijzigen</h3>
-  <p>Hiermee vinden anderen je, en hiermee log je in.</p>
-  <form id="agn"><label class="f"><span>Nieuwe gebruikersnaam</span><span class="at"><input id="agi" type="text" maxlength="21" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></span></label>
-  <button class="alt">Gebruikersnaam wijzigen</button><p id="agmsg" role="status"></p></form>
   <h3>Wachtwoord wijzigen</h3>
   <p>Je oude wachtwoord heb je hier niet voor nodig.</p>
   <form id="apw"><input id="apu" autocomplete="username" hidden><label class="f"><span>Nieuw wachtwoord</span><input id="apn" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -606,6 +604,12 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
 <section id="tipaan" class="sheet" hidden role="dialog" aria-labelledby="tipkop"><div>
  <div class="top"><h2 id="tipkop">Tip een vriend</h2><button id="tipklaar" class="pill">Klaar</button></div>
  <div id="tipwat"></div><p id="tipuitleg"></p><ul id="tipwie"></ul><p id="tipmsg" role="status"></p><p id="tiplink" class="small" hidden>Vrienden die je via een link toevoegde, kunnen geen tips krijgen. Daarvoor hebben ze een account nodig.</p>
+</div></section>
+<section id="gnaam" class="sheet acc" hidden role="dialog" aria-labelledby="gkop"><div>
+ <h2 id="gkop"></h2><p id="guitleg" role="status"></p>
+ <form id="agn"><label class="f"><span>Nieuwe gebruikersnaam</span><span class="at"><input id="agi" type="text" maxlength="21" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></span></label>
+ <p id="agmsg" role="status"></p><button class="main">Wijzigen</button></form>
+ <button id="gno">Terug</button>
 </div></section>
 <section id="invite" class="sheet" hidden role="dialog" aria-label="Vriend toevoegen"><div>
  <h2 id="iname" tabindex="-1" style="outline:0"></h2><p id="itext"></p>
@@ -1601,6 +1605,7 @@ async function pull() {
     const r = await rpc('load', { token, rev });
     if (A?.token === token && r && !r.error) {
       const was = JSON.stringify([A.f, A.av]);
+      if (A.gn && r.gn && A.gn !== r.gn && !test) note(`Je gebruikersnaam is nu @${r.gn}.`);
       A = { ...A, name: r.name, gn: r.gn, invite: r.invite, lbn: r.lbn, av: r.av, f: uitElkaar(r.friends) }; keepA();
       if (r.d) {
         rev = r.rev; ackedZ = r.z || ''; [acked, ackedR] = [r.d, r.r || {}].map((o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, x[1]])));
@@ -1725,6 +1730,7 @@ $('#jg').oninput = () => { gnEigen = !!$('#jg').value.trim(); gnKijk(); };
 $('#js').onchange = (e) => { $('#jp').type = e.target.checked ? 'text' : 'password'; };
 $('#jform').onsubmit = (e) => { e.preventDefault(); enter('join', true); };
 $('#nosync button').onclick = () => openAcc(true);
+function ahi() { if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.gn ? '@' + A.gn : A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`; }
 function openAcc(login) {
   login = login === true;
   // Inloggen ligt over het scherm waar je was; Instellingen is een eigen scherm in de balk.
@@ -1732,11 +1738,11 @@ function openAcc(login) {
   $('#account').classList.toggle('page', !login); $('#aclose').textContent = login ? 'Terug' : 'Sluiten';
   $('#look').hidden = $('#invoer').hidden = $('#ah').hidden = login; $('#atitle').textContent = login ? 'Account' : 'Instellingen'; $('#account').setAttribute('aria-label', $('#atitle').textContent);
   $('#ain').hidden = !!A; $('#aout').hidden = !A;
-  for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg', '#agmsg']) $(x).textContent = '';
-  $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.gn || A?.name || ''; $('#agi').value = ''; $('#agi').placeholder = A?.gn || ''; $('#aps').checked = false; $('#apn').type = 'password';
+  for (const x of ['#amsg', '#aomsg', '#admsg', '#apmsg']) $(x).textContent = '';
+  $('#ap').value = $('#adp').value = $('#apn').value = ''; $('#apu').value = A?.gn || A?.name || ''; $('#aps').checked = false; $('#apn').type = 'password';
   $('#awhy').textContent = code ? `${code.n} nodigt je uit als vriend. Log in of maak een account, dan zien jullie meteen van elkaar welke films je hebt gezien en nog wilt zien.` : 'Met een account staat je lijst op al je toestellen. Wat je hier al hebt geswiped, gaat mee.';
   myLb(); meCards(); mijnDiensten(); toonJf(); paintApp(); $('#umsg').textContent = '';
-  if (A) $('#ahi').textContent = `Je bent ingelogd als ${A.gn ? '@' + A.gn : A.name}. Je lijst wordt online bewaard. Log op een ander toestel in met dezelfde naam, dan zie je hem daar ook.`;
+  ahi();
   $('#account').hidden = false; $('#account').scrollTop = 0; $('#aclose').focus();
 }
 // ---------- Als app op je telefoon ----------
@@ -1902,16 +1908,35 @@ $('#apw').onsubmit = async (e) => {
   } catch { say(why()); }
   b.disabled = false;
 };
+// ---------- Gebruikersnaam wijzigen: je eigen, of als maker die van een ander ----------
+let naamWie = null, naamTerug = null;
+function openNaam(p, van) {
+  naamWie = p; naamTerug = van;
+  $('#gkop').textContent = p ? `Gebruikersnaam van ${p.kaal || p.n}` : 'Je gebruikersnaam';
+  $('#guitleg').textContent = (p ? `Nu @${p.gn}. ` : `Je bent nu @${A.gn}. `) + (p ? 'Diegene ziet de nieuwe naam vanzelf en kan daarmee inloggen. De naam waarmee het account begon, blijft voor het inloggen ook werken.' : 'Hiermee vinden anderen je, en hiermee log je in.');
+  $('#agi').value = ''; $('#agi').placeholder = p ? p.gn : A.gn; $('#agmsg').textContent = ''; $('#agn').hidden = false; $('#gno').textContent = 'Terug';
+  $('#gnaam').hidden = false; $('#gnaam').scrollTop = 0; $('#agi').focus();
+}
+$('#gno').onclick = () => { $('#gnaam').hidden = true; const v = naamTerug?.isConnected ? naamTerug : naamTerug && [...document.querySelectorAll(`[data-naam="${naamTerug.dataset.naam}"]`)].find((x) => x.offsetParent); v?.focus({ preventScroll: true }); };
 $('#agn').onsubmit = async (e) => {
   e.preventDefault();
-  const b = $('#agn button'), say = (t) => ($('#agmsg').textContent = t);
+  const b = $('#agn button'), p = naamWie, say = (t) => ($('#agmsg').textContent = t);
   b.disabled = true; say('');
   try {
-    const r = await rpc('username', { token: A.token, gn: gnNet($('#agi').value) });
-    if (r?.gn) { A = { ...A, gn: r.gn }; keepA(); openAcc(); $('#agmsg').textContent = `Je bent nu @${r.gn}. Log voortaan in met deze naam.`; $('#agmsg').scrollIntoView({ block: 'center' }); $('#agi').focus({ preventScroll: true }); } else say(why(r));
+    const gn = gnNet($('#agi').value), r = await (p ? rpc('setname', { token: A.token, id: p.id, gn }) : rpc('username', { token: A.token, gn }));
+    if (!r?.gn) return say(why(r));
+    if (p) { for (const l of Object.values(lijsten)) for (const x of l) if (x.id === p.id) x.gn = r.gn; await syncing; await sync(); folk(); if (!$('#buddy').hidden) buddy(); } else { A = { ...A, gn: r.gn }; keepA(); ahi(); }
+    meCards(); $('#agn').hidden = true; $('#guitleg').textContent = p ? `${p.kaal || p.n} heet nu @${r.gn}.` : `Je bent nu @${r.gn}. Log voortaan in met deze naam.`; $('#gno').textContent = 'Klaar'; $('#gno').focus();
   } catch { say(why()); }
-  b.disabled = false;
+  finally { b.disabled = false; }
 };
+// Knop bij iemand anders, alleen voor de maker.
+function naamKnop(p, tekst) {
+  if (!A?.vz?.zelf || test || !p.gn || p.id === undefined) return [];
+  const b = el('button', tekst ? '' : 'pen', tekst || ''); b.dataset.naam = p.id;
+  if (!tekst) { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'; b.setAttribute('aria-label', `Gebruikersnaam van ${p.kaal || p.n} (@${p.gn}) wijzigen`); b.title = 'Gebruikersnaam wijzigen'; }
+  b.onclick = () => openNaam(p, b); return [b];
+}
 // ---------- Wachtwoord vergeten ----------
 // Zonder e-mailadres: de aanvraag komt bij de beheerder (app.account.beheer), die de persoon zelf een link stuurt. Zie database/vergeten.sql.
 $('#vergeet').onclick = () => { $('#vn').value = $('#an').value.trim(); $('#vmsg').textContent = ''; $('#vform').hidden = false; $('#forgot').hidden = false; $('#forgot').scrollTop = 0; $('#vn').focus(); };
@@ -2216,7 +2241,17 @@ const bits = (list) => pack(bitmap(list.map((f) => f.id)));
 const here = () => (globalThis.claude?.use ? SITE : location.href.split('#')[0]);
 const bitCache = new Map();
 function has(t, i) { let b = bitCache.get(t); if (!b) bitCache.set(t, (b = unpack(t))); return ((b[i >> 3] || 0) >> (i & 7)) & 1; }
-const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
+// Wie eerst via een losse link vriend werd en nu ook met een account, staat er één keer: zelfde voornaam, en de lijst uit de link zit bijna helemaal in die van het account.
+const zelfde = new Map(), voor = (p) => norm((p.kaal || p.n).trim().split(/\s+/)[0]);
+function dubbel(p) {
+  return !test && !!A?.f?.some((q) => {
+    if (voor(p) !== voor(q)) return false;
+    const k = p.s + '|' + q.s;
+    if (!zelfde.has(k)) { const n = amount(p.s); zelfde.set(k, films.reduce((m, f, i) => m + (has(p.s, i) && has(q.s, i) ? 1 : 0), 0) >= n * .8); }
+    return zelfde.get(k);
+  });
+}
+const pals = () => [...Object.entries(V.f).filter(([, p]) => !p.x && !dubbel(p)), ...(test ? [] : A?.f || []).map((p) => [p.id, { ...p, live: 1 }])].sort((a, b) => a[1].n.localeCompare(b[1].n, 'nl'));
 const amount = (t, seen) => films.reduce((n, f, i) => n + (has(t, i) && (!seen || seen.has(f.id)) ? 1 : 0), 0);
 const nf = (n) => n + (n === 1 ? ' film' : ' films');
 // Series in de link: 'id' op de watchlist, 'id.seizoen.aflevering' gezien. Sterren gaan niet mee, net als bij films.
@@ -2422,7 +2457,9 @@ function vinkje(p) {
 }
 // Naam met de gebruikersnaam ernaast. Letterboxd staat alleen op het profiel (buddy).
 function naamVan(p) { const e = el('span', 'wie'); e.append(el('b', '', p.kaal || p.n), ...vinkje(p)); if (p.gn) e.append(' ', el('span', 'gn', '@' + p.gn)); return e; }
+document.querySelectorAll('.gnw').forEach((b) => (b.onclick = () => openNaam(null, b)));
 function meCards() {
+  document.querySelectorAll('.gnw').forEach((b) => (b.hidden = !A?.gn || !!test));
   document.querySelectorAll('#me,#me2').forEach((b) => {
     const pic = el('span', 'edit'), pen = el('i'), t = el('span');
     pen.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
@@ -2708,7 +2745,7 @@ function folk() {
   $('#ouitleg').hidden = !!van && !lijst?.some((p) => !mij.has(p.id));
   const t = $('#oq').value.trim(), q = norm(t.replace(/^@/, '')), all = (lijst || []).filter((p) => norm(t[0] === '@' ? p.gn || '' : [p.n, p.gn, p.lbn].filter(Boolean).join(' ')).includes(q));
   $('#oq').hidden = !!van && !t && (lijst?.length || 0) < 8;
-  $('#folk').replaceChildren(...all.map((p) => folkRij(p, vriendKnop(p))));
+  $('#folk').replaceChildren(...all.map((p) => folkRij(p, ...naamKnop(p), vriendKnop(p))));
   if (lijst && !all.length) $('#folk').append(el('li', '', q ? 'Niemand gevonden met deze naam.' : van ? `${van.n} heeft verder nog geen vrienden.` : 'Er zijn nog geen andere gebruikers. Stuur je link om iemand uit te nodigen.'));
 }
 async function addFriend(p) {
@@ -2815,7 +2852,7 @@ function buddy(top) {
   if (by.selectedOptions[0]?.disabled) by.value = 'pop';
   const all = films.filter((f, i) => has(p.s, i)), sets = { all, both: all.filter((f) => B.own.has(f.id)), new: all.filter((f) => !B.own.has(f.id)) };
   $('#btop h2').replaceChildren(p.kaal || p.n, ...vinkje({ ...p, id: B.id })); $('#bkast').replaceChildren($('#kastknop svg').cloneNode(true), el('span', '', 'Bekijk de filmkast van ' + p.n)); $('#bkmsg').hidden = true; $('#bkast').hidden = !all.length; $('#btop .av,#btop>span').replaceWith(avatar(p.av, p.n));
-  { const t = el('span'); if (p.gn) t.append(`@${p.gn}${isMaker({ id: B.id }) ? ' · Maker van Filmblik' : ''}${p.lbn ? ' · ' : ''}`); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
+  { const t = el('span'); if (p.gn) t.append(`@${p.gn}${isMaker({ id: B.id }) ? ' · Maker van Filmblik' : ''}${p.lbn ? ' · ' : ''}`); if (p.lbn) t.append(lbLink(p.lbn), ' op Letterboxd'); if (!p.live) t.append(`Lijst van ${new Date(p.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' })}. Een nieuwe link werkt hem bij.`); if ($('#bsub').dataset.id !== B.id || top) { $('#bsub').dataset.id = B.id; $('#bsub').replaceChildren(t, ...(p.live ? naamKnop({ ...p, id: B.id }, 'Gebruikersnaam wijzigen') : []), dropButton(B.id, p)); } else $('#bsub').firstChild.replaceWith(t); }
   $('#bpals').hidden = !p.live; $('#bpals').textContent = 'Vrienden van ' + p.n;
   const words = $('#bq').value.trim().split(/\s+/).map(norm).filter(Boolean);
   document.querySelectorAll('[data-b]').forEach((b) => {
@@ -2960,6 +2997,7 @@ addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (tourAt) $('#tprev').click(); }
     return;
   }
+  if (!$('#gnaam').hidden) { if (esc) $('#gno').click(); return; }
   if (!$('#tipaan').hidden) { if (esc) $('#tipklaar').click(); return; }
   if (!$('#invite').hidden) { if (esc) $('#ino').click(); return; }
   if (!$('#faces').hidden) { if (esc) $('#fdone').click(); return; }

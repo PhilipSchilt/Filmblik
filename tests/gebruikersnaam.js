@@ -24,6 +24,7 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
  }finally{sql(`drop database ${N} with (force)`)}}
  // Server: regels en rechten
  for(const g of ['a','met spatie','é','x'.repeat(21),"a'b"])assert.equal(J('tb_handle',{gn:g}).error,'gn');
+ for(const g of ['filmblik','@Tinderboxd','beheer'])assert.equal(J('tb_handle',{gn:g}).error,'taken');
  assert.throws(()=>sql("set role anon; select app.vind('x')"));assert.equal(J('tb_username',{token:'fout',gn:'iets'}).error,'session');
  const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/',errs=[];
  const mk=async(o=devices['iPhone 14'])=>{const c=await b.newContext(o);await c.route('https://*.supabase.co/**',r=>{const o=rpc(r.request().url().split('/rpc/')[1],r.request().postDataJSON());r.fulfill({status:o?200:204,contentType:'application/json',body:o})});await c.addInitScript(()=>{if(location.protocol==='http:'){sessionStorage['gezien-tour']=sessionStorage['gezien-start']=1;localStorage['gezien-uitleg']='{"friends":1,"account":1}';localStorage['gezien-raten']=0;localStorage['gezien-lbvraag']=1}navigator.share=async o=>{window._s=o}});const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',x=>errs.push(x.message));await p.goto(U);await p.waitForSelector('#join:not([hidden])');return p};
@@ -44,7 +45,7 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
  assert.match(await d.textContent('#pals'),new RegExp(`Anna${X} @anna${X}`));assert.match(await d.textContent('#pals'),new RegExp(`@fan_${X}`));await shot(d,'4-vrienden');
  if(await d.locator('#addbox').isHidden())await d.click('#padder');await d.click('#send:not([disabled])');assert.match(await d.evaluate(()=>window._s.text),new RegExp(`@anna${X}2`));
  // wijzigen: bezet, dan gelukt; de oude naam komt vrij en de nieuwe logt in
- await a.click('#acc');await a.fill('#agi','fan_'+X);await a.click('#agn button');await wacht(a,'#agmsg','al bezet');await a.fill('#agi','nieuw_'+X);await a.click('#agn button');await wacht(a,'#agmsg',`Je bent nu @nieuw_${X}`);assert.match(await a.textContent('#ahi'),new RegExp('@nieuw_'+X));assert.match(await a.textContent('#me2'),new RegExp('@nieuw_'+X));assert.equal(await a.inputValue('#agi'),'');await shot(a,'5-wijzigen');
+ await a.click('#acc');await a.click('#aout .gnw');await a.fill('#agi','fan_'+X);await a.click('#agn button');await wacht(a,'#agmsg','al bezet');await a.fill('#agi','nieuw_'+X);await a.click('#agn button');await wacht(a,'#guitleg',`Je bent nu @nieuw_${X}`);assert.match(await a.textContent('#ahi'),new RegExp('@nieuw_'+X));assert.match(await a.textContent('#me2'),new RegExp('@nieuw_'+X));await shot(a,'5-wijzigen');await a.click('#gno');assert(await a.isHidden('#gnaam'));
  assert.equal(J('tb_handle',{gn:'anna'+X}).gn,'anna'+X);
  await a.click('#alogout');await a.waitForSelector('#join:not([hidden])');await a.click('#jin');await a.fill('#an','@Nieuw_'+X);await a.fill('#ap','popcorn1');await shot(a,'6-inloggen');await a.click('#ain .main');await a.waitForSelector('#account',{state:'hidden'});assert.equal(await a.evaluate(()=>JSON.parse(localStorage['gezien-account']).gn),'nieuw_'+X);
  // smalle telefoon: niets loopt buiten beeld
