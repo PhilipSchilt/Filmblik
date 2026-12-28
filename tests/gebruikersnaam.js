@@ -24,6 +24,7 @@ const rpc=(fn,a,db)=>{assert.match(fn,/^tb_\w+$/);const l=Object.entries(a).filt
  }finally{sql(`drop database ${N} with (force)`)}}
  // Server: regels en rechten
  for(const g of ['a','met spatie','é','x'.repeat(21),"a'b"])assert.equal(J('tb_handle',{gn:g}).error,'gn');
+ for(const g of ['filmblik','@Tinderboxd','beheer'])assert.equal(J('tb_handle',{gn:g}).error,'taken');
  assert.throws(()=>sql("set role anon; select app.vind('x')"));assert.equal(J('tb_username',{token:'fout',gn:'iets'}).error,'session');
  const b=await chromium.launch(),U='http://localhost:'+srv.address().port+'/',errs=[];
  const mk=async(o=devices['iPhone 14'])=>{const c=await b.newContext(o);await c.route('https://*.supabase.co/**',r=>{const o=rpc(r.request().url().split('/rpc/')[1],r.request().postDataJSON());r.fulfill({status:o?200:204,contentType:'application/json',body:o})});await c.addInitScript(()=>{if(location.protocol==='http:'){sessionStorage['gezien-tour']=sessionStorage['gezien-start']=1;localStorage['gezien-uitleg']='{"friends":1,"account":1}';localStorage['gezien-raten']=0;localStorage['gezien-lbvraag']=1}navigator.share=async o=>{window._s=o}});const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',x=>errs.push(x.message));await p.goto(U);await p.waitForSelector('#join:not([hidden])');return p};

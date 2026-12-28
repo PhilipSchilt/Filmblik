@@ -9,7 +9,7 @@ create function app.slug(t text) returns text language sql immutable set search_
   select btrim(left(btrim(regexp_replace(translate(lower(regexp_replace(normalize(coalesce(t, ''), NFD), '[\u0300-\u036f]', '', 'g')), 'øłđıßæ', 'oldisa'), '[^a-z0-9_]+', '_', 'g'), '_'), 20), '_') $$;
 -- Vrij voor dit account (null = nieuw account)? Ook de inlognaam van een ander telt als bezet.
 create function app.vrij(g text, who uuid default null) returns boolean language sql stable set search_path = '' as $$
-  select g not in ('admin', 'beheer', 'beheerder', 'tinderboxd', 'support', 'help', 'letterboxd')
+  select g not in ('admin', 'beheer', 'beheerder', 'filmblik', 'tinderboxd', 'support', 'help', 'letterboxd')
     and not exists (select 1 from app.account a where (a.gn = g or a.key = g) and a.id is distinct from who) $$;
 -- De eerste vrije: anna, anders anna2, anna3 enzovoort.
 create function app.voorstel(t text, who uuid default null) returns text language plpgsql stable set search_path = '' as $$
