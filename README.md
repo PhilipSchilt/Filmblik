@@ -23,7 +23,7 @@ Exports inlezen gebeurt in `importeer.js`, helemaal in de browser. Letterboxd ko
 
 Je hele lijst overzetten naar een ander toestel gaat ook via een link, met een QR-code (`qr.js`, een kopie van uqr, MIT).
 
-Op de website kun je een account maken (naam en wachtwoord). Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
+Op de website kun je een account maken (voornaam, gebruikersnaam en wachtwoord). De gebruikersnaam (@naam) is uniek, de voornaam niet; je logt ermee in, anderen vinden je erop en je wijzigt hem onder Instellingen. De app stelt er zelf een voor bij je voornaam. Accounts van voor de gebruikersnamen loggen ook nog in met hun voornaam van toen, tot ze hun gebruikersnaam wijzigen (`database/gebruikersnaam.sql`, draaien na `tips.sql`). Zijn twee vrienden naamgenoten, dan staat overal hun gebruikersnaam erbij. Wie niet is ingelogd, krijgt daar bij elke opening van de website een vraag over (`#join`); overslaan mag, en herladen telt niet als nieuwe opening. De lijst staat dan in Supabase en is op elk toestel gelijk; vrienden met een account zien elkaars actuele lijst. De database staat in `database/accounts.sql`: tabellen zijn niet via de API te bereiken, de website gebruikt alleen de functies `tb_*`. De sleutel in `index.html` is openbaar en hoort daar. Bij een account hoort een Letterboxd-naam, getypt of uit `profile.csv` in de export, die vrienden zien (`database/letterboxd.sql`, draaien na `accounts.sql`). Wie is ingelogd, vindt via Vrienden zoeken alle accounts en wordt zonder bevestiging vrienden (`database/zoeken.sql`, daarna draaien). In Claude zijn er geen accounts.
 
 De vriendenlijst toont per vriend een banner met diens favoriete films: eerst hartjes, dan de hoogste sterren, aangevuld met bekende films die diegene heeft gezien. Iedereen kiest een profielfoto uit bekende filmpersonages. Die staan in `gezichten.webp` en `gezichten.json`, uit de posters gesneden door `tools/profielfotos.py`; daar voeg je ook nieuwe toe. Bij een account staat de keuze online (`database/profielfoto.sql`, draaien na `sterren.sql`), anders gaat hij mee in de vriendenlink. Wie niets kiest, krijgt een vast plaatje bij zijn naam. De beelden zijn van de filmstudio's: vervang ze of regel toestemming voordat je met de app geld verdient.
 
@@ -134,12 +134,13 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
     node tests/importeren.js
-    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql en tips.sql uit database/
+    PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql, tips.sql en gebruikersnaam.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/profielfoto.js   # zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/series.js   # met verzonnen series (tests/nepseries.js); zonder PSQL alles behalve het account
     PSQL="psql -h … -U postgres" node tests/vriendenseries.js   # zonder PSQL alleen vrienden via een link
     PSQL="psql -h … -U postgres" node tests/tips.js   # alleen met PSQL, want tips gaan tussen accounts
+    PSQL="psql -h … -U postgres" node tests/gebruikersnaam.js   # alleen met PSQL; maakt en verwijdert ook een eigen database met oude accounts
     node tests/rondleiding.js
     node tests/extensie.js
 
