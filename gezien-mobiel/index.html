@@ -686,6 +686,9 @@ function rebuild() {
   // Ken je de Nederlandse kaskrakers? 0 = ja, lager = steeds niet gezien.
   const hit = (l) => l.filter((f) => f.b).length;
   prof.nl = clamp(Math.log((hit(good) + 3) / (hit(get(no)) + 3)), -1.5, 0);
+  // Hetzelfde voor horror.
+  const eng = (l) => l.filter(horror).length;
+  prof.eng = clamp(Math.log((eng(good) + 3) / (eng(get(no)) + 3)), -1.5, 0);
   prof.taste = tastes();
   // Komt een genre, decennium of taal vaker voor bij jou dan in het aanbod?
   for (const k of ['g', 'd', 'n']) {
@@ -764,6 +767,8 @@ const LOOKBACK = 16, TASTE = 1.4;
 // Nederlandse kaskrakers (b in films.json) raden buitenlandse films niet aan en zouden dus pas heel laat komen.
 // Daarom na de eerste DUTCH_FROM films ongeveer elke DUTCH_GAP films een, en minder vaak als je ze niet blijkt te kennen.
 const DUTCH_FROM = 25, DUTCH_GAP = 10;
+// Horror kwam in het begin bijna niet langs. Daarom tijdens START ongeveer elke HORROR_GAP films een, en minder vaak als je ze niet blijkt te kennen.
+const HORROR_FROM = 5, HORROR_GAP = 8, horror = (f) => f.g.includes(27);
 function best(n) {
   const r = [], fade = Math.max(0, 1 - Object.keys(S.d).length / START), boost = .7 * fade, vary = .7 + .9 * fade;
   // In het begin: goed gewaardeerd, een genre dat nog weinig langskwam, en niet meteen het volgende deel van een reeks.
@@ -771,21 +776,23 @@ function best(n) {
   if (fade) for (const f of [...Object.keys(S.d).filter((id) => S.d[id][0]).map((id) => films[at.get(+id)]), ...deck.map((i) => films[i])]) if (f) { f.g.forEach((g) => add(genres, g)); if (f.c) add(colls, f.c); }
   const early = (f) => (f.q ? 2.2 : 0) + 1.5 * Math.max(0, ...f.g.map((g) => 1 / (1 + (genres.get(g) || 0) / 2))) - 1.2 * Math.min(3, colls.get(f.c) || 0);
   films.forEach((f, i) => { if (free(f) && fits(f) && !deck.includes(i)) { const x = feats(i), p = prob(x); r.push([Math.log(p / (1 - p)) + boost * Math.log(votes(f) + 1) + fade * early(f) + TASTE * taste(f), i]); } });
-  const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), hits = r.filter(([, i]) => films[i].b), out = [];
+  const pool = r.sort((a, b) => b[0] - a[0]).slice(0, 250), hits = r.filter(([, i]) => films[i].b), eng = fade && !Q.g.length ? r.filter(([, i]) => horror(films[i])) : [], out = [];
   // Tips van vrienden komen snel langs, de oudste eerst, met steeds twee andere films ertussen.
   const tips = r.filter(([, i]) => tipped(films[i])).sort((a, b) => tipVan('f', films[a[1]].id).t - tipVan('f', films[b[1]].id).t), before = [...hist.slice(-2).map((h) => h.i), ...deck];
   // Laatste films, nieuwste eerst. Wat daarop lijkt, schuift naar achteren, en steeds minder naarmate het langer geleden is.
   const last = [...[...deck].reverse(), ...Object.entries(S.d).filter(([id, d]) => d[0] && at.has(+id)).sort((a, b) => b[1][1] - a[1][1]).map(([id]) => at.get(+id))];
   const gap = DUTCH_GAP / Math.exp(prof.nl);
-  let since = last.findIndex((i) => films[i].b);
+  let since = last.findIndex((i) => films[i].b), stil = last.findIndex((i) => horror(films[i]));
   if (since < 0) since = last.length;
+  if (stil < 0) stil = last.length;
   while (out.length < n && pool.length) {
-    const from = last.length >= DUTCH_FROM && since >= gap && hits.length ? hits : pool, recent = last.slice(0, LOOKBACK);
+    const from = last.length >= DUTCH_FROM && since >= gap && hits.length ? hits : last.length >= HORROR_FROM && stil >= HORROR_GAP / Math.exp(prof.eng) && eng.length ? eng : pool, recent = last.slice(0, LOOKBACK);
     let k = 0, top = -Infinity;
     from.forEach(([z, i], j) => { const v = z - vary * recent.reduce((t, o, m) => t + alike(i, o) * .9 ** m, 0); if (v > top) { top = v; k = j; } });
     const i = tips.length && ![...before, ...out].slice(-2).some((j) => tipVan('f', films[j].id)) ? tips[0][1] : from[k][1];
-    for (const l of [pool, hits, tips]) { const j = l.findIndex((x) => x[1] === i); if (j >= 0) l.splice(j, 1); }
+    for (const l of [pool, hits, eng, tips]) { const j = l.findIndex((x) => x[1] === i); if (j >= 0) l.splice(j, 1); }
     since = films[i].b ? 0 : since + 1;
+    stil = horror(films[i]) ? 0 : stil + 1;
     out.push(i); last.unshift(i);
   }
   return out;
