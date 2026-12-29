@@ -57,7 +57,7 @@ De ratingmodus staat standaard uit en zet je met de ster bovenin aan of weer uit
 
 Op een computer: pijltjes om te swipen, Backspace of Z voor terug, Backspace of Escape om een scherm te sluiten.
 
-Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
+Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de IMDb Top 250. Daarna neemt een profiel per genre het over. Ongeveer elke tien films komt er een Nederlandse kaskraker langs (`b` in `films.json`, gekozen in `tools/nederland.mjs`), en minder vaak als je ze niet kent. In de eerste 200 swipes komt er ook ongeveer elke acht films een horrorfilm langs (`HORROR_GAP` in `index.html`), en minder vaak als je die niet kent. De lijst komt uit [pictorium-awards-database](https://github.com/Eful97/pictorium-awards-database) (CC BY 4.0, 24 december 2026; hier alleen als kenmerk `q` in `films.json` gebruikt) en is niet van of goedgekeurd door IMDb. Verversen: `node tools/top.mjs awards.json`.
 
 In de testmodus (Instellingen > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
