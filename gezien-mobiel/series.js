@@ -269,7 +269,7 @@ export async function begin(x) {
     askAt = performance.now(); $('#sprog').hidden = false; $('#sprog>div').scrollTop = 0; $('#sprog>div').focus({ preventScroll: true });
   }
   let askAt = 0;
-  function closeAsk() { $('#sprog').hidden = true; const t = after; after = null; if (t) t(); else if (x.inList()) mine(); else { if (redo) draw(); x.uitTip(); } }
+  function closeAsk() { $('#sprog').hidden = true; const t = after; after = null; if (t) t(); else if (x.inList()) mine(); else if (redo) draw(); }
   $('#sgo').onclick = closeAsk;
   // Wie twee keer snel op Gezien tikt, kiest niet per ongeluk iets.
   $('#sprog').addEventListener('click', (e) => { if (performance.now() - askAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#sprog')) closeAsk(); }, true);
