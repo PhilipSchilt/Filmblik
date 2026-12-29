@@ -1331,6 +1331,7 @@ paintMode();
 // Een stand voor films en series samen.
 function flipMode(wat, where) {
   rmode = !rmode; try { localStorage.setItem('gezien-raten', rmode ? 1 : 0); } catch {}
+  store('gezien-ratentip', 3);
   paintMode(); closeInfo();
   later.clear(); if (!rmode) hist = hist.filter((h) => !h.r);
   tip(rmode ? `Ratingmodus aan: geef sterren na elke geziene ${wat}` : 'Ratingmodus uit', 2600, where);
@@ -1339,6 +1340,14 @@ function flipMode(wat, where) {
 $('#rmode').onclick = () => flipMode('film', '#rtip');
 $('#srmode').onclick = () => flipMode('serie', '#srtip');
 function tip(text, ms, where = '#rtip') { for (const q of ['#rtip', '#srtip']) $(q).hidden = true; const t = $(where); t.textContent = text; t.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => (t.hidden = true), ms); }
+// Na de eerste vraag om sterren zegt de app dat je ze kunt uitzetten: bij drie openingen, of tot je de ster zelf gebruikt.
+let uitGezegd = false;
+function uitTip(where) {
+  const n = store('gezien-ratentip') || 0;
+  if (!rmode || uitGezegd || n >= 3 || document.querySelector('.sheet:not(.page):not([hidden])')) return;
+  uitGezegd = true; store('gezien-ratentip', n + 1);
+  tip('Liever geen sterren geven? Tik op de ster bovenin om dat uit te zetten.', 6000, where);
+}
 function askRate(i, done) {
   const f = films[i], t = el('div'), label = () => { const [n, h] = rated(f.id); $('#rgo').textContent = n || h ? 'Verder' : 'Overslaan'; }, g = giver(f, label);
   $('#rtip').hidden = true;
@@ -1348,7 +1357,7 @@ function askRate(i, done) {
   if (redo) later.add(f.id);
   rateDone = done; rateAt = performance.now(); $('#rate').hidden = false; $('#rate>div').focus({ preventScroll: true });
 }
-function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (redo) draw(); if (done) setTimeout(done, 120); }
+function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (redo) draw(); setTimeout(() => { done?.(); if ($('#rate').hidden) uitTip('#rtip'); }, 120); }
 $('#rgo').onclick = closeRate;
 // Wie twee keer snel op Gezien tikt, geeft niet per ongeluk een ster.
 $('#rate').addEventListener('click', (e) => { if (performance.now() - rateAt < 300 && e.detail) { e.stopPropagation(); e.preventDefault(); } else if (e.target === $('#rate')) closeRate(); }, true);
@@ -1829,7 +1838,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), uitTip: () => uitTip('#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); vkind = 'series'; $('#series').hidden = false; $('#sfilter').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = 'Series laden…';
