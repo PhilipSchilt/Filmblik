@@ -4,6 +4,16 @@
 <meta name="claude:search" content="Swipe-app voor films, in het Nederlands, wit en rustig als de website van een filmhuis. Je ziet een filmposter met titel en swipet naar rechts voor gezien, omhoog voor watchlist, links voor niet gezien. Een donkere en een Tinder-stijl zijn ook te kiezen. Tik op een film voor beschrijving, cast en waardering. Geef geziene films sterren en een hartje, en bekijk ze in een filmkast, ook op rating. Filter op genre, periode, regisseur of je eigen streamingdiensten, en zie waar je iets in Nederland kunt kijken. Series hebben een eigen deel: apart swipen, bijhouden bij welke aflevering je bent en een seriekast.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd."><meta property="og:title" content="Filmblik"><meta property="og:description" content="Swipe door bekende films en zet ze daarna in één keer op Letterboxd.">
+<script>/* Verhuisd: wie het oude adres opent, gaat naar filmblik.app, met alles achter # erbij en met de lijst van dit toestel (zie verhuis.html).
+Alleen als het nieuwe adres echt werkt; anders blijft de app hier gewoon doen wat hij deed. Wachtwoorden, accountsleutel en Jellyfin gaan niet mee. */
+if(location.hostname==='philipschilt.github.io'&&globalThis.CompressionStream)(async()=>{
+const NIEUW='https://filmblik.app/verhuis.html',na=location.hash.slice(1),l={};let gn='';
+const r=await fetch(NIEUW,{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok||!(await r.text()).includes('gezien-verhuisd'))return;
+try{for(const k of Object.keys(localStorage))if(k.startsWith('gezien-')&&k!=='gezien-account'&&k!=='gezien-jellyfin')l[k]=localStorage[k];
+gn=JSON.parse(localStorage['gezien-account']||'null')?.gn||''}catch{}
+const b=new Uint8Array(await new Response(new Blob([JSON.stringify({l,gn,app:matchMedia('(display-mode:standalone)').matches})]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+let t='';for(const x of b)t+=String.fromCharCode(x);
+location.replace(NIEUW+'#'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+(na?'.'+na:''))})().catch(()=>{})</script>
 <meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="Filmblik">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
@@ -1547,6 +1557,15 @@ function greet() {
   if (greeted || test) return;
   greeted = tourDue = true; watchTour();
   if (asksJoin()) openJoin();
+  verhuisd();
+}
+// Eén keer, na aankomst van het oude adres (verhuis.html).
+function verhuisd() {
+  let m; try { m = JSON.parse(sessionStorage.getItem('gezien-verhuismelding')); sessionStorage.removeItem('gezien-verhuismelding'); } catch {}
+  if (!m) return;
+  const t = `Filmblik is verhuisd naar filmblik.app.${m.gn && !A ? ` Log één keer opnieuw in als @${m.gn}.` : ''}${m.app ? ' Zet de app ook opnieuw op je beginscherm.' : ''}`;
+  if ($('#join').hidden) return note(t);
+  $('#jwhy').textContent = t + ' ' + $('#jwhy').textContent; if (m.gn) $('#jg').value = m.gn;
 }
 // ---------- Account (alleen op de website): dezelfde lijst op elk toestel, zie database/accounts.sql ----------
 // De sleutel is openbaar en geeft alleen toegang tot de functies tb_*.
@@ -2244,7 +2263,7 @@ $('#fclear').onclick = () => { src.set({ g: [], e: [], d: [] }); store(src.key, 
 $('#dq').oninput = filters;
 
 // ---------- Vrienden: lijsten uitwisselen via een link, zonder server ----------
-const SITE = 'https://philipschilt.github.io/Filmblik/gezien-mobiel/';
+const SITE = 'https://filmblik.app/';
 // V: { id, name, nt, f: { id: { n: naam, s: gezien, w: watchlist, t: gemaakt, a: toegevoegd } } }. x = verwijderd.
 const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
 let V = { id: newId(), name: '', nt: 0, f: {}, ...store('gezien-vrienden') }, vdoc = null, myLink = '', offer = null;

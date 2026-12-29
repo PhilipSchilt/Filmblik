@@ -61,7 +61,13 @@ Nieuwe gebruikers beginnen met bekende, afwisselende films, met voorrang voor de
 
 In de testmodus (Instellingen > Zet op Letterboxd > Testmodus) swipe je als nieuwe gebruiker. Alles blijft dan in het geheugen.
 
-## Als website met GitHub Pages
+## Website op filmblik.app
+
+De website staat op https://filmblik.app/. De server haalt zelf steeds `main` op en toont de map `gezien-mobiel/`. Na het ophalen moet de datum van `index.html` nieuw zijn, ook als alleen een ander bestand is veranderd: daaraan ziet de app dat er een nieuwe versie is, en `?v=` achter de andere bestanden komt ervandaan. De server stuurt `Access-Control-Allow-Origin: *` mee, want het oude adres kijkt daarmee of het nieuwe werkt.
+
+Het oude adres op GitHub Pages blijft staan en stuurt door (bovenin `index.html`), met alles achter `#` erbij. De lijst, sterren, series, vrienden en uitstraling van dat toestel gaan mee via `verhuis.html`; het account (één keer opnieuw inloggen) en Jellyfin niet. Werkt filmblik.app niet, dan stuurt het oude adres niet door en doet de app het daar gewoon.
+
+## Het oude adres op GitHub Pages
 
 1. Maak de repository openbaar (bij een gratis account): Settings > General > Change repository visibility.
 2. Ga naar Settings > Pages, kies bij Source **Deploy from a branch**, dan **main** en **/ (root)**, en klik op Save.
@@ -141,6 +147,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/stills.js                    # met nagemaakte beelden
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin
     node tests/overzetten.js
+    node tests/verhuizen.js   # van het oude adres naar filmblik.app
     node tests/importeren.js
     PSQL="psql -h … -U postgres" node tests/account.js   # lokale Postgres met accounts.sql, letterboxd.sql, zoeken.sql, wachtwoord.sql, sterren.sql, profielfoto.sql, series.sql, vriendenseries.sql, diensten.sql, tips.sql, vergeten.sql, gebruikersnaam.sql, verzoeken.sql, vriendenvan.sql en naamgeven.sql uit database/
     PSQL="psql -h … -U postgres" node tests/sterren.js   # zonder PSQL alles behalve het account
