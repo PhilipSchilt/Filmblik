@@ -39,6 +39,8 @@ Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.
 
 Wie een account heeft, kan een vriend een film of serie tippen, met de knop onder Je vrienden bij de informatie (`openTip` in `index.html`, voor films en series dezelfde). De tip komt bij die vriend snel langs bij het swipen, met de naam erbij en steeds twee andere titels ertussen, ook als hij die eerder op niet gezien zette. Alle tips die je kreeg staan bovenaan Vrienden onder Getipt aan mij (`tipRij`), met van wie ze komen: eerst wat nog open staat, daarna wat je al koos, met je keuze of sterren erop; nieuwe tips geven een getal op die knop. Wat een vriend al zag of wil zien, kun je niet tippen. Tips staan in `database/tips.sql` (draaien na `diensten.sql`) en verdwijnen als je geen vrienden meer bent. Zonder account en in Claude zijn er geen tips.
 
+De app is Nederlands of Engels. Je kiest het op het startscherm of bovenaan Instellingen (`gezien-taal` op het toestel); Nederlands is de standaard, ook op een Engelse telefoon. Een link met `?lang=en` achter het adres opent meteen in het Engels. De Nederlandse teksten staan gewoon in de code met `TL` ervoor (``TL`Nog ${n} films` ``), de Engelse in `en.js`. Vaste teksten in `index.html` hebben geen `TL` nodig, maar moeten wel in `en.js` staan. Engelse beschrijvingen staan in `info-en.json` (`tools/engels.mjs`). Nederlandstalige films heten in het Engels zoals in `o`. Waar te kijken blijft over Nederland gaan.
+
 Onderin staat een balk met Films, Series, Vrienden, Videotheek en Instellingen; bovenin alleen de ratingmodus en het filter. Films en Series zijn allebei het swipen, met dezelfde indeling. In de Videotheek staan je eigen lijsten, op een tabblad Films en een tabblad Series (`openList` en `soort` in `index.html`); hij opent bij wat je het laatst bekeek. Importeren en Zet op Letterboxd staan onder Instellingen. Zoeken in de Videotheek gaat door alles wat in de app zit, ook wat je nog niet had geswiped. Onder Instellingen kies je de uitstraling: Filmhuis-stijl (standaard), Letterboxd-stijl of Tinder-stijl. Alle verschillen staan in de CSS onder `.lb` en `.fh`. Elke stijl heeft een lichte en een donkere stand en onthoudt zijn eigen keuze uit licht, donker en systeem (`gezien-licht` in localStorage); zonder keuze is de Letterboxd-stijl donker en zijn de andere twee licht. De kleuren staan als variabelen bij `data-mode`: gebruik die in nieuwe schermen, dan kloppen alle zes varianten. De Filmhuis-stijl haalt scherpe posters en filmbeelden rechtstreeks van image.tmdb.org; welke dat zijn staat in `beeld.json` (`tools/beeld.mjs`, op volgorde van `films.json` en `series.json`). Laden ze niet, dan zie je de posterbladen.
 
 Bij elke film en serie staat onder Waar te kijken bij welke streamingdiensten hij in Nederland staat, en anders waar je hem kunt huren of kopen. Onder Instellingen kies je je eigen diensten; die gelden voor films en series samen. Bij een account staan ze online (`database/diensten.sql`, draaien na `vriendenseries.sql`) en gelden ze op al je toestellen; de nieuwste keuze wint en vrienden zien ze niet. De knop Alleen op mijn diensten (`waarKnop` in `index.html`) staat in het filter, bij je watchlist en bij Samen kijken, en blijft op dit toestel staan zoals je hem zet. De gegevens staan in `waar.json` en komen van JustWatch via TMDB; die bronvermelding is verplicht, dus laat haar staan. De logo's staan in `diensten.webp`.
@@ -100,6 +102,7 @@ De Letterboxd Top 500 (stand 22 december 2026, via [Sternpaul/letterboxd-lists](
 Werk daarna altijd de beschrijvingen en beelden bij, want die staan in dezelfde volgorde:
 
     TMDB_TOKEN=... node tools/info.mjs
+    TMDB_TOKEN=... node tools/engels.mjs      # Engelse beschrijvingen, ook na series.mjs
     TMDB_TOKEN=... node tools/beeld.mjs
     TMDB_TOKEN=... python3 tools/stills.py    # na beeld.mjs; de eerste keer ongeveer een kwartier, vereist numpy
 
@@ -117,6 +120,7 @@ Nodig: een recente Node, Python met Pillow en een TMDB-token. Zet het token en j
 Nodig: Node met Playwright, Python en openssl.
 
     node tests/mobiel.js
+    node tests/engels.js   # mist er een Engelse tekst, of staat er nog Nederlands in beeld
     node tests/balk.js
     node tests/app.js
     node tests/start.js

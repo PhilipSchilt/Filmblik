@@ -8,7 +8,7 @@ const zip=(o)=>{const parts=[],dir=[];let at=0;for(const [n,s] of Object.entries
 module.exports={zip};
 const IMDB='Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors\n';
 const POS='Position,Const,Created,Modified,Description,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors,Your Rating,Date Rated\n';
-if(require.main===module)(async()=>{const {lees}=await import('../gezien-mobiel/importeer.js');const L=(...f)=>lees(f,F,{1211932:1381027});
+if(require.main===module)(async()=>{Object.assign(globalThis,{EN:false,LOC:'nl-NL',TL:(s,...v)=>String.raw({raw:s},...v)});const {lees}=await import('../gezien-mobiel/importeer.js');const L=(...f)=>lees(f,F,{1211932:1381027});
  const par=film('Parasite',2019),black=film('Zwartboek'),matrix=film('The Matrix'),god=film('The Godfather'),spec=film('Spectre',2015);
  // IMDb: titel in het Nederlands, series overslaan, regisseur beslist bij een afwijkend jaar
  let r=await L(B('ratings.csv',IMDB+`tt6751668,9,2024-01-01,Parasiet,Parasite,u,Movie,8.5,132,2019,"Drama, Thriller",1,2019-05-21,Bong Joon Ho\ntt0389557,7,2024-01-01,Zwartboek,Zwartboek,u,Movie,7.7,145,2006,"Drama",1,2006-09-01,Paul Verhoeven\ntt0903747,10,2024-01-01,Spectre,Spectre,u,TV Series,9.5,,2015,"Drama",1,2008-01-20,\ntt1,3,2024-01-01,"Bestaat, niet",Bestaat niet,u,Movie,1,1,1999,,1,,Niemand\ntt2,3,2024-01-01,Spectre,Spectre,u,Movie,1,1,2016,,1,,Iemand Anders\n`));

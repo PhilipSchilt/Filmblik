@@ -6,11 +6,11 @@
 //   De posters staan op volgorde in s/: alleen achteraan toevoegen.
 // Keuzes: { id: [keuze, tijd, seizoen, aflevering, sterren, hartje] }. Seizoen en aflevering: tot en met daar gezien. Seizoen 0 = onbekend.
 const KEY = 'gezien-series', $ = (s) => document.querySelector(s);
-const LABEL = { seen: 'Gezien', watch: 'Watchlist', no: 'Niet gezien', skip: 'Weet niet' };
-const GENRES = { 10759: 'Actie en avontuur', 16: 'Animatie', 35: 'Komedie', 80: 'Misdaad', 99: 'Documentaire', 18: 'Drama', 10751: 'Familie', 10762: 'Kinderen', 9648: 'Mysterie', 10764: 'Reality', 10765: 'Sciencefiction en fantasy', 10766: 'Soap', 10768: 'Oorlog en politiek', 37: 'Western' };
-const REDO = { seen: ['Sterren', 'Sterren geven'], no: ['Overslaan', 'Even overslaan'] }, FILTER = 'gezien-series-filter';
+const LABEL = { seen: TL`Gezien`, watch: TL`Watchlist`, no: TL`Niet gezien`, skip: TL`Weet niet` };
+const GENRES = { 10759: TL`Actie en avontuur`, 16: TL`Animatie`, 35: TL`Komedie`, 80: TL`Misdaad`, 99: TL`Documentaire`, 18: TL`Drama`, 10751: TL`Familie`, 10762: TL`Kinderen`, 9648: TL`Mysterie`, 10764: TL`Reality`, 10765: TL`Sciencefiction en fantasy`, 10766: TL`Soap`, 10768: TL`Oorlog en politiek`, 37: TL`Western` };
+const REDO = { seen: [TL`Sterren`, TL`Sterren geven`], no: [TL`Overslaan`, TL`Even overslaan`] }, FILTER = 'gezien-series-filter';
 const MONTH = 30 * 864e5;
-const count = (n) => n + (n === 1 ? ' aflevering' : ' afleveringen');
+const count = (n) => n + (n === 1 ? TL` aflevering` : TL` afleveringen`);
 const votes = (f) => f.b || f.v;
 const norm = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]/gu, '');
 
@@ -25,9 +25,9 @@ export function watched(f, r) {
 // Komt er een seizoen bij, dan staat een serie die je bij had vanzelf weer bij Bezig.
 export const done = (f, r) => !!r?.[2] && watched(f, r) >= total(f);
 export function where(f, r) {
-  if (!r?.[2]) return 'Hoe ver ben je?';
-  if (done(f, r)) return f.e ? 'Helemaal gezien' : 'Helemaal bij';
-  return `Seizoen ${r[2]}, ${r[3] >= f.s[r[2] - 1] ? 'helemaal gezien' : 'aflevering ' + r[3]}`;
+  if (!r?.[2]) return TL`Hoe ver ben je?`;
+  if (done(f, r)) return f.e ? TL`Helemaal gezien` : TL`Helemaal bij`;
+  return TL`Seizoen ${r[2]}, ${r[3] >= f.s[r[2] - 1] ? TL`helemaal gezien` : TL`aflevering ` + r[3]}`;
 }
 // Een aflevering verder of terug, ook over de grens van een seizoen.
 export function step(f, r, by) {
@@ -41,7 +41,7 @@ export function step(f, r, by) {
 /** x: { el, store, giver, vers, inTest, rpc, account, doc }. pals() geeft per vriend [id, vriend, keuzes]. Geeft { open, friend, key, refresh, list, take, flush }. */
 export async function begin(x) {
   const { el } = x;
-  const list = await fetch('series.json' + x.vers()).then((r) => { if (!r.ok) throw new Error('series'); return r.json(); });
+  const list = await fetch('series.json' + x.vers()).then((r) => { if (!r.ok) throw new Error('series'); return r.json(); }); if (EN) list.forEach(x.engels);
   const at = new Map(list.map((f, i) => [f.id, i]));
   let S = {}, Q, deck = [], hist = [], part = 'busy', holding = false, shown = null, after = null, info = null, kast = null;
   const rec = (f) => S[f.id], pick = (f) => rec(f)?.[0] || '';
@@ -134,8 +134,8 @@ export async function begin(x) {
     x.scherp(e, i, `url(${klein(k)})`, `1600% ${n * 100}%`, 's'); Object.assign(e.style, { backgroundPosition: `${(i % 16) * 100 / 15}% ${n > 1 ? Math.floor(i % 256 / 16) * 100 / (n - 1) : 0}%` });
     return e;
   }
-  const years = (f) => (f.e === f.y ? String(f.y) : `${f.y}–${f.e || 'nu'}`);
-  const seasons = (f) => (f.s.length === 1 ? '1 seizoen' : f.s.length + ' seizoenen');
+  const years = (f) => (f.e === f.y ? String(f.y) : `${f.y}–${f.e || TL`nu`}`);
+  const seasons = (f) => (f.s.length === 1 ? TL`1 seizoen` : f.s.length + TL` seizoenen`);
 
   // ---------- Swipen ----------
   const stage = $('#sstage'), acts = $('#acts').cloneNode(true);
@@ -152,7 +152,7 @@ export async function begin(x) {
     if (back) { c.setAttribute('aria-hidden', 'true'); return c; }
     for (const a in LABEL) c.append(el('div', 'stamp ' + a, redo && REDO[a]?.[0] || LABEL[a]));
     const m = el('button', 'more');
-    m.setAttribute('aria-label', 'Meer over ' + f.t); m.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
+    m.setAttribute('aria-label', TL`Meer over ` + f.t); m.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
     t.append(m); drag(c, i); return c;
   }
   function draw() {
@@ -163,22 +163,22 @@ export async function begin(x) {
     const [i, n] = deck, fly = stage.querySelector('.fly');
     stage.querySelectorAll('.card:not(.fly),.empty').forEach((e) => e.remove());
     if (i == null) {
-      const fil = filtered(), e = el('div', 'empty', fil ? 'Geen series meer met dit filter. Kies een ander filter of wis het.' : 'Je hebt alle series gehad.');
-      if (!fil) { const b = el('button', 'main', 'Bekijk mijn series'); b.style.marginTop = '18px'; b.onclick = () => x.openList('series'); e.append(b); }
+      const fil = filtered(), e = el('div', 'empty', fil ? TL`Geen series meer met dit filter. Kies een ander filter of wis het.` : TL`Je hebt alle series gehad.`);
+      if (!fil) { const b = el('button', 'main', TL`Bekijk mijn series`); b.style.marginTop = '18px'; b.onclick = () => x.openList('series'); e.append(b); }
       const seen = list.filter((f) => pick(f) === 'seen'), rest = seen.filter((f) => toRate(f) && fits(f)).length;
-      if (seen.length) { const k = el('button', 'kastje'), m = el('p'); m.setAttribute('role', 'status'); k.append($('#skastknop svg').cloneNode(true), el('span', '', 'Bekijk je seriekast')); k.onclick = () => ownKast(k, m); e.append(k, m); }
-      if (redo) e.firstChild.textContent = rest ? `Je hebt alle series gehad. ${rest === 1 ? '1 serie heeft' : rest + ' series hebben'} nog geen sterren, omdat je ze oversloeg.` : fil ? 'Al je geziene series met dit filter hebben sterren.' : seen.length ? 'Al je geziene series hebben sterren.' : e.firstChild.textContent;
-      if (rest) { const b = el('button', fil ? 'main' : 'alt', redo ? 'Nog een keer langs deze series' : 'Swipe opnieuw en geef sterren'); b.id = 'sredo'; b.style.marginTop = '10px'; b.onclick = () => { later.clear(); if (x.rmode()) draw(); else $('#srmode').click(); }; (e.querySelector('.main') || e.firstChild).after(b); }
+      if (seen.length) { const k = el('button', 'kastje'), m = el('p'); m.setAttribute('role', 'status'); k.append($('#skastknop svg').cloneNode(true), el('span', '', TL`Bekijk je seriekast`)); k.onclick = () => ownKast(k, m); e.append(k, m); }
+      if (redo) e.firstChild.textContent = rest ? TL`Je hebt alle series gehad. ${rest === 1 ? TL`1 serie heeft` : rest + TL` series hebben`} nog geen sterren, omdat je ze oversloeg.` : fil ? TL`Al je geziene series met dit filter hebben sterren.` : seen.length ? TL`Al je geziene series hebben sterren.` : e.firstChild.textContent;
+      if (rest) { const b = el('button', fil ? 'main' : 'alt', redo ? TL`Nog een keer langs deze series` : TL`Swipe opnieuw en geef sterren`); b.id = 'sredo'; b.style.marginTop = '10px'; b.onclick = () => { later.clear(); if (x.rmode()) draw(); else $('#srmode').click(); }; (e.querySelector('.main') || e.firstChild).after(b); }
       stage.prepend(e);
     } else {
-      if (redo && !was) x.tip('Alles gehad. Nu langs je geziene series: rechts is sterren geven, links is even overslaan.', 6000);
+      if (redo && !was) x.tip(TL`Alles gehad. Nu langs je geziene series: rechts is sterren geven, links is even overslaan.`, 6000);
       const top = card(i);
       if (fly) fly.before(top); else acts.before(top);
       if (n != null) top.before(card(n, true));
     }
     $('#sundo').disabled = !hist.length;
     acts.querySelectorAll('[data-a]').forEach((b) => (b.disabled = i == null));
-    $('#sfilter').textContent = filtered() ? `Filter (${filtered()})` : 'Filter'; $('#sfilter').classList.toggle('on', filtered() > 0);
+    $('#sfilter').textContent = filtered() ? TL`Filter (${filtered()})` : TL`Filter`; $('#sfilter').classList.toggle('on', filtered() > 0);
   }
   // Schuin omlaag telt als zijwaarts, net als bij de films.
   const dirOf = (dx, dy) => (Math.abs(dx) * (dy > 0 ? 2.2 : 1) > Math.abs(dy) ? (dx > 0 ? 'seen' : 'no') : redo ? '' : dy < 0 ? 'watch' : 'skip');
@@ -213,7 +213,7 @@ export async function begin(x) {
     if (a === 'watch') {
       holding = true; c.classList.remove('drag'); c.style.transform = '';
       c.querySelectorAll('.stamp').forEach((s) => (s.style.opacity = 0));
-      const v = el('div', 'saved', 'Op je watchlist'); v.setAttribute('role', 'status'); c.append(v); setTimeout(leave, 450);
+      const v = el('div', 'saved', TL`Op je watchlist`); v.setAttribute('role', 'status'); c.append(v); setTimeout(leave, 450);
     } else { c.querySelector('.' + a).style.opacity = 1; leave(); }
     if (redo) {
       hist.push({ i, r: rec(f), redo }); later.add(f.id);
@@ -238,34 +238,34 @@ export async function begin(x) {
   function progress(f, changed) {
     const box = el('div', 'ver'), sel = el('select'), line = el('div', 'stap'), less = el('button', '', '−'), more = el('button', '', '+'), txt = el('span'), range = el('input'), quick = el('div', 'chips'), sum = el('p', 'meta');
     const set = (s, e) => { put(f, { k: 'seen', s, e }); paint(); changed?.(); };
-    sel.setAttribute('aria-label', 'Seizoen'); less.setAttribute('aria-label', 'Een aflevering terug'); more.setAttribute('aria-label', 'Een aflevering verder'); txt.setAttribute('role', 'status');
-    Object.assign(range, { type: 'range', min: 1 }); range.setAttribute('aria-label', 'Aflevering');
-    sel.append(new Option('Kies een seizoen', 0), ...f.s.map((n, i) => new Option(`Seizoen ${i + 1}`, i + 1)));
+    sel.setAttribute('aria-label', TL`Seizoen`); less.setAttribute('aria-label', TL`Een aflevering terug`); more.setAttribute('aria-label', TL`Een aflevering verder`); txt.setAttribute('role', 'status');
+    Object.assign(range, { type: 'range', min: 1 }); range.setAttribute('aria-label', TL`Aflevering`);
+    sel.append(new Option(TL`Kies een seizoen`, 0), ...f.s.map((n, i) => new Option(TL`Seizoen ${i + 1}`, i + 1)));
     sel.onchange = () => { const s = +sel.value; set(s, s ? 1 : 0); };
     less.onclick = () => set(...step(f, rec(f), -1)); more.onclick = () => set(...step(f, rec(f), 1));
-    range.oninput = () => { txt.textContent = `Aflevering ${range.value} van ${range.max}`; };
+    range.oninput = () => { txt.textContent = TL`Aflevering ${range.value} van ${range.max}`; };
     range.onchange = () => set(+sel.value, +range.value);
-    const all = el('button', '', 'Alles gezien'), dunno = el('button', '', 'Weet ik niet');
+    const all = el('button', '', TL`Alles gezien`), dunno = el('button', '', TL`Weet ik niet`);
     all.onclick = () => set(f.s.length, f.s.at(-1)); dunno.onclick = () => set(0, 0);
     quick.append(all, dunno); line.append(less, txt, more); box.append(sel, line, range, quick, sum);
     function paint() {
       const r = rec(f), s = Math.min(r?.[2] || 0, f.s.length), n = s && f.s[s - 1], e = s && (r[2] > f.s.length ? n : Math.min(r[3], n));
-      sel.value = s; txt.textContent = s ? `Aflevering ${e} van ${n}` : 'Nog niet gekozen';
+      sel.value = s; txt.textContent = s ? TL`Aflevering ${e} van ${n}` : TL`Nog niet gekozen`;
       range.hidden = !s || n < 2; range.max = n || 1; range.value = e || 1;
       less.disabled = !s || (s === 1 && e === 1); more.disabled = done(f, r);
       all.setAttribute('aria-pressed', done(f, r)); dunno.setAttribute('aria-pressed', !s);
-      sum.textContent = s ? `${watched(f, r)} van ${count(total(f))} gezien` : 'Kies tot en met welke aflevering je hebt gezien.';
+      sum.textContent = s ? TL`${watched(f, r)} van ${count(total(f))} gezien` : TL`Kies tot en met welke aflevering je hebt gezien.`;
     }
     paint(); return box;
   }
   const stars = (f, changed) => { const g = x.giver(f, changed, () => { const r = rec(f); return r ? [r[4], r[5]] : [0, 0]; }, (_, n, h) => put(f, { n, h })); const d = el('div', 'give'); d.append(g.row, g.heart); return d; };
   // Sterren horen bij de ratingmodus. only: alleen sterren, als je opnieuw langs geziene series swipet.
   function ask(i, then, only = false) {
-    const f = list[i], t = el('div'), label = () => { const r = rec(f); $('#sgo').textContent = !only || r[4] || r[5] ? 'Klaar' : 'Overslaan'; };
+    const f = list[i], t = el('div'), label = () => { const r = rec(f); $('#sgo').textContent = !only || r[4] || r[5] ? TL`Klaar` : TL`Overslaan`; };
     after = then; t.append(el('h2', '', f.t), el('p', '', `${years(f)}, ${seasons(f)}`));
     const w = el('div'); w.id = 'swhat'; w.append(small(el('div', 'pic'), i), t);
-    $('#sask').replaceChildren(w, ...(only ? [] : [el('h3', '', 'Hoe ver ben je?'), progress(f)]), ...(x.rmode() ? [stars(f, label), el('p', 'small half-uitleg', x.half)] : [])); label();
-    $('#sprog>div').setAttribute('aria-label', only ? 'Hoeveel sterren geef je?' : 'Hoe ver ben je?'); $('#srtip').hidden = true;
+    $('#sask').replaceChildren(w, ...(only ? [] : [el('h3', '', TL`Hoe ver ben je?`), progress(f)]), ...(x.rmode() ? [stars(f, label), el('p', 'small half-uitleg', x.half)] : [])); label();
+    $('#sprog>div').setAttribute('aria-label', only ? TL`Hoeveel sterren geef je?` : TL`Hoe ver ben je?`); $('#srtip').hidden = true;
     askAt = performance.now(); $('#sprog').hidden = false; $('#sprog>div').scrollTop = 0; $('#sprog>div').focus({ preventScroll: true });
   }
   let askAt = 0;
@@ -279,17 +279,17 @@ export async function begin(x) {
   const byName = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true });
   const orders = (of) => ({ title: byName, year: (a, b) => b.y - a.y || votes(b) - votes(a), pop: (a, b) => votes(b) - votes(a), stars: (a, b) => (of(b)?.[4] || 0) - (of(a)?.[4] || 0) || (of(b)?.[5] || 0) - (of(a)?.[5] || 0), fav: (a, b) => (of(b)?.[5] || 0) - (of(a)?.[5] || 0) || (of(b)?.[4] || 0) - (of(a)?.[4] || 0) });
   const matches = (q) => { const words = q.trim().split(/\s+/).map(norm).filter(Boolean); return words.length ? (f) => { const t = norm(f.t + ' ' + f.o); return words.every((w) => t.includes(w)); } : null; };
-  const PARTS = { busy: 'Bezig', done: 'Klaar', watch: 'Watchlist', no: 'Niet gezien' };
+  const PARTS = { busy: TL`Bezig`, done: TL`Klaar`, watch: TL`Watchlist`, no: TL`Niet gezien` };
   const parts = () => {
     const by = (k) => list.filter((f) => pick(f) === k).sort((a, b) => rec(b)[1] - rec(a)[1]), seen = by('seen');
     return { busy: seen.filter((f) => !done(f, rec(f))), done: seen.filter((f) => done(f, rec(f))), watch: by('watch'), no: by('no') };
   };
   function open(i) { detail(i); }
   function row(f) {
-    const i = at.get(f.id), li = el('li'), b = el('button', 'open'), t = el('span'), bar = el('span', 'balk'), fill = el('i'), plus = el('button', 'plus', rec(f)[2] ? '+1' : 'Kies'), txt = el('small');
-    const paint = () => { const r = rec(f); txt.textContent = where(f, r); fill.style.width = `${watched(f, r) / total(f) * 100}%`; b.setAttribute('aria-label', `${f.t}, ${where(f, r)}${r[4] ? `, ${x.num(r[4])} sterren` : ''}${r[5] ? ', favoriet' : ''}`); };
+    const i = at.get(f.id), li = el('li'), b = el('button', 'open'), t = el('span'), bar = el('span', 'balk'), fill = el('i'), plus = el('button', 'plus', rec(f)[2] ? '+1' : TL`Kies`), txt = el('small');
+    const paint = () => { const r = rec(f); txt.textContent = where(f, r); fill.style.width = `${watched(f, r) / total(f) * 100}%`; b.setAttribute('aria-label', `${f.t}, ${where(f, r)}${r[4] ? TL`, ${x.num(r[4])} sterren` : ''}${r[5] ? TL`, favoriet` : ''}`); };
     b.dataset.i = i; bar.append(fill); t.append(el('b', '', f.t), txt, ...(rec(f)[4] || rec(f)[5] ? [mark(rec(f))] : []), bar); b.append(small(el('span', 'pic'), i), t); b.onclick = () => open(i);
-    plus.setAttribute('aria-label', rec(f)[2] ? `Een aflevering verder bij ${f.t}` : `Kies hoe ver je bent bij ${f.t}`);
+    plus.setAttribute('aria-label', rec(f)[2] ? TL`Een aflevering verder bij ${f.t}` : TL`Kies hoe ver je bent bij ${f.t}`);
     plus.onclick = () => {
       if (!rec(f)[2]) return ask(i);
       const [s, e] = step(f, rec(f), 1); put(f, { s, e }); paint();
@@ -301,7 +301,7 @@ export async function begin(x) {
   // label: zet er ook op wat je had gekozen.
   function tile(f, label) {
     const i = at.get(f.id), b = small(el('button'), i), r = rec(f);
-    b.dataset.i = i; b.dataset.t = f.t; b.dataset.o = `${years(f)}, ${seasons(f)}`; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? `, ${x.num(r[4])} sterren` : '') + (r[5] ? ', favoriet' : '') : '')); b.onclick = () => open(i);
+    b.dataset.i = i; b.dataset.t = f.t; b.dataset.o = `${years(f)}, ${seasons(f)}`; b.title = `${f.t} (${f.y})`; b.setAttribute('aria-label', b.title + (r?.[0] === 'seen' ? (r[4] ? TL`, ${x.num(r[4])} sterren` : '') + (r[5] ? TL`, favoriet` : '') : '')); b.onclick = () => open(i);
     if (r?.[0] === 'seen' && (r[4] || r[5])) { const s = el('span', 'badge'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); b.append(s); }
     else if (label && LABEL[r?.[0]]) { b.append(el('span', 'badge', LABEL[r[0]])); b.setAttribute('aria-label', `${b.title}, ${LABEL[r[0]].toLowerCase()}`); }
     return b;
@@ -318,7 +318,7 @@ export async function begin(x) {
     $('#skastknop').hidden = $('#sraten').hidden = !(p.busy.length + p.done.length);
     $('#srows').replaceChildren(...(asRows ? hits.map(row) : [])); $('#sgrid').replaceChildren(...(asRows ? [] : hits.map((f) => tile(f, !!find))));
     $('#snone').hidden = hits.length > 0;
-    $('#snone').textContent = find ? 'Deze serie staat niet in de app.' : m && vol ? 'Niets van je watchlist staat nu op jouw diensten.' : { busy: 'Je bent nu met geen enkele serie bezig.', done: 'Hier komen series die je helemaal hebt gezien.', watch: 'Je watchlist met series is nog leeg.', no: 'Je hebt nog geen series op niet gezien gezet.' }[part];
+    $('#snone').textContent = find ? TL`Deze serie staat niet in de app.` : m && vol ? TL`Niets van je watchlist staat nu op jouw diensten.` : { busy: TL`Je bent nu met geen enkele serie bezig.`, done: TL`Hier komen series die je helemaal hebt gezien.`, watch: TL`Je watchlist met series is nog leeg.`, no: TL`Je hebt nog geen series op niet gezien gezet.` }[part];
     $('#list').scrollTop = y;
   }
   document.querySelectorAll('[data-sp]').forEach((b) => (b.onclick = () => { part = b.dataset.sp; $('#sq').value = ''; $('#list').scrollTop = 0; mine(); }));
@@ -327,7 +327,7 @@ export async function begin(x) {
   // Een serie die je net sterren gaf, blijft staan tot je van tabblad wisselt, zodat de lijst niet verspringt.
   let rate = 'todo', rated = [];
   const rsets = () => { const l = list.filter((f) => pick(f) === 'seen').sort((a, b) => rec(b)[1] - rec(a)[1]), by = orders(rec).stars; return { todo: l.filter((f) => !rec(f)[4]), done: l.filter((f) => rec(f)[4]).sort(by), fav: l.filter((f) => rec(f)[5]).sort(by) }; };
-  function rcount() { const s = rsets(); document.querySelectorAll('[data-sr]').forEach((b) => { b.setAttribute('aria-pressed', !$('#srq').value.trim() && b.dataset.sr === rate); b.replaceChildren({ todo: 'Zonder sterren', done: 'Met sterren', fav: 'Favorieten' }[b.dataset.sr] + ' ', el('span', '', s[b.dataset.sr].length)); }); return s; }
+  function rcount() { const s = rsets(); document.querySelectorAll('[data-sr]').forEach((b) => { b.setAttribute('aria-pressed', !$('#srq').value.trim() && b.dataset.sr === rate); b.replaceChildren({ todo: TL`Zonder sterren`, done: TL`Met sterren`, fav: TL`Favorieten` }[b.dataset.sr] + ' ', el('span', '', s[b.dataset.sr].length)); }); return s; }
   function rater(top) {
     const box = $('#srater'), y = top ? 0 : box.scrollTop, s = rcount(), find = matches($('#srq').value);
     rated = top ? (find ? list.filter((f) => pick(f) === 'seen' && find(f)) : s[rate]) : rated.filter((f) => pick(f) === 'seen');
@@ -336,7 +336,7 @@ export async function begin(x) {
       o.append(el('small', '', years(f))); o.dataset.i = i; o.onclick = p.onclick = () => detail(i); d.append(o, stars(f, rcount)); li.append(p, d); return li;
     }));
     $('#srnone').hidden = rated.length > 0; $('#srhalf').hidden = !rated.length; $('#srhalf').textContent = x.half;
-    $('#srnone').textContent = find ? 'Geen geziene serie gevonden met deze naam.' : { todo: s.done.length ? 'Al je geziene series hebben sterren.' : 'Je hebt nog geen series gezien.', done: 'Je hebt nog geen sterren gegeven.', fav: 'Je hebt nog geen favorieten. Tik op het hartje bij een serie.' }[rate];
+    $('#srnone').textContent = find ? TL`Geen geziene serie gevonden met deze naam.` : { todo: s.done.length ? TL`Al je geziene series hebben sterren.` : TL`Je hebt nog geen series gezien.`, done: TL`Je hebt nog geen sterren gegeven.`, fav: TL`Je hebt nog geen favorieten. Tik op het hartje bij een serie.` }[rate];
     box.scrollTop = y;
   }
   $('#sraten').onclick = () => { rate = 'todo'; $('#srq').value = ''; $('#srater').hidden = false; rater(true); $('#srclose').focus(); };
@@ -351,7 +351,7 @@ export async function begin(x) {
       const m = await import('./seriekast.js' + x.vers());
       kast = await m.open({ el, vers: x.vers, genres: GENRES, info: loadInfo, stills: x.stills, scene: x.scene, friends: chips, klein, rec: r, at: (f) => at.get(f.id), watched: (f) => watched(f, r(f)), detail(i) { kast.hide(); detail(i, out); }, ...o,
         series() { const seen = list.filter((f) => r(f)?.[0] === 'seen'), l = seen.filter((f) => watched(f, r(f))); return { list: l, open: seen.length - l.length }; } });
-    } catch { document.querySelector('#kast')?.remove(); kast = null; say('De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.'); }
+    } catch { document.querySelector('#kast')?.remove(); kast = null; say(TL`De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.`); }
     b.disabled = false;
   }
   const ownKast = (b, m) => openKast(b, (t) => (m.textContent = t), { from: rec, seen: (f, s) => put(f, { s, e: f.s[s - 1] }), back() { kast = null; refresh(); (b.isConnected ? b : stage.querySelector('.kastje'))?.focus({ preventScroll: true }); } });
@@ -359,11 +359,11 @@ export async function begin(x) {
 
   // ---------- Series van een vriend, op diens pagina ----------
   let palPart = 'busy', palFind = '', palSort = 'pop';
-  const seenBy = (f, r) => (r[2] ? where(f, r) : 'Gezien');
+  const seenBy = (f, r) => (r[2] ? where(f, r) : TL`Gezien`);
   const mark = (r) => { const s = el('small', 'r'); if (r[4]) s.append(el('i', '', '★ '), x.num(r[4]) + (r[5] ? ' ' : '')); if (r[5]) s.append(el('i', 'h', '♥')); return s; };
   function palRow(f, r) {
     const i = at.get(f.id), li = el('li'), b = el('button', 'open'), t = el('span'), m = rec(f), k = m?.[0];
-    const me = k === 'seen' ? 'Jij: ' + (m[2] ? where(f, m) : 'gezien').toLowerCase() : k === 'watch' ? 'Jij: op je watchlist' : k === 'no' ? 'Jij: niet gezien' : 'Jij: nog niets gekozen';
+    const me = k === 'seen' ? TL`Jij: ` + (m[2] ? where(f, m) : TL`gezien`).toLowerCase() : k === 'watch' ? TL`Jij: op je watchlist` : k === 'no' ? TL`Jij: niet gezien` : TL`Jij: nog niets gekozen`;
     t.append(el('b', '', f.t));
     if (r[0] === 'seen') { const bar = el('span', 'balk'), fill = el('i'); fill.style.width = `${watched(f, r) / total(f) * 100}%`; bar.append(fill); t.append(el('small', '', seenBy(f, r)), ...(r[4] || r[5] ? [mark(r)] : []), bar); }
     t.append(el('small', 'jij', me)); b.dataset.i = i; b.append(small(el('span', 'pic'), i), t); b.onclick = () => detail(i, true); li.append(b); return li;
@@ -374,16 +374,16 @@ export async function begin(x) {
     const sets = { busy: seen.filter((f) => !done(f, r(f))), done: seen.filter((f) => done(f, r(f))), watch: l.filter((f) => r(f)?.[0] === 'watch') };
     if (top) palPart = Object.keys(sets).find((k) => sets[k].length) || 'busy';
     const knop = el('button', 'kastje'), msg = el('p'), tabs = el('div', 'tabs'), rows = el('ul', 'srows'), tools = el('div', 'tools'), q = el('input'), by = el('select');
-    Object.assign(q, { type: 'search', placeholder: 'Zoek een serie', autocomplete: 'off', spellcheck: false, value: palFind }); q.setAttribute('aria-label', 'Zoek een serie in deze lijst'); by.setAttribute('aria-label', 'Volgorde');
-    const rates = seen.some((f) => r(f)[4] || r(f)[5]); for (const [v, t] of [['pop', 'Bekendheid'], ['title', 'Titel'], ['year', 'Jaar'], ...(rates ? [['stars', 'Hoogste rating'], ['fav', 'Favorieten eerst']] : [])]) by.append(new Option(t, v));
+    Object.assign(q, { type: 'search', placeholder: TL`Zoek een serie`, autocomplete: 'off', spellcheck: false, value: palFind }); q.setAttribute('aria-label', TL`Zoek een serie in deze lijst`); by.setAttribute('aria-label', TL`Volgorde`);
+    const rates = seen.some((f) => r(f)[4] || r(f)[5]); for (const [v, t] of [['pop', TL`Bekendheid`], ['title', TL`Titel`], ['year', TL`Jaar`], ...(rates ? [['stars', TL`Hoogste rating`], ['fav', TL`Favorieten eerst`]] : [])]) by.append(new Option(t, v));
     by.value = palSort; if (!by.value) by.value = palSort = 'pop'; tools.append(q, by); q.oninput = () => { palFind = q.value; paint(); }; by.onchange = () => { palSort = by.value; paint(); };
-    knop.append($('#skastknop svg').cloneNode(true), el('span', '', 'Bekijk de seriekast van ' + p.n)); knop.hidden = !seen.length; msg.setAttribute('role', 'status'); msg.style.margin = 0;
+    knop.append($('#skastknop svg').cloneNode(true), el('span', '', TL`Bekijk de seriekast van ` + p.n)); knop.hidden = !seen.length; msg.setAttribute('role', 'status'); msg.style.margin = 0;
     knop.onclick = () => openKast(knop, (t) => (msg.textContent = t), { from: r, out: true, who: p.n, back() { kast = null; (knop.isConnected ? knop : $('#bseries .kastje'))?.focus({ preventScroll: true }); } });
     const paint = () => {
       tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', !palFind.trim() && b.dataset.bp === palPart));
       const find = matches(palFind), l = (find ? Object.values(sets).flat().filter(find) : [...sets[palPart]]).sort(orders(r)[palSort]);
       rows.replaceChildren(...l.map((f) => palRow(f, r(f)))); none.hidden = l.length > 0;
-      none.textContent = find ? 'Geen serie gevonden in deze lijst.' : !seen.length && !sets.watch.length ? `${p.n} heeft nog geen series gekozen.` : { busy: `${p.n} is nu met geen enkele serie bezig.`, done: `${p.n} heeft nog geen serie helemaal gezien.`, watch: `De watchlist met series van ${p.n} is leeg.` }[palPart];
+      none.textContent = find ? TL`Geen serie gevonden in deze lijst.` : !seen.length && !sets.watch.length ? TL`${p.n} heeft nog geen series gekozen.` : { busy: TL`${p.n} is nu met geen enkele serie bezig.`, done: TL`${p.n} heeft nog geen serie helemaal gezien.`, watch: TL`De watchlist met series van ${p.n} is leeg.` }[palPart];
     }, none = el('p', 'meta');
     for (const k in sets) { const b = el('button', '', PARTS[k] + ' '); b.dataset.bp = k; b.append(el('span', '', sets[k].length)); b.onclick = () => { palPart = k; palFind = q.value = ''; paint(); }; tabs.append(b); }
     const now = document.activeElement, had = box.contains(now) && (now.matches('input') ? { sel: 'input' } : now.matches('select') ? { sel: 'select' } : now.dataset), y = $('#buddy').scrollTop;
@@ -396,7 +396,7 @@ export async function begin(x) {
     const l = x.pals().filter(([id]) => ids.has(id)), have = l.filter((p) => p[2]);
     return { old: l.filter((p) => !p[2]).map(([, p]) => p.n), items: list.map((f) => {
       const who = have.filter(([, , r]) => r[f.id]?.[0] === 'watch').map(([, p]) => p.n);
-      if (pick(f) === 'watch') who.unshift('Jij');
+      if (pick(f) === 'watch') who.unshift(TL`Jij`);
       return { who, seen: pick(f) === 'seen' || have.some(([, , r]) => r[f.id]?.[0] === 'seen'), v: votes(f), mijn: () => x.bijMij(f), tile: () => { const b = tile(f); b.onclick = () => detail(at.get(f.id), true); return b; } };
     }) };
   }
@@ -404,24 +404,24 @@ export async function begin(x) {
   const chips = (i) => {
     const f = list[i], l = x.pals().filter((p) => p[2]?.[f.id]).map(([, p, s]) => ({ p, r: s[f.id] })), rank = ({ r }) => (r[0] === 'seen' ? 1 + r[4] * 2 + r[5] + watched(f, r) / 1e5 : 0);
     return x.oordeel(l.sort((a, b) => rank(b) - rank(a)).map(({ p, r }) => {
-      const seen = r[0] === 'seen', say = seen ? seenBy(f, r) : 'wil hem zien';
-      return { p, n: r[4], h: r[5], say: say.toLowerCase(), txt: !seen ? 'wil zien' : !r[2] ? 'gezien' : done(f, r) ? (f.e ? 'alles gezien' : 'helemaal bij') : `S${r[2]}, afl. ${Math.min(r[3], f.s[r[2] - 1])}` };
+      const seen = r[0] === 'seen', say = seen ? seenBy(f, r) : TL`wil hem zien`;
+      return { p, n: r[4], h: r[5], say: say.toLowerCase(), txt: !seen ? TL`wil zien` : !r[2] ? TL`gezien` : done(f, r) ? (f.e ? TL`alles gezien` : TL`helemaal bij`) : TL`S${r[2]}, afl. ${Math.min(r[3], f.s[r[2] - 1])}` };
     }));
   };
   function known(f) {
     const v = el('div', 'vonden');
-    if (x.pals().length) v.append(...x.tipLabel('s', f.id), el('h3', '', 'Je vrienden'), chips(at.get(f.id)) || el('p', 'meta', x.palsBad() ? 'De series van je vrienden laden niet. Controleer je verbinding.' : 'Nog niemand heeft deze serie gezien of op de watchlist.'),
+    if (x.pals().length) v.append(...x.tipLabel('s', f.id), el('h3', '', TL`Je vrienden`), chips(at.get(f.id)) || el('p', 'meta', x.palsBad() ? TL`De series van je vrienden laden niet. Controleer je verbinding.` : TL`Nog niemand heeft deze serie gezien of op de watchlist.`),
       ...x.tipKnop('s', f, () => small(el('div', 'pic'), at.get(f.id)), (p) => x.pals().find(([id]) => id === p.id)?.[2]?.[f.id]?.[0] || ''));
     return v;
   }
 
   // ---------- Meer over een serie ----------
-  const loadInfo = () => (info ??= fetch('seriesinfo.json' + x.vers()).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(() => { info = null; return null; }));
+  const loadInfo = () => (info ??= x.beschrijving('s', 'seriesinfo.json' + x.vers()).catch(() => { info = null; return null; }));
   // out: geopend vanaf de pagina van een vriend, dus daar ga je ook weer naar terug.
   let outside = false;
   async function detail(i, out = false) {
     if (holding) return;
-    const f = list[i], box = $('#sinfo'), hero = el('div', 'hero'), art = el('div'), a = el('div', 'about'), h = el('h2', '', f.t + ' '), meta = el('p', 'meta', [seasons(f), f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')), pickers = el('div', 'chips'), own = el('div'), text = el('p', '', 'Laden…'), rest = el('div'), tags = el('div', 'tags');
+    const f = list[i], box = $('#sinfo'), hero = el('div', 'hero'), art = el('div'), a = el('div', 'about'), h = el('h2', '', f.t + ' '), meta = el('p', 'meta', [seasons(f), f.l, f.m && f.m + ' min'].filter(Boolean).join(', ')), pickers = el('div', 'chips'), own = el('div'), text = el('p', '', TL`Laden…`), rest = el('div'), tags = el('div', 'tags');
     shown = i; outside = out;
     let pals = known(f);
     x.palsReady().then(() => { if (shown === i && pals.isConnected) { const n = known(f); pals.replaceWith(n); pals = n; } });
@@ -430,19 +430,19 @@ export async function begin(x) {
     const paint = () => {
       const k = pick(f);
       pickers.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
-      own.replaceChildren(...(k === 'seen' ? [el('h3', '', 'Hoe ver ben je?'), progress(f), stars(f)] : []));
+      own.replaceChildren(...(k === 'seen' ? [el('h3', '', TL`Hoe ver ben je?`), progress(f), stars(f)] : []));
     };
-    for (const [k, l] of [['seen', 'Gezien'], ['watch', 'Watchlist'], ['no', 'Niet gezien'], ['', 'Opnieuw swipen']]) { const b = el('button', '', l); b.dataset.k = k; b.onclick = () => { put(f, { k }); hist = hist.filter((h) => h.i !== i); paint(); }; pickers.append(b); }
+    for (const [k, l] of [['seen', TL`Gezien`], ['watch', TL`Watchlist`], ['no', TL`Niet gezien`], ['', TL`Opnieuw swipen`]]) { const b = el('button', '', l); b.dataset.k = k; b.onclick = () => { put(f, { k }); hist = hist.filter((h) => h.i !== i); paint(); }; pickers.append(b); }
     paint(); a.append(h, meta, tags, pals, pickers, own, x.waarBlok(f), text, rest); box.replaceChildren(hero, a);
     $('#sdetail').hidden = false; box.scrollTop = 0; $('#sdclose').focus({ preventScroll: true });
     const d = (await loadInfo())?.[i];
     if (shown !== i) return;
-    text.textContent = d ? d[0] || 'Van deze serie is geen beschrijving.' : 'De beschrijving laadt niet. Controleer je verbinding.';
-    if (d?.[3]) text.lang = 'en';
-    if (d?.[1]) meta.textContent += `, ${d[1].toLocaleString('nl-NL', { minimumFractionDigits: 1 })} op TMDB`;
+    text.textContent = d ? d[0] || TL`Van deze serie is geen beschrijving.` : TL`De beschrijving laadt niet. Controleer je verbinding.`;
+    if (d?.[3]) text.lang = EN ? 'nl' : 'en';
+    if (d?.[1]) meta.textContent += TL`, ${d[1].toLocaleString(LOC, { minimumFractionDigits: 1 })} op TMDB`;
     const group = (title, items) => { if (!items.length) return; const ul = el('ul'); for (const [l, r] of items) { const li = el('li'); li.append(l); if (r) li.append(el('small', '', r)); ul.append(li); } rest.append(el('h3', '', title), ul); };
-    group('Met', d?.[2] || []); group('Bedacht door', f.c.map((n) => [n]));
-    group('Seizoenen', f.s.map((n, k) => [`Seizoen ${k + 1}`, count(n)]));
+    group(TL`Met`, d?.[2] || []); group(TL`Bedacht door`, f.c.map((n) => [n]));
+    group(TL`Seizoenen`, f.s.map((n, k) => [TL`Seizoen ${k + 1}`, count(n)]));
     // Alleen uit het eerste seizoen, zodat je niets te vroeg ziet.
     const l = await x.stills(i, 's'); if (shown === i && text.isConnected) x.strooi(text, rest, l[0] || []);
   }
@@ -456,7 +456,7 @@ export async function begin(x) {
     now: (f) => LABEL[pick(f)], info: (f) => detail(at.get(f.id)),
     first(f) { const i = at.get(f.id); deck = [i, ...deck.filter((j) => j !== i && fits(list[j]))]; draw(); },
     done() { if (deck.some((i) => !fits(list[i]))) deck = []; draw(); },
-    een: 'serie', meer: 'series', kop: 'Bedacht door', maker: 'maker', button: '#sfilter',
+    een: TL`serie`, meer: TL`series`, kop: TL`Bedacht door`, maker: TL`maker`, button: '#sfilter',
   };
   $('#sfilter').onclick = () => { if (!holding) x.filter(SERIES); };
   // Wat er van een ander toestel binnenkomt, verandert niets aan een venster dat openstaat.

@@ -6,7 +6,7 @@ const sql=(t)=>execFileSync(PS[0],[...PS.slice(1),'-qAt','-v','ON_ERROR_STOP=1']
 const rpc=(fn,a)=>sql(`set role anon; select ${fn}(${Object.entries(a).filter(([,v])=>v!=null).map(([k,v])=>`${k} => '${(typeof v==='object'?JSON.stringify(v):String(v)).replace(/'/g,"''")}'`).join(',')});`);
 const NAAM='Reeks'+Date.now().toString(36);
 const HEAD='Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year,Genres,Num Votes,Release Date,Directors\n',rij=(i,n,t,y,type='TV Series')=>`${i},${n},2024-01-01,"${t}","${t}",u,${type},8,50,${y},,1,,\n`;
-(async()=>{const S=await import('../gezien-mobiel/series.js'),K=await import('../gezien-mobiel/seriekast.js'),I=await import('../gezien-mobiel/importeer.js');
+(async()=>{Object.assign(globalThis,{EN:false,LOC:'nl-NL',TL:(s,...v)=>String.raw({raw:s},...v)});const S=await import('../gezien-mobiel/series.js'),K=await import('../gezien-mobiel/seriekast.js'),I=await import('../gezien-mobiel/importeer.js');
  // rekenen met seizoenen
  const f={s:[10,8,12],e:0},g={...f,e:2010};
  assert.deepEqual([S.watched(f,['seen',1,0,0]),S.watched(f,['seen',1,2,3]),S.watched(f,['seen',1,3,12]),S.watched(f,['seen',1,2,99]),S.watched(f,['seen',1,9,1])],[0,13,30,18,30]);

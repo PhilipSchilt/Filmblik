@@ -25,7 +25,7 @@ async function unzip(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = [];
   let e = b.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('Dit is geen geldig zipbestand.');
+  if (e < 0) throw new Error(TL`Dit is geen geldig zipbestand.`);
   let p = v.getUint32(e + 16, true);
   for (let n = v.getUint16(e + 10, true); n > 0; n--) {
     const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), o = v.getUint32(p + 42, true);
@@ -116,7 +116,7 @@ export async function lees(files, films, moved = {}, loadShows = null) {
   const parts = [];
   for (const { name, bytes: b } of files) {
     if (b[0] === 0x50 && b[1] === 0x4b) {
-      try { parts.push(...(await unzip(b)).map((x) => [...x, true])); } catch { throw new Error(globalThis.DecompressionStream ? 'Dit zipbestand is beschadigd. Download je export opnieuw.' : 'Deze browser kan het zipbestand niet openen. Pak het uit en kies de losse bestanden.'); }
+      try { parts.push(...(await unzip(b)).map((x) => [...x, true])); } catch { throw new Error(globalThis.DecompressionStream ? TL`Dit zipbestand is beschadigd. Download je export opnieuw.` : TL`Deze browser kan het zipbestand niet openen. Pak het uit en kies de losse bestanden.`); }
     } else parts.push([name, decode(b)]);
   }
   const find = matcher(films, moved), s = new Set(), w = new Set(), r = new Map(), f = new Set(), all = new Set(), lost = new Set(), sites = new Set(), shows = [];
@@ -151,8 +151,8 @@ export async function lees(files, films, moved = {}, loadShows = null) {
     }
   }
   const series = loadShows && shows.length ? await matchShows(shows, loadShows) : null;
-  if (!all.size && !series) throw new Error('Hier staan geen films in. Kies het bestand dat je bij je export hebt gekregen.');
-  if (sites.has('Letterboxd') && sites.size > 1) throw new Error('Kies je bestanden van Letterboxd apart van die van een andere site.');
+  if (!all.size && !series) throw new Error(TL`Hier staan geen films in. Kies het bestand dat je bij je export hebt gekregen.`);
+  if (sites.has('Letterboxd') && sites.size > 1) throw new Error(TL`Kies je bestanden van Letterboxd apart van die van een andere site.`);
   for (const id of s) w.delete(id);
   return { site: sites.size === 1 ? [...sites][0] : '', lb: sites.has('Letterboxd') ? lb : null, s, w, r, f, n: all.size, found: all.size - lost.size, missed: lost.size, profile, series };
 }
