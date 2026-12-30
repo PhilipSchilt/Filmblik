@@ -2,6 +2,10 @@
 // {0}, {1} … zijn de ingevulde stukken van een TL`…`. Spaties aan het begin en eind horen erbij.
 // Nieuwe tekst in de app? Zet er in de code TL voor en vul hem hier aan. tests/engels.js zegt wat er mist.
 export default {
+  // ---------- Verhuizing naar filmblik.app ----------
+  "Filmblik is verhuisd naar filmblik.app.": "Filmblik has moved to filmblik.app.",
+  " Log één keer opnieuw in als @{0}.": " Please log in once more as @{0}.",
+  " Zet de app ook opnieuw op je beginscherm.": " Also add the app to your home screen again.",
   // ---------- Vaste teksten in index.html ----------
   "Ratingmodus": "Rating mode",
   "Ratingmodus: geef sterren na elke geziene film": "Rating mode: give stars after every film you've seen",

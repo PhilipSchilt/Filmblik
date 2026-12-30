@@ -4,13 +4,13 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Werkwijze
 - Teksten in de app en antwoorden aan de eigenaar zijn in het Nederlands, kort en gewoon.
-- Er is alleen `main`. Elke push zet de website live: https://philipschilt.github.io/Filmblik/. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
+- Er is alleen `main`. Elke push zet de website live: https://filmblik.app/ (de repository `filmblik.app` neemt `main` binnen een kwartier over; daar niets aan de app veranderen) en het oude adres https://philipschilt.github.io/Filmblik/, dat doorstuurt. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
 - De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
 - De app bestaat ook als privé Claude-artifact "Filmblik", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
 - Elke tekst in de app is er ook in het Engels: zet `TL` voor nieuwe Nederlandse tekst en vul de Engelse aan in `gezien-mobiel/en.js`. `node tests/engels.js` zegt wat er mist.
 
 ## Niet doen
-- In de app heet alles Filmblik. Verander `tinderboxd` in IndexedDB, in de `id` van `manifest.json` en in de `Client` van Jellyfin niet: daar hangen opgeslagen gegevens, installaties en koppelingen aan. Het oude webadres `/Tinderboxd/` wordt doorgestuurd door de repository `philipschilt.github.io`; laat die staan en maak geen nieuwe repository met de naam Tinderboxd.
+- In de app heet alles Filmblik. Verander `tinderboxd` in IndexedDB, in de `id` van `manifest.json` en in de `Client` van Jellyfin niet: daar hangen opgeslagen gegevens, installaties en koppelingen aan. Het oude webadres `/Tinderboxd/` wordt doorgestuurd door de repository `philipschilt.github.io`; laat die en GitHub Pages van deze repository staan en maak geen nieuwe repository met de naam Tinderboxd.
 - `films.json` nooit herschikken of films eruit halen: vriendenlinks, posterbladen, `info.json` en `kast.json` gaan op volgorde. Alleen achteraan toevoegen (`tools/toevoegen.mjs`) of op dezelfde plek vervangen (`tools/vervangen.mjs`, en het paar in `VERHUISD` in `index.html` zetten).
 - `series.json` ook nooit herschikken: de posters in `s/` gaan op volgorde. Sterren van series staan apart, want TMDB-nummers van films en series overlappen.
 - Deze repository is openbaar: geen tokens, exports, swipes of andere persoonlijke gegevens. De Supabase-sleutel in `index.html` is openbaar en mag er staan.
