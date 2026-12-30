@@ -7,6 +7,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 - Er is alleen `main`. Elke push zet de website live: https://filmblik.app/ (de repository `filmblik.app` neemt `main` binnen een kwartier over; daar niets aan de app veranderen) en het oude adres https://philipschilt.github.io/Filmblik/, dat doorstuurt. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
 - De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
 - De app bestaat ook als privé Claude-artifact "Filmblik", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
+- Elke tekst in de app is er ook in het Engels: zet `TL` voor nieuwe Nederlandse tekst en vul de Engelse aan in `gezien-mobiel/en.js`. `node tests/engels.js` zegt wat er mist.
 
 ## Niet doen
 - In de app heet alles Filmblik. Verander `tinderboxd` in IndexedDB, in de `id` van `manifest.json` en in de `Client` van Jellyfin niet: daar hangen opgeslagen gegevens, installaties en koppelingen aan. Het oude webadres `/Tinderboxd/` wordt doorgestuurd door de repository `philipschilt.github.io`; laat die en GitHub Pages van deze repository staan en maak geen nieuwe repository met de naam Tinderboxd.
@@ -20,7 +21,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Valkuilen
 - `waar.json` wordt elke maandag door GitHub ververst (`.github/workflows/waar.yml`), dus haal eerst de nieuwste `main` op. In de Claude-versie verandert hij alleen als je hem daar bijwerkt.
-- `stills/` gaat ook op volgorde van `films.json` en `series.json`: draai `tools/stills.py` na toevoegen, vervangen of nieuwe seizoenen. Niet meesturen naar het Claude-artifact (TMDB is daar geblokkeerd en het maximum is 512 bestanden).
+- `stills/` gaat ook op volgorde van `films.json` en `series.json`: draai `tools/stills.py` na toevoegen, vervangen of nieuwe seizoenen. Niet meesturen naar het Claude-artifact (TMDB is daar geblokkeerd en het maximum is 512 bestanden). `beeld.json` om dezelfde reden ook niet: zonder dat bestand past alles precies.
 - `tools/.cache/` staat niet in git. `toevoegen.mjs` haalt de posterpaden dan opnieuw op, `vervangen.mjs` heeft `posters.json` nodig.
 - Heel (TMDB 1381027, daar "Good Boy") heeft met de hand een andere poster: `/tAUbqTPUqLnPWM3AZy2ZPEKSVr7.jpg`. Zet die in `posters.json` voordat je `p/280.webp` of `t/39.webp` opnieuw maakt.
 - Een titel op Letterboxd kan op TMDB anders zijn. Controleer bij toevoegen op regisseur en jaar.

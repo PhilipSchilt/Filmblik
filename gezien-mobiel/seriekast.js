@@ -21,7 +21,7 @@ export async function open(x) {
     for (const f of S.list) { let left = x.watched(f); const i = x.at(f); f.s.forEach((n, j) => { const got = Math.min(n, left); left -= got; boxes.push({ id: i * 100 + j + 1, i, f, k: j + 1, n, got, dicht: !got, w: thick(n), t: f.t, y: f.y, c: f.id, g: f.g, d: [], m: f.m }); }); }
     return boxes;
   }
-  const told = (b) => (!b.got ? `Nog niet gezien, ${b.n} ${b.n === 1 ? 'aflevering' : 'afleveringen'}` : b.got < b.n ? `${b.got} van ${b.n} afleveringen gezien` : b.n === 1 ? '1 aflevering' : `${b.n} afleveringen`);
+  const told = (b) => (!b.got ? TL`Nog niet gezien, ${b.n} ${b.n === 1 ? TL`aflevering` : TL`afleveringen`}` : b.got < b.n ? TL`${b.got} van ${b.n} afleveringen gezien` : b.n === 1 ? TL`1 aflevering` : TL`${b.n} afleveringen`);
 
   // ---------- Indeling: per genre een kolom, met de seizoenen van een serie naast elkaar ----------
   const title = (a, b) => a.t.localeCompare(b.t, 'nl', { numeric: true }), stars = (a, b) => rate(b)[0] - rate(a)[0] || rate(b)[1] - rate(a)[1] || title(a, b);
@@ -31,11 +31,11 @@ export async function open(x) {
     const pile = (n, l) => ({ name: n, l: l.flatMap((f) => per.get(f)), n: l.reduce((s, f) => s + per.get(f).filter((b) => b.got).length, 0) }), size = (f) => per.get(f).filter((b) => b.got).length;
     for (const [f, l] of per) { const t = { name: name(f), short: name(f).split(/[:–(]/)[0].trim(), key: f.id }; for (const b of l) tag.set(b, t); }
     const all = [...S.list]; let out;
-    if (mode === 'title') out = [pile('Van A tot Z', all.sort(title))];
-    else if (mode === 'new') out = [pile('Laatst bijgewerkt', all.sort((a, b) => x.rec(b)[1] - x.rec(a)[1]))];
-    else if (mode === 'fav') out = [pile('Favorieten', all.filter((f) => rate(f)[1]).sort(stars)), pile('Andere series', all.filter((f) => !rate(f)[1]).sort(stars))].filter((s, i) => !i || s.l.length);
-    else if (mode === 'stars') { const m = new Map(); for (const f of all.sort(stars)) { const n = rate(f)[0]; m.set(n, [...(m.get(n) || []), f]); } out = [...m].map(([n, l]) => pile(n ? `${Math.floor(n) || ''}${n % 1 ? '½' : ''} ${n > 1 ? 'sterren' : 'ster'}` : 'Zonder sterren', l)); }
-    else { const by = new Map(Object.keys(x.genres).map((g) => [+g, []])), rest = []; for (const f of all) (by.get(kind(f)) || rest).push(f); out = [...by].map(([g, l]) => pile(x.genres[g], l.sort((a, b) => size(b) - size(a) || title(a, b)))); if (rest.length) out.push(pile('Overig', rest)); }
+    if (mode === 'title') out = [pile(TL`Van A tot Z`, all.sort(title))];
+    else if (mode === 'new') out = [pile(TL`Laatst bijgewerkt`, all.sort((a, b) => x.rec(b)[1] - x.rec(a)[1]))];
+    else if (mode === 'fav') out = [pile(TL`Favorieten`, all.filter((f) => rate(f)[1]).sort(stars)), pile(TL`Andere series`, all.filter((f) => !rate(f)[1]).sort(stars))].filter((s, i) => !i || s.l.length);
+    else if (mode === 'stars') { const m = new Map(); for (const f of all.sort(stars)) { const n = rate(f)[0]; m.set(n, [...(m.get(n) || []), f]); } out = [...m].map(([n, l]) => pile(n ? `${Math.floor(n) || ''}${n % 1 ? '½' : ''} ${n > 1 ? TL`sterren` : TL`ster`}` : TL`Zonder sterren`, l)); }
+    else { const by = new Map(Object.keys(x.genres).map((g) => [+g, []])), rest = []; for (const f of all) (by.get(kind(f)) || rest).push(f); out = [...by].map(([g, l]) => pile(x.genres[g], l.sort((a, b) => size(b) - size(a) || title(a, b)))); if (rest.length) out.push(pile(TL`Overig`, rest)); }
     return { groups: out, tag };
   }
   // Hoeveel dozen passen er vanaf k op een plank? Past een serie niet meer, dan begint hij op de volgende. Alleen heel lange series lopen door.
@@ -84,7 +84,7 @@ export async function open(x) {
     }
     if (w >= 8) {
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = inkb; const z = Math.min(20, mm * .55); c.font = `700 ${z * s}px ${font}`; c.fillText(b.k, X + w / 2, Y + h - foot + 12.5 * s);
-      if (w >= 22) { c.font = `500 ${5.6 * s}px ${font}`; c.fillText(mm > 34 ? b.n + ' afl.' : b.n, X + w / 2, Y + h - foot + 25 * s); }
+      if (w >= 22) { c.font = `500 ${5.6 * s}px ${font}`; c.fillText(mm > 34 ? b.n + TL` afl.` : b.n, X + w / 2, Y + h - foot + 25 * s); }
       // De titel op de rug, van boven naar beneden, in twee regels als hij lang is en de doos breed genoeg.
       const room = (h - foot - head) / s - 8; let t = cuts.get(b); c.font = `600 40px ${font}`;
       if (!t) {
@@ -100,7 +100,7 @@ export async function open(x) {
     const b = d.f; m ||= pic(b.i);
     if (b.dicht) { c.save(); c.globalAlpha = .3; c.drawImage(m, X, Y, w, h); c.globalAlpha = 1; c.strokeStyle = ghost + 'a0'; c.lineWidth = Math.max(.8, .8 * s); c.strokeRect(X + .5, Y + .5, w - 1, h - 1); lock(c, X + w / 2, Y + h * .4, w * .4, ghost); c.restore(); }
     else { c.fillStyle = '#0007'; c.fillRect(X + 2 * s, Y + 3 * s, w, h - 3 * s); c.drawImage(m, X, Y, w, h); }
-    if (w > 30) { const y = Y + h - 25 * s; c.fillStyle = b.dicht ? '#111b' : '#000b'; c.fillRect(X, y, w, 25 * s); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px ${font}`; c.fillText('Seizoen ' + b.k, X + w / 2, y + 13 * s); if (b.got && b.got < b.n) { c.fillStyle = '#00e054'; c.fillRect(X, Y + h - 3 * s, w * b.got / b.n, 3 * s); } }
+    if (w > 30) { const y = Y + h - 25 * s; c.fillStyle = b.dicht ? '#111b' : '#000b'; c.fillRect(X, y, w, 25 * s); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px ${font}`; c.fillText(TL`Seizoen ` + b.k, X + w / 2, y + 13 * s); if (b.got && b.got < b.n) { c.fillStyle = '#00e054'; c.fillRect(X, Y + h - 3 * s, w * b.got / b.n, 3 * s); } }
     if (!b.dicht) c.drawImage(sheen, X, Y, w, h);
   }
 
@@ -108,21 +108,21 @@ export async function open(x) {
   const discs = (b) => Math.min(3, Math.ceil(b.n / 4));
   let kast;
   const soort = {
-    css: CSS, sorts: [['title', 'Op titel'], ...(x.who ? [] : [['new', 'Laatst bijgewerkt']])], groups, fit, width: (b) => b.w, color, paint, cover,
+    css: CSS, sorts: [['title', TL`Op titel`], ...(x.who ? [] : [['new', TL`Laatst bijgewerkt`]])], groups, fit, width: (b) => b.w, color, paint, cover,
     load: () => Promise.all([...new Set(boxes.map((b) => Math.floor(b.i / 256)))].map((k) => blad(k * 256).decode())),
     renew() { read(); return { seen: boxes, rated }; },
-    count: () => ({ n: boxes.filter((b) => b.got).length, rank: `van ${S.list.length} ${S.list.length === 1 ? 'serie' : 'series'}` }),
-    empty: x.who ? `De kast van ${x.who} is nog leeg.` : 'Je kast is nog leeg. Kies bij een serie tot waar je hebt gekeken, dan komt die hier te staan.',
-    note: () => (!S.open ? '' : x.who ? ` Van ${S.open === 1 ? '1 serie' : S.open + ' series'} is niet bekend hoe ver ${x.who} is.` : ` Bij ${S.open === 1 ? '1 serie' : S.open + ' series'} heb je nog niet gekozen hoe ver je bent.`),
+    count: () => ({ n: boxes.filter((b) => b.got).length, rank: TL`van ${S.list.length} ${S.list.length === 1 ? TL`serie` : TL`series`}` }),
+    empty: x.who ? TL`De kast van ${x.who} is nog leeg.` : TL`Je kast is nog leeg. Kies bij een serie tot waar je hebt gekeken, dan komt die hier te staan.`,
+    note: () => (!S.open ? '' : x.who ? TL` Van ${S.open === 1 ? TL`1 serie` : S.open + TL` series`} is niet bekend hoe ver ${x.who} is.` : TL` Bij ${S.open === 1 ? TL`1 serie` : S.open + TL` series`} heb je nog niet gekozen hoe ver je bent.`),
     pic: (i) => [`s/${Math.floor(i / 32)}.webp`, i % 4, Math.floor(i % 32 / 4), 460, 690],
-    about: (b) => `Seizoen ${b.k} van ${b.f.s.length}. ${told(b)}.`, say: (b) => `${b.t}, seizoen ${b.k}. ${told(b)}.`,
-    label(b) { const n = el('div', 'nr', 'Seizoen ' + b.k), t = el('template'); n.append(el('small', '', b.n === 1 ? '1 aflevering' : b.n + ' afleveringen')); t.innerHTML = LOCK; return b.dicht ? [t.content.firstChild, n] : [n]; },
-    inside(b) { const u = el('ul', 'afl'); if (b.n <= 40) for (let j = 1; j <= b.n; j++) u.append(el('li', j <= b.got ? 'ja' : '', j)); return [el('h2', '', b.n <= 40 ? 'Afleveringen' : told(b)), u]; },
+    about: (b) => TL`Seizoen ${b.k} van ${b.f.s.length}. ${told(b)}.`, say: (b) => TL`${b.t}, seizoen ${b.k}. ${told(b)}.`,
+    label(b) { const n = el('div', 'nr', TL`Seizoen ` + b.k), t = el('template'); n.append(el('small', '', b.n === 1 ? TL`1 aflevering` : b.n + TL` afleveringen`)); t.innerHTML = LOCK; return b.dicht ? [t.content.firstChild, n] : [n]; },
+    inside(b) { const u = el('ul', 'afl'); if (b.n <= 40) for (let j = 1; j <= b.n; j++) u.append(el('li', j <= b.got ? 'ja' : '', j)); return [el('h2', '', b.n <= 40 ? TL`Afleveringen` : told(b)), u]; },
     discs: (b, e, art) => Array.from({ length: discs(b) - 1 }, (_, j) => { const n = e('div', 'schijf x'); n.style.top = j ? '69%' : '31%'; n.append(art()); return n; }),
     buttons(b, add, { again }) {
       // Een seizoen vrijspelen: dan geldt alles tot en met dit seizoen als gezien.
-      if (x.seen && b.got < b.n) add('Dit seizoen gezien', () => { x.seen(b.f, b.k); again(); });
-      add('Meer informatie', () => { kast.hide(); x.detail(b.i); });
+      if (x.seen && b.got < b.n) add(TL`Dit seizoen gezien`, () => { x.seen(b.f, b.k); again(); });
+      add(TL`Meer informatie`, () => { kast.hide(); x.detail(b.i); });
     },
   };
   const rated = (b) => rate(b.f);

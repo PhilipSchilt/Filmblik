@@ -39,6 +39,9 @@ const TYPE={html:'text/html',js:'text/javascript',json:'application/json',webp:'
  {const c=await mk(),p=await c.newPage();await p.goto(NW);await p.waitForSelector('.empty,.card');
   const h=require('zlib').deflateRawSync(JSON.stringify([1,'0123456789ab','Piet',1e9,'gA','','',''])).toString('base64url');
   await p.goto(OUD+'#vriend=1'+h);await p.waitForURL(u=>u.host==='filmblik.app'&&!u.pathname.includes('verhuis'));await p.waitForSelector('#invite:not([hidden])');assert.equal(await p.textContent('#iname'),'Piet');await c.close()}
+ // Engels: de taal gaat mee, ook uit een link met ?lang=en
+ for(const via of ['keuze','link']){const c=await mk(),p=await c.newPage();await vul(p,{...alles,...(via==='keuze'?{'gezien-taal':'en'}:{})});await p.goto(OUD+(via==='link'?'?lang=en':''));await p.waitForURL(u=>u.host==='filmblik.app'&&!u.pathname.includes('verhuis'));await p.waitForSelector('#join:not([hidden])',{timeout:15000});
+  assert((await p.textContent('#jwhy')).startsWith('Filmblik has moved'),via);assert.equal(await p.getAttribute('html','lang'),'en');assert.equal(Object.keys(JSON.parse((await kijk(p))['gezien-v1']).d).length,3000);await c.close()}
  // nieuw adres stuk, of nog zonder deze versie: blijven
  for(const s of ['stuk','oud']){if(s==='oud'&&process.env.ECHT)continue;const c=await mk(),p=await c.newPage();await vul(p,alles);stand=s;await p.goto(OUD);await p.waitForSelector('.empty,.card');await p.waitForTimeout(1500);assert.equal(p.url(),OUD,s);stand='goed';await c.close()}
  console.log('verhuizen ok');process.exit(0)})().catch(e=>{console.log('FOUT',e.message.slice(0,600),(e.stack.match(/verhuizen\.js:\d+:\d+/)||[])[0]);process.exit(1)});

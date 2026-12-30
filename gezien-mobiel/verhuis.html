@@ -7,17 +7,21 @@
    dus de oude pagina zet de lijst achter # (gaat nooit naar een server) en deze pagina bewaart hem hier. Zie het doorsturen bovenin index.html. */
 (async () => {
   const OUD = 'https://philipschilt.github.io/', [, code, na = ''] = /^#([\w-]*)(?:\.(.*))?$/.exec(location.hash) || [];
+  const zoek = location.search, zeg = (nl, en) => { document.querySelector('#t').textContent = engels ? en : nl; };
+  let engels = false;
+  const taal = (t) => { if (t !== 'en') return; engels = true; document.documentElement.lang = 'en'; document.title = 'Filmblik is moving'; document.querySelector('#ja').textContent = 'Move my list'; document.querySelector('#nee').textContent = 'Skip'; zeg('', 'Filmblik has moved. Bringing your list along…'); };
   history.replaceState(null, '', location.pathname);
-  const verder = () => location.replace('./' + (na ? '#' + na : ''));
+  const verder = () => location.replace('./' + zoek + (na ? '#' + na : ''));
   const lees = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const zet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   if (!code) return verder();
   try {
     const raw = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const o = JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+    taal(new URLSearchParams(zoek).get('lang') || o.l?.['gezien-taal']);
     // Alleen vanzelf als je echt van het oude adres komt. Anders kan iemand je met een link een andere lijst geven.
     if (document.referrer !== OUD && !(await new Promise((r) => {
-      document.querySelector('#t').textContent = 'Deze link bevat een lijst van het oude adres van Filmblik. Zet hem alleen over als het jouw lijst is.';
+      zeg('Deze link bevat een lijst van het oude adres van Filmblik. Zet hem alleen over als het jouw lijst is.', 'This link contains a list from the old Filmblik address. Only move it if it is your list.');
       document.querySelector('#k').hidden = false; document.querySelector('#ja').onclick = () => r(true); document.querySelector('#nee').onclick = () => r(false);
     }))) return verder();
     // Wat al eerder is overgezet, komt niet nog een keer: anders komt terug wat je hier hebt weggehaald.
@@ -35,7 +39,7 @@
     if (!sinds) sessionStorage.setItem('gezien-verhuismelding', JSON.stringify({ gn: typeof o.gn === 'string' ? o.gn : '', app: !!o.app }));
     zet('gezien-verhuisd', Date.now());
   } catch {
-    document.querySelector('#t').innerHTML = 'Je lijst meenemen lukte niet. <a href="./">Open Filmblik</a> en log in, of open je oude link nog een keer.';
+    document.querySelector('#t').innerHTML = engels ? 'Your list could not be moved. <a href="./">Open Filmblik</a> and log in, or open your old link again.' : 'Je lijst meenemen lukte niet. <a href="./">Open Filmblik</a> en log in, of open je oude link nog een keer.';
     return;
   }
   verder();
