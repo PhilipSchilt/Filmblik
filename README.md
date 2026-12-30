@@ -63,7 +63,7 @@ In de testmodus (Instellingen > Zet op Letterboxd > Testmodus) swipe je als nieu
 
 ## Website op filmblik.app
 
-De website staat op https://filmblik.app/. De server haalt zelf steeds `main` op en toont de map `gezien-mobiel/`. Na het ophalen moet de datum van `index.html` nieuw zijn, ook als alleen een ander bestand is veranderd: daaraan ziet de app dat er een nieuwe versie is, en `?v=` achter de andere bestanden komt ervandaan. De server stuurt `Access-Control-Allow-Origin: *` mee, want het oude adres kijkt daarmee of het nieuwe werkt.
+De website staat op https://filmblik.app/. De repository [filmblik.app](https://github.com/PhilipSchilt/filmblik.app) is daarvoor een kopie van de map `gezien-mobiel/`: die kijkt elk kwartier of hier iets nieuws op `main` staat en neemt het over. Meteen overnemen kan daar via Actions > Website overnemen > Run workflow. Komt de app op een eigen server, dan moet die ook steeds `main` ophalen, en moet de datum van `index.html` daarna nieuw zijn, ook als alleen een ander bestand is veranderd: daaraan ziet de app dat er een nieuwe versie is, en `?v=` achter de andere bestanden komt ervandaan. De website stuurt `Access-Control-Allow-Origin: *` mee, want het oude adres kijkt daarmee of het nieuwe werkt.
 
 Het oude adres op GitHub Pages blijft staan en stuurt door (bovenin `index.html`), met alles achter `#` erbij. De lijst, sterren, series, vrienden en uitstraling van dat toestel gaan mee via `verhuis.html`; het account (één keer opnieuw inloggen) en Jellyfin niet. Werkt filmblik.app niet, dan stuurt het oude adres niet door en doet de app het daar gewoon.
 

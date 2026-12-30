@@ -4,7 +4,7 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Werkwijze
 - Teksten in de app en antwoorden aan de eigenaar zijn in het Nederlands, kort en gewoon.
-- Er is alleen `main`. Elke push zet de website live: https://filmblik.app/ (een eigen server die `main` zelf ophaalt) en het oude adres https://philipschilt.github.io/Filmblik/, dat doorstuurt. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
+- Er is alleen `main`. Elke push zet de website live: https://filmblik.app/ (de repository `filmblik.app` neemt `main` binnen een kwartier over; daar niets aan de app veranderen) en het oude adres https://philipschilt.github.io/Filmblik/, dat doorstuurt. Draai dus eerst alle tests, en controleer na de push of de website de nieuwe versie heeft.
 - De browser bewaart bestanden ongeveer tien minuten. Zegt iemand dat iets nieuws ontbreekt, denk dan eerst daaraan.
 - De app bestaat ook als privé Claude-artifact "Filmblik", met dezelfde bestanden uit `gezien-mobiel/`. Werk dat na een wijziging ook bij. Maximaal 512 bestanden; accounts werken daar niet.
 
