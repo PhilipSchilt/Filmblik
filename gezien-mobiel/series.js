@@ -96,7 +96,7 @@ export async function begin(x) {
   // Alles gehad en de ratingmodus staat aan: opnieuw langs geziene series zonder sterren, net als bij de films.
   let redo = false;
   const later = new Set(), toRate = (f) => pick(f) === 'seen' && !rec(f)[4];
-  const reswipe = (n) => list.map((f, i) => [f, i]).filter(([f, i]) => toRate(f) && !later.has(f.id) && fits(f) && !deck.includes(i)).sort(([a], [b]) => votes(b) - votes(a)).slice(0, n).map(([, i]) => i);
+  const LATER = 'gezien-series-later', reswipe = (n, s = x.overgeslagen(LATER)) => list.map((f, i) => [f, i]).filter(([f, i]) => toRate(f) && !later.has(f.id) && fits(f) && !deck.includes(i)).sort(([a], [b]) => (s[a.id] || 0) - (s[b.id] || 0) || votes(b) - votes(a)).slice(0, n).map(([, i]) => i);
   function setRedo() {
     const was = redo;
     redo = x.rmode() && !deck.some((i) => free(list[i])) && !list.some((f) => free(f) && fits(f));
@@ -216,7 +216,7 @@ export async function begin(x) {
       const v = el('div', 'saved', TL`Op je watchlist`); v.setAttribute('role', 'status'); c.append(v); setTimeout(leave, 450);
     } else { c.querySelector('.' + a).style.opacity = 1; leave(); }
     if (redo) {
-      hist.push({ i, r: rec(f), redo }); later.add(f.id);
+      hist.push({ i, r: rec(f), redo, l: x.slaOver(LATER, f.id) }); later.add(f.id);
       deck.shift(); draw();
       if (a === 'seen') ask(i, null, true);
       return;
@@ -230,7 +230,7 @@ export async function begin(x) {
     const h = hist.pop();
     if (!h) return;
     const f = list[h.i], [k, , s, e, n, hart] = h.r || ['', 0, 0, 0, 0, 0];
-    later.delete(f.id); put(f, { k, s, e, n, h: hart });
+    later.delete(f.id); if (h.redo) x.slaOver(LATER, f.id, h.l); put(f, { k, s, e, n, h: hart });
     deck = [h.i, ...deck.filter((i) => i !== h.i)].slice(0, 2); draw();
   }
 
@@ -262,6 +262,7 @@ export async function begin(x) {
   // Sterren horen bij de ratingmodus. only: alleen sterren, als je opnieuw langs geziene series swipet.
   function ask(i, then, only = false) {
     const f = list[i], t = el('div'), label = () => { const r = rec(f); $('#sgo').textContent = !only || r[4] || r[5] ? TL`Klaar` : TL`Overslaan`; };
+    if (x.rmode() && !only) x.slaOver(LATER, f.id);
     after = then; t.append(el('h2', '', f.t), el('p', '', `${years(f)}, ${seasons(f)}`));
     const w = el('div'); w.id = 'swhat'; w.append(small(el('div', 'pic'), i), t);
     $('#sask').replaceChildren(w, ...(only ? [] : [el('h3', '', TL`Hoe ver ben je?`), progress(f)]), ...(x.rmode() ? [stars(f, label), el('p', 'small half-uitleg', x.half)] : [])); label();

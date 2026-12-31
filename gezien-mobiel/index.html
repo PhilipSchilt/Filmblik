@@ -883,10 +883,13 @@ function card(i, back) {
 }
 // Alles gehad en de ratingmodus staat aan: dan swipe je opnieuw door je geziene films zonder sterren, bekendste eerst.
 // Rechts opent de sterren, links slaat even over. later: wat je oversloeg, tot je de app opnieuw opent of de modus aanzet.
+// Wat je oversloeg, sluit ook daarna achteraan: {id: tijd} onder 'gezien-later' en 'gezien-series-later', langst geleden overgeslagen eerst.
+const overgeslagen = (k) => store(k) || {};
+function slaOver(k, id, t = Date.now()) { const s = overgeslagen(k), was = s[id] || 0; if (t) s[id] = t; else delete s[id]; store(k, s); return was; }
 let redo = false;
 const later = new Set(), REDO = { seen: [TL`Sterren`, TL`Sterren geven`], no: [TL`Overslaan`, TL`Even overslaan`] };
 const toRate = (f) => now(f.id) === 'seen' && !rated(f.id)[0];
-const reswipe = (n) => films.map((f, i) => [f, i]).filter(([f, i]) => toRate(f) && !later.has(f.id) && fits(f) && !deck.includes(i)).sort(([a], [b]) => votes(b) - votes(a)).slice(0, n).map(([, i]) => i);
+const reswipe = (n, s = overgeslagen('gezien-later')) => films.map((f, i) => [f, i]).filter(([f, i]) => toRate(f) && !later.has(f.id) && fits(f) && !deck.includes(i)).sort(([a], [b]) => (s[a.id] || 0) - (s[b.id] || 0) || votes(b) - votes(a)).slice(0, n).map(([, i]) => i);
 function setRedo() {
   const was = redo;
   redo = rmode && !deck.some((i) => free(films[i])) && !films.some((f) => free(f) && fits(f));
@@ -1298,7 +1301,7 @@ function act(a) {
     setTimeout(leave, HOLD);
   } else { c.querySelector('.' + a).style.opacity = 1; leave(); }
   if (redo) {
-    hist.push({ i, r: rated(f.id) }); later.add(f.id);
+    hist.push({ i, r: rated(f.id), l: slaOver('gezien-later', f.id) }); later.add(f.id);
     deck.shift(); draw();
     if (a === 'seen') askRate(i);
     return;
@@ -1379,7 +1382,7 @@ function askRate(i, done) {
   t.append(el('h2', '', f.t), el('p', '', [f.y, f.d.join(' & ')].filter(Boolean).join(', ')));
   g.heart.append(el('span', '', TL`Favoriet`)); label();
   $('#rwhat').replaceChildren(poster(i), t); $('#rstars').replaceChildren(g.row, el('p', 'small half-uitleg', HALF)); $('#rbtns').replaceChildren(g.heart, $('#rgo'));
-  if (redo) later.add(f.id);
+  if (redo) later.add(f.id); else slaOver('gezien-later', f.id);
   rateDone = done; rateAt = performance.now(); $('#rate').hidden = false; $('#rate>div').focus({ preventScroll: true });
 }
 function closeRate() { const done = rateDone; rateDone = null; $('#rate').hidden = true; if (redo) draw(); if (done) setTimeout(done, 120); }
@@ -1390,7 +1393,7 @@ function undo() {
   if (holding) return;
   const h = hist.pop();
   if (!h) return;
-  if (h.r) { later.delete(films[h.i].id); rate(films[h.i], ...h.r); } else { S.w = h.w; put(films[h.i], ''); }
+  if (h.r) { later.delete(films[h.i].id); slaOver('gezien-later', films[h.i].id, h.l); rate(films[h.i], ...h.r); } else { S.w = h.w; put(films[h.i], ''); }
   deck = [h.i, ...deck.filter((i) => i !== h.i)].slice(0, 2);
   draw();
 }
@@ -1864,7 +1867,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, engels, beschrijving, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, engels, beschrijving, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, overgeslagen, slaOver, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); vkind = 'series'; $('#series').hidden = false; $('#sfilter').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = TL`Series laden…`;
@@ -1936,7 +1939,7 @@ $('#alogout').onclick = async (e) => {
     await rpc('logout', { token: A.token });
     // Ook de toegang tot je eigen Jellyfin gaat weg. Is die server er even niet, dan houdt dat het uitloggen niet tegen.
     if (J) { await Promise.race([jfUit(J), new Promise((k) => setTimeout(k, 2000))]); jfWis(); }
-    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-diensten', 'gezien-diensten-t', 'gezien-alleen', 'gezien-jellyfin', 'gezien-account']) localStorage.removeItem(k);
+    for (const k of [KEY, 'gezien-lb', 'gezien-series', 'gezien-vrienden', 'gezien-filter', 'gezien-series-filter', 'gezien-mijlpaal', 'gezien-uitnodiging', 'gezien-vraag', 'gezien-lbnaam', 'gezien-lbvraag', 'gezien-diensten', 'gezien-diensten-t', 'gezien-alleen', 'gezien-jellyfin', 'gezien-later', 'gezien-series-later', 'gezien-account']) localStorage.removeItem(k);
     skipped(false);
     location.reload();
   } catch { say(TL`Uitloggen lukt nu niet, want nog niet alles is online bewaard. Controleer je verbinding.`); b.disabled = false; }
