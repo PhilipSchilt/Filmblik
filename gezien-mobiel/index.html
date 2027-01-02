@@ -241,7 +241,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .tabs button{font-weight:600}.fh .tabs [aria-pressed=true]{border-bottom-width:3px}
 .fh :is(#me,#me2,#pals .ban,#lib #info,#sinfo,.grid button,.av,#rwhat .pic,#swhat .pic,#rlist .pic,#slist .pic,#srows .pic,.srows .pic){border-radius:0}.fh .faces button{border-radius:0}.fh .edit i{color:#111}
 .fh #legend .r svg{color:#111}.fh :is(#raten,#sraten) path{fill:var(--ink)}.fh .stars svg .on,.fh #tstars svg:not(:nth-child(5),:last-child){fill:var(--ink)}.fh .badge i:not(.h,i+i){color:var(--red)}.fh .badge .h{color:#ff8a75}
-.fh .badge{left:0;bottom:0;border-radius:0;padding:5px 9px;font-size:14px;background:#111}
+.fh .badge{left:0;bottom:0;border-radius:0;padding:5px 9px;font-size:14px;background:#111}.badge.al{top:4px;bottom:auto}.fh .badge.al{top:0}
 .fh :is(#rate,#sprog)>div,.fh #tbox{border-radius:8px}
 /* Balk */
 .fh #nav button{font-weight:500;border-top:3px solid #0000}.fh #nav [aria-current]{color:var(--ink);font-weight:700;border-color:var(--red)}
@@ -2378,7 +2378,7 @@ function addBox(on) { $('#addbox').hidden = !on; $('#padder').setAttribute('aria
 $('#padder').onclick = () => { addBox($('#addbox').hidden); if (!$('#addbox').hidden) $('#friends').scrollTop = 0; };
 // ---------- Tips: raad een vriend een film of serie aan. Alleen tussen accounts, zie database/tips.sql ----------
 // A.tips: { in: [[van, soort, id, tijd]], uit: [[naar, soort, id]] }, soort 'f' of 's'. A.tg: tot wanneer je tips hebt gezien bij Vrienden.
-let tipIn = new Map(), tipUit = new Set(), tipN = 0, tipStand = '';
+let tipIn = new Map(), tipUit = new Set(), tipN = 0, tipStand = '', tipVanaf = 0;
 function zetTips() {
   const wie = new Map((A?.f || []).map((p) => [p.id, p])); tipIn = new Map(); tipUit = new Set((A?.tips?.uit || []).map((x) => x.join()));
   for (const [van, s, id, t] of A?.tips?.in || []) { const p = wie.get(van), k = s + id; if (p) { const x = tipIn.get(k) || { t, van: [] }; x.van.push(p); tipIn.set(k, x); } }
@@ -2389,22 +2389,22 @@ function tipVan(s, id) { return test ? undefined : tipIn.get(s + id); }
 // Moet een tip nog langskomen? Ook als je hem eerder op niet gezien of weet niet zette.
 const tipOpen = (s, id, k, t) => { const x = tipVan(s, id); return !!x && (!k || (['no', 'skip'].includes(k) && t < x.t)); };
 const tipped = (f) => tipOpen('f', f.id, now(f.id), S.d[f.id]?.[1]);
-// Alle tips, nieuwste eerst. k: wat je ermee deed, r: je sterren en hartje, open: of hij nog langs moet komen.
+// Alle tips, nieuwste eerst. k: wat je ermee deed, r: je sterren en hartje, open: of hij nog langs moet komen,
+// al: of je hem al kende toen de tip kwam, nieuw: of je hem nog niet zag bij Vrienden.
 function alleTips() {
   if (!tipIn.size) return [];
   const S2 = store('gezien-series') || {};
   return [...tipIn].map(([key, x]) => {
     const s = key[0], id = +key.slice(1), c = s === 'f' ? [now(id), S.d[id]?.[1], ...rated(id)] : [S2[id]?.[0], S2[id]?.[1], S2[id]?.[4], S2[id]?.[5]];
-    return { s, id, ...x, k: c[0] || '', r: [c[2] || 0, c[3] || 0], open: tipOpen(s, id, c[0], c[1]) };
-  }).filter((x) => x.s === 's' || at.has(x.id)).sort((a, b) => b.t - a.t);
+    return { s, id, ...x, k: c[0] || '', r: [c[2] || 0, c[3] || 0], open: tipOpen(s, id, c[0], c[1]), al: ['seen', 'watch'].includes(c[0]) && !(c[1] >= x.t) };
+  }).map((x) => ({ ...x, nieuw: x.t > (A?.tg || 0) && (x.open || x.al) })).filter((x) => x.s === 's' || at.has(x.id)).sort((a, b) => b.t - a.t);
 }
-const openTips = () => alleTips().filter((x) => x.open);
 // Wat je op een ander toestel met een getipte serie deed, staat hier pas na het ophalen. Tot dan tellen tips voor series niet mee; lukt het ophalen niet, dan daarna toch.
 let serieBij = false, serieLoad = null;
 const serieTips = () => (serieLoad ??= loadSeries().then((s) => s.flush()).catch(() => {}).then(() => { serieBij = true; serieLoad = null; paintTips(); }));
 // Het getal bij Vrienden: tips die je daar nog niet zag.
 function paintTips() {
-  const n = test || !films.length ? 0 : openTips().filter((x) => x.t > (A?.tg || 0) && (serieBij || x.s === 'f')).length, v = test || !A ? 0 : vragen.length, z = test ? 0 : (A?.vz?.in || []).length, b = $('#pal');
+  const n = test || !films.length ? 0 : alleTips().filter((x) => x.nieuw && (serieBij || x.s === 'f')).length, v = test || !A ? 0 : vragen.length, z = test ? 0 : (A?.vz?.in || []).length, b = $('#pal');
   if (n + v + z) { b.dataset.tips = n + v + z > 9 ? '9+' : n + v + z; b.setAttribute('aria-label', [TL`Vrienden`, n && `${n} ${n > 1 ? TL`nieuwe tips` : TL`nieuwe tip`}`, z && `${z} ${z > 1 ? TL`vriendschapsverzoeken` : TL`vriendschapsverzoek`}`, v && TL`${v} keer wachtwoord vergeten`].filter(Boolean).join(', ')); } else { delete b.dataset.tips; b.removeAttribute('aria-label'); }
 }
 const namen = (l) => new Intl.ListFormat(LOC).format(l.map((p) => p.n));
@@ -2422,7 +2422,7 @@ function tipKnop(s, f, pic, kent) {
 }
 function openTip(s, f, pic, kent) {
   $('#tipwat').replaceChildren(pic(), el('div')); $('#tipwat').lastChild.append(el('b', '', f.t), el('small', '', f.y));
-  $('#tipuitleg').textContent = TL`Je vriend krijgt je tip te zien bij het swipen door ${s === 'f' ? TL`films` : TL`series`}, met je naam erbij.`;
+  $('#tipuitleg').textContent = s === 'f' ? TL`Je vriend ziet je tip bij Vrienden, en bij het swipen als die de film nog niet kent.` : TL`Je vriend ziet je tip bij Vrienden, en bij het swipen als die de serie nog niet kent.`;
   $('#tiplink').hidden = !pals().some(([, p]) => !p.live); $('#tipmsg').textContent = '';
   $('#tipwie').replaceChildren(...[...A.f].sort((a, b) => a.n.localeCompare(b.n, 'nl')).map((p) => {
     const li = el('li'), d = el('div', '', p.n), sub = el('small'), b = el('button'), k = kent(p), key = [p.id, s, f.id].join();
@@ -2441,7 +2441,7 @@ function openTip(s, f, pic, kent) {
       $('#tipmsg').textContent = !r?.ok ? why(r) : on ? TL`${p.n} krijgt je tip.` : TL`Je tip aan ${p.n} is teruggenomen.`;
       paint(); if (document.activeElement === document.body) b.focus({ preventScroll: true });
     };
-    paint(); d.append(sub); li.append(avatar(p.av, p.n), d, ...(k ? [] : [b])); return li;
+    paint(); d.append(sub); li.append(avatar(p.av, p.n), d, b); return li;
   }));
   $('#tipaan').hidden = false; $('#tipaan').scrollTop = 0; $('#tipklaar').focus();
 }
@@ -2456,7 +2456,7 @@ async function loadTips() {
   const token = A?.token, n = tipN; let r;
   try { r = await rpc('tips', { token }); } catch {}
   if (!r?.in || !r.uit || n !== tipN || A?.token !== token) return;
-  const nu = () => { if (!serieBij && !test && openTips().some((x) => x.s === 's')) serieTips(); };
+  const nu = () => { if (!serieBij && !test && alleTips().some((x) => x.s === 's' && (x.open || x.nieuw))) serieTips(); };
   if (JSON.stringify(r) === JSON.stringify(A.tips)) return nu();
   A.tips = r; keepA(); tipsGezien(); nu();
   if (test) return;
@@ -2464,11 +2464,11 @@ async function loadTips() {
   seriesLoad?.then((s) => s.refresh(), () => {});
   if (!$('#friends').hidden) tipRij();
 }
-// Bij Vrienden: alles wat je vrienden je tipten. Eerst wat nog open staat, daarna wat je al had gekozen, met je keuze erop.
+// Bij Vrienden: alles wat je vrienden je tipten. Eerst wat nieuw is of nog open staat, daarna de rest, met je keuze erop. Kende je hem al toen de tip kwam, dan staat dat er ook bij.
 async function tipRij() {
   if (!test && !serieBij && alleTips().some((x) => x.s === 's')) await serieTips();
   if ($('#friends').hidden) return;
-  const kan = !test && !!A?.f?.length, l = kan ? alleTips().sort((a, b) => b.open - a.open) : [], stand = JSON.stringify([kan, l.map((x) => [x.s, x.id, x.k, x.r, x.open, x.van.map((p) => p.n)])]), box = $('#tips'), rij = box.lastElementChild;
+  const kan = !test && !!A?.f?.length, voor = (x) => x.open || (x.al && x.t > tipVanaf), l = kan ? alleTips().sort((a, b) => voor(b) - voor(a)) : [], stand = JSON.stringify([kan, l.map((x) => [x.s, x.id, x.k, x.r, x.open, x.al, x.van.map((p) => p.n)])]), box = $('#tips'), rij = box.lastElementChild;
   if (stand === tipStand) return;
   tipStand = stand; let tegel = () => null;
   if (l.some((x) => x.s === 's')) { try { tegel = (await loadSeries()).tegel; } catch { if (tipStand === stand) tipStand = ''; } if (tipStand && tipStand !== stand) return; }
@@ -2476,7 +2476,8 @@ async function tipRij() {
   rij.replaceChildren(...l.map((x) => {
     const b = x.s === 'f' ? thumb(films[at.get(x.id)], nearTips) : tegel(x.id); if (!b) return null;
     const e = el('div', x.s); b.setAttribute('aria-label', TL`${b.title}, ${x.s === 'f' ? TL`film` : TL`serie`}, tip van ${namen(x.van)}`);
-    if (!x.open) { if (x.k === 'seen' && (x.r[0] || x.r[1])) badge(b, x.r); else if (LABEL[x.k]) mark(b, LABEL[x.k]); }
+    const al = x.al && x.k === 'seen'; if (al) { mark(b, TL`Al gezien`); b.lastChild.classList.add('al'); }
+    if (!x.open) { if (x.k === 'seen' && (x.r[0] || x.r[1])) badge(b, x.r); else if (!al && LABEL[x.k]) mark(b, LABEL[x.k]); }
     e.append(b, el('small', '', TL`van ` + namen(x.van))); return e;
   }).filter(Boolean));
   $('#tipleeg').hidden = !!rij.children.length; rij.hidden = !rij.children.length; box.hidden = !kan;
@@ -2546,7 +2547,7 @@ let faceBack = null;
 function openFaces(from) { faceBack = from; $('#fmsg').textContent = ''; $('#faces').hidden = false; $('#faces').scrollTop = 0; faces(); loadFaces().then(() => { if (!FACES) $('#fmsg').textContent = why(); }); $('#fdone').focus(); }
 $('#fdone').onclick = () => { $('#faces').hidden = true; meCards(); faceBack?.focus(); };
 // Zonder account en zonder naam kun je nog geen link sturen: dan staat dat deel meteen open.
-function openFriends() { closePages(); tipStand = ''; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg', '#vzmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+function openFriends() { closePages(); tipStand = ''; tipVanaf = A?.tg || 0; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg', '#vzmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); meCards(); relink(); };
 $('#send').onclick = async () => {
