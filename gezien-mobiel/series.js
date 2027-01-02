@@ -401,6 +401,11 @@ export async function begin(x) {
       return { who, seen: pick(f) === 'seen' || have.some(([, , r]) => r[f.id]?.[0] === 'seen'), v: votes(f), mijn: () => x.bijMij(f), tile: () => { const b = tile(f); b.onclick = () => detail(at.get(f.id), true); return b; } };
     }) };
   }
+  // Voor Aanbevolen voor jou (index.html): dezelfde vorm als vjFilms daar.
+  async function voorjou() {
+    const d = await loadInfo();
+    return { list, keus: (f) => { const r = rec(f); return [r?.[0], r?.[4] || 0, r?.[5] || 0]; }, cijfer: (i) => d?.[i]?.[1], tegel: (i) => { const b = tile(list[i]); b.onclick = () => detail(i, true); return b; } };
+  }
   // Wie van je vrienden deze serie kent, en hoe ver die is.
   const chips = (i) => {
     const f = list[i], l = x.pals().filter((p) => p[2]?.[f.id]).map(([, p, s]) => ({ p, r: s[f.id] })), rank = ({ r }) => (r[0] === 'seen' ? 1 + r[4] * 2 + r[5] + watched(f, r) / 1e5 : 0);
@@ -447,7 +452,7 @@ export async function begin(x) {
     // Alleen uit het eerste seizoen, zodat je niets te vroeg ziet.
     const l = await x.stills(i, 's'); if (shown === i && text.isConnected) x.strooi(text, rest, l[0] || []);
   }
-  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (outside) { x.buddy(); if ($('#buddy').hidden && $('#samen').hidden) return $(`#tips .s [data-i="${i}"]`)?.focus({ preventScroll: true }); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
+  $('#sdclose').onclick = () => { const i = shown; shown = null; $('#sdetail').hidden = true; if (kast) return kast.show(); if (!$('#voorjou').hidden) { refresh(); x.voorjou().then(() => $(`#vjuit [data-i="${i}"]`)?.focus({ preventScroll: true })); return; } if (outside) { x.buddy(); if ($('#buddy').hidden && $('#samen').hidden) return $(`#tips .s [data-i="${i}"]`)?.focus({ preventScroll: true }); return ($(`${$('#samen').hidden ? '#bseries' : '#guit'} [data-i="${i}"]`) || $($('#samen').hidden ? '#bclose' : '#gclose')).focus({ preventScroll: true }); } if (!$('#srater').hidden) { rater(); return $(`#slist [data-i="${i}"]`)?.focus({ preventScroll: true }); } refresh(); if (!$('#fsheet').hidden) { x.refilter(); return $('#tq').focus({ preventScroll: true }); } ($(`#smine [data-i="${i}"]`) || home()).focus({ preventScroll: true }); };
 
   // ---------- Scherm ----------
   // Swipen staat onder de knop Series, je eigen lijst in de Videotheek.
@@ -476,7 +481,7 @@ export async function begin(x) {
     reload() { kast?.close(); read(); deck = []; hist = []; later.clear(); after = null; },
     // Bij Vrienden: de poster van een getipte serie.
     tegel(id) { const f = list[at.get(id)]; if (!f) return null; const b = tile(f); b.querySelector('.badge')?.remove(); b.onclick = () => detail(at.get(id), true); return b; },
-    refresh, friend, together, flush: () => push(),
+    refresh, friend, together, voorjou, flush: () => push(),
     // Geeft true als de toets hier is gebruikt.
     key(e, esc, back) {
       if (!$('#sprog').hidden) {

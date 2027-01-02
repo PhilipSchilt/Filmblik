@@ -37,6 +37,8 @@ Na het startscherm volgt een rondleiding van vier stappen (`TOUR` in `index.html
 
 Bij Vrienden staat Samen kijken (`samen` in `index.html`, `together` in `series.js`): kies een of meer vrienden en zie welke films of series jullie allemaal op de watchlist hebben, en daaronder wat sommigen willen zien en niemand van jullie nog heeft gezien.
 
+In de Videotheek staat bij Films en bij Series de knop Aanbevolen voor jou (`voorjou` in `index.html`, met de series uit `voorjou` in `series.js`). `raad` geeft elke titel een cijfer op basis van wat je hebt gezien, je sterren en hartjes en je watchlist; lage sterren tellen tegen, niet gezien telt niet mee. Daarna kiest `kiesVoorJou` de beste en vijf rijen die horen bij iets wat je goed vond; die rijen wisselen per dag. Van een filmreeks komt alleen het eerste deel dat je nog niet zag. Alles gebeurt op het toestel zelf.
+
 Wie een account heeft, kan een vriend een film of serie tippen, met de knop onder Je vrienden bij de informatie (`openTip` in `index.html`, voor films en series dezelfde). De tip komt bij die vriend snel langs bij het swipen, met de naam erbij en steeds twee andere titels ertussen, ook als hij die eerder op niet gezien zette. Alle tips die je kreeg staan bovenaan Vrienden onder Getipt aan mij (`tipRij`), met van wie ze komen: eerst wat nieuw is of nog open staat, daarna de rest, met je keuze of sterren erop; nieuwe tips geven een getal op die knop. Je kunt ook tippen wat een vriend al zag of wil zien; bij het tippen staat dat erbij. Zo'n tip komt niet langs bij het swipen, maar staat wel bij Getipt aan mij, met Al gezien erop als je hem al had gezien toen de tip kwam. Tips staan in `database/tips.sql` (draaien na `diensten.sql`) en verdwijnen als je geen vrienden meer bent. Zonder account en in Claude zijn er geen tips.
 
 De app is Nederlands of Engels. Je kiest het op het startscherm of bovenaan Instellingen (`gezien-taal` op het toestel); Nederlands is de standaard, ook op een Engelse telefoon. Een link met `?lang=en` achter het adres opent meteen in het Engels. De Nederlandse teksten staan gewoon in de code met `TL` ervoor (``TL`Nog ${n} films` ``), de Engelse in `en.js`. Vaste teksten in `index.html` hebben geen `TL` nodig, maar moeten wel in `en.js` staan. Engelse beschrijvingen staan in `info-en.json` (`tools/engels.mjs`). Nederlandstalige films heten in het Engels zoals in `o`. Waar te kijken blijft over Nederland gaan.
@@ -141,6 +143,7 @@ Nodig: Node met Playwright, Python en openssl.
     node tests/lijst.js
     node tests/vrienden.js
     node tests/samen.js
+    node tests/voorjou.js   # Aanbevolen voor jou
     PSQL="psql -h … -U postgres" node tests/waar.js   # zonder PSQL alles behalve het account
     node tests/stills.js                    # met nagemaakte beelden
     node tests/jellyfin.js                  # met een nagemaakte Jellyfin

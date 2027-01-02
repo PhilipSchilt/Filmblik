@@ -104,7 +104,7 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 .ban .av{width:76px;box-shadow:0 0 0 3px #14181c}.ban b{display:block;font-size:21px;font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere}.ban small{display:block;margin-top:3px;color:#cde;font-size:14px;line-height:1.3}
 @media(min-width:560px){#pals .ban{height:190px}.ban .av{width:92px}}
 #faces h3{margin-top:20px}#fnow{display:grid;justify-items:center;text-align:center;margin-top:10px}#fnow .av{width:120px;margin-bottom:10px}#fnow b{font-size:18px}#fnow small{color:var(--dim);font-size:14px}#fmsg:empty{display:none}#fmsg{margin:10px 0 0;text-align:center}
-#gwie{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}#gwie button{width:76px;min-height:0;font-size:14px;line-height:1.25;opacity:.6}#gwie [aria-pressed=true]{opacity:1;font-weight:600}#gwie .av{width:68px;margin:4px auto 7px}#gwie [aria-pressed=true] .av{box-shadow:0 0 0 3px var(--on)}#gwie button span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gmsg:empty{display:none}#gmsg{margin:18px 0 0;color:var(--dim)}#guit .grid button{position:relative}#guit .meta{color:var(--dim)}.badge{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}.faces button{border-radius:12%;min-height:0}.faces .av{width:100%}.faces [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red)}.faces button:active{opacity:.75}
+#gwie{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}#gwie button{width:76px;min-height:0;font-size:14px;line-height:1.25;opacity:.6}#gwie [aria-pressed=true]{opacity:1;font-weight:600}#gwie .av{width:68px;margin:4px auto 7px}#gwie [aria-pressed=true] .av{box-shadow:0 0 0 3px var(--on)}#gwie button span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gmsg:empty{display:none}#gmsg{margin:18px 0 0;color:var(--dim)}#guit .grid button,#vjuit .grid button{position:relative}#vjmsg:empty{display:none}#vjmsg{margin:18px 0 0;color:var(--dim)}#vjuit h3{overflow-wrap:anywhere}#guit .meta{color:var(--dim)}.badge{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}.faces button{border-radius:12%;min-height:0}.faces .av{width:100%}.faces [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red)}.faces button:active{opacity:.75}
 #btop .av{width:48px;margin-right:12px}#btop h2{margin-right:auto}#bsub{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;color:var(--dim);font-size:14px}#bsub button{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .kastje span{overflow-wrap:anywhere;min-width:0}.kastje[hidden]{display:none}.kastje{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;padding:4px 14px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);font-weight:500}.kastje svg{width:112px;flex:none}.kastje:active{opacity:.75}.empty .kastje{flex-direction:column;min-height:112px;gap:6px;width:auto;margin:22px auto 0;padding:14px 26px}.empty .kastje svg{width:150px}#kastmsg{font-size:14px;margin:0 0 8px;color:var(--dim)}#kastmsg:empty{display:none}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}.tick input{width:20px;height:20px;margin:0}
@@ -282,7 +282,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 @media(max-height:860px) and (max-width:899px){.fh #stage .hero{height:33cqh}.fh #stage .about{padding-top:16px}.fh .about h2{font-size:27px}.fh .about .meta{margin-bottom:10px}.fh .about .tags{margin-bottom:12px}.fh .vonden h3{font-size:19px;padding-bottom:6px;margin-bottom:10px}}
 @media(max-height:620px){.fh{--onder:152px}.fh .txt{padding-top:10px}.fh .txt h2{font-size:21px}.fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{height:52px}}
 @media(min-width:600px){.fh .grid,.fh #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:20px}
- .fh :is(#list,#friends,#buddy,#samen)>div{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}
+ .fh :is(#list,#friends,#buddy,#samen,#voorjou)>div{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}
  .fh #pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}.fh #pals .ban{margin:0;height:230px}}
 /* Computer: menu bovenin, links een groot filmbeeld met de titel, rechts een donker paneel met de poster en de knoppen */
 @media(min-width:900px) and (min-height:560px){
@@ -429,6 +429,7 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  <div id="vfilms">
  <button id="kastknop" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#8b9297" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h7v30H8z"/><path fill="#40bcf4" d="M16 8h7v30h-7z"/><path fill="#f3dcb8" d="M24 8h7v30h-7z"/><path fill="#00a846" d="M32 8h7v30h-7z"/><path fill="#ff9010" d="M40 8h7v30h-7z"/><path fill="#89a" d="m54.500 9.500 6.800-1.600L68 36.400l-6.800 1.600z"/></svg><span>Bekijk je filmkast</span></button><p id="kastmsg" role="status"></p>
  <button id="raten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
+ <button id="vjfilms" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#40bcf4" d="m31 11.500 19-4.500 7 30-19 4.500z"/><path fill="#ff9010" d="m89 11.500-19-4.500-7 30 19 4.500z"/><path fill="#d9573f" d="M48 4h24v36H48z"/><path fill="#fff" d="m60 12 2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.100-5.900 3.100 1.200-6.500-4.800-4.600 6.600-.9z"/></svg><span>Aanbevolen voor jou</span></button>
  <div id="tabs" class="tabs"><button data-t="seen"></button><button data-t="watch"></button><button data-t="no"></button><button data-t="skip" hidden></button></div>
  <div class="tools"><input id="lq" type="search" placeholder="Zoek een film" aria-label="Zoek in alle films" autocomplete="off" spellcheck="false">
   <select id="sort" aria-label="Volgorde"><option value="stars">Hoogste rating</option><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="fav">Favorieten eerst</option></select></div>
@@ -438,6 +439,7 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  <div id="smine" hidden>
    <button id="skastknop" class="kastje" hidden><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#8b9297" d="M0 38h120v6H0z"/><path fill="#d9573f" d="M8 8h12v30H8z"/><path fill="#b8412c" d="M21 8h17v30H21z"/><path fill="#d9573f" d="M39 8h9v30h-9z"/><path fill="#40bcf4" d="M56 8h22v30H56z"/><path fill="#2a9bd0" d="M79 8h22v30H79z"/></svg><span>Bekijk je seriekast</span></button><p id="skastmsg" role="status" style="margin:0"></p>
   <button id="sraten" class="kastje"><svg viewBox="0 0 120 24" aria-hidden="true"><path transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(24 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(48 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(72 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/><path transform="translate(96 0)" d="M12 2.6l2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg><span>Geef sterren</span></button>
+  <button id="vjseries" class="kastje"><svg viewBox="0 0 120 44" aria-hidden="true"><path fill="#40bcf4" d="m31 11.500 19-4.500 7 30-19 4.500z"/><path fill="#ff9010" d="m89 11.500-19-4.500-7 30 19 4.500z"/><path fill="#d9573f" d="M48 4h24v36H48z"/><path fill="#fff" d="m60 12 2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.100-5.900 3.100 1.200-6.500-4.800-4.600 6.600-.9z"/></svg><span>Aanbevolen voor jou</span></button>
   <div class="tabs"><button data-sp="busy"></button><button data-sp="done"></button><button data-sp="watch"></button><button data-sp="no"></button></div>
   <div class="tools"><input id="sq" type="search" placeholder="Zoek een serie" aria-label="Zoek in alle series" autocomplete="off" spellcheck="false">
    <select id="ssort" aria-label="Volgorde"><option value="stars">Hoogste rating</option><option value="new">Nieuwste</option><option value="title">Titel</option><option value="year">Jaar</option><option value="pop">Bekendheid</option><option value="fav">Favorieten eerst</option></select></div>
@@ -455,6 +457,12 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  <div class="tabs"><button data-sr="todo"></button><button data-sr="done"></button><button data-sr="fav"></button></div>
  <div class="tools"><input id="srq" type="search" placeholder="Zoek een serie" aria-label="Zoek een geziene serie" autocomplete="off" spellcheck="false"></div>
  <p id="srhalf" class="small"></p><ul id="slist"></ul><p id="srnone" hidden style="color:var(--dim);padding:24px 0;text-align:center"></p>
+</div></section>
+<section id="voorjou" class="sheet page" hidden aria-label="Aanbevolen voor jou"><div>
+ <div class="top"><h2>Voor jou</h2><button id="vjclose" class="pill">Terug</button></div>
+ <div class="soort"><button data-vj="films"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9.300h5M3 14.700h5M16 9.300h5M16 14.700h5"/></svg> Films</button><button data-vj="series"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12.500" rx="2"/><path d="m8 2.800 4 4.200 4-4.200"/></svg> Series</button></div>
+ <p id="vjintro" class="small">Gekozen op wat je hebt gezien, je sterren en je watchlist. Al gezien? Tik op de poster en kies Gezien.</p>
+ <div id="vjwaar" class="diensten"></div><p id="vjmsg" role="status"></p><div id="vjuit"></div>
 </div></section>
 <section id="import" class="sheet" hidden aria-label="Importeren"><div>
  <div class="top"><h2>Importeren</h2><button id="mclose" class="pill">Terug</button></div>
@@ -975,6 +983,7 @@ function closeInfo() {
   lib = null; $('#lib').hidden = true; $('#acts').before($('#info'));
   if (!$('#fsheet').hidden) { titles(); filters(); }
   if (!$('#rater').hidden) { rater(); draw(); $(`#rlist [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
+  if (!$('#voorjou').hidden) { list(); draw(); voorjou(); $(`#vjuit [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#samen').hidden) { samen(); draw(); $(`#guit [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#buddy').hidden) { buddy(); draw(); $(`#bgrid [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
   if (!$('#friends').hidden) { friends(); draw(); $(`#tips .f [data-i="${i}"]`)?.focus({ preventScroll: true }); return; }
@@ -1063,7 +1072,7 @@ function neemDiensten(o) {
   store('gezien-diensten', [...mijn]); store('gezien-diensten-t', o.t);
   if (meer) bewaarMijn();
   if (Q.m && !holding && shown === null) FILMS.done(); seriesLoad?.then((s) => { s.diensten(); s.refresh(); }, () => {});
-  if (!$('#account').hidden) mijnDiensten(); if (!$('#list').hidden) list(); if (!$('#samen').hidden) samen();
+  if (!$('#account').hidden) mijnDiensten(); if (!$('#list').hidden) list(); if (!$('#samen').hidden) samen(); if (!$('#voorjou').hidden) voorjou(true);
 }
 // Knoppen om je diensten te kiezen. done: wat er daarna opnieuw moet worden getekend.
 function dienstKeus(done) {
@@ -1465,7 +1474,7 @@ function stopTest() {
   const t = test;
   test = null; mem = {}; ({ S, L, Q, hist, V } = t); mijn = new Set(store('gezien-diensten') || []); leesJf(); alleen = !!store('gezien-alleen'); deck = []; later.clear(); seriesLoad?.then((s) => s.reload(), () => {}); $('#series').hidden = $('#srater').hidden = $('#sdetail').hidden = $('#sprog').hidden = true;
   $('#rate').hidden = $('#rater').hidden = true; rateDone = null;
-  $('#testbar').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#samen').hidden = $('#lbask').hidden = $('#forgot').hidden = $('#reset').hidden = $('#fsheet').hidden = true;
+  $('#testbar').hidden = $('#mile').hidden = $('#list').hidden = $('#export').hidden = $('#import').hidden = $('#friends').hidden = $('#buddy').hidden = $('#people').hidden = $('#faces').hidden = $('#invite').hidden = $('#account').hidden = $('#samen').hidden = $('#voorjou').hidden = $('#lbask').hidden = $('#forgot').hidden = $('#reset').hidden = $('#fsheet').hidden = true;
   document.body.classList.remove('test');
   refresh();
   if (t.lb) gotLb(t.lb);
@@ -1867,7 +1876,7 @@ function bijgewerkt() {
 // ---------- Balk onderin ----------
 // Series staan los van de films: series.js en series.json laden pas als je ze opent of importeert.
 let seriesLoad = null, sdoc = null;
-const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, engels, beschrijving, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, overgeslagen, slaOver, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
+const loadSeries = () => (seriesLoad ??= import('./series.js' + vers()).then((m) => m.begin({ el, engels, beschrijving, still, stills, scene, strooi, scherp, store, giver, vers, rpc, inTest: () => !!test, account: () => A?.token || '', doc: () => sdoc, pals: palSeries, palsReady: loadPalSeries, palsBad: () => palBad, oordeel, fits, nFilter, waarBlok, waarKnop, metWaar, loadWaar, bijMij, alleenMijn, alleen: () => alleen, zetAlleen, rmode: () => rmode, overgeslagen, slaOver, tip: (t, ms) => tip(t, ms, '#srtip'), filter: openFilter, refilter: () => { titles(); filters(); }, buddy: () => (!$('#samen').hidden ? samen() : !$('#buddy').hidden ? buddySeries() : friends()), voorjou: () => voorjou(), tipVan, tipLabel, tipKnop, paintTips, half: HALF, num, leave: closeSeries, openList, inList: seriesInList })).catch((e) => { seriesLoad = null; throw e; }));
 async function openSeries() {
   closePages(); vkind = 'series'; $('#series').hidden = false; $('#sfilter').focus({ preventScroll: true });
   if (!seriesLoad) $('#sload').textContent = TL`Series laden…`;
@@ -1881,7 +1890,7 @@ const loadPalSeries = () => (!A || test || Date.now() - palAt < 15000 ? Promise.
   .then((r) => { if (!r?.f) throw 0; palS = r.f; palAt = Date.now(); palBad = false; }).catch(() => { palBad = true; }).finally(() => (palLoad = null))));
 // Per vriend [id, vriend, { serieId: keuze }]. Zonder derde: nog niet geladen, of een link van voor de series.
 const palSeries = () => pals().map(([id, p]) => [id, p, p.live ? palS?.[id] : p.q == null ? undefined : readSeries(p.q)]);
-const TABS = { ser: ['#series', '#sdetail'], pal: ['#friends', '#buddy', '#people', '#samen'], open: ['#list', '#rater', '#srater'], acc: ['#account', '#export'] };
+const TABS = { ser: ['#series', '#sdetail'], pal: ['#friends', '#buddy', '#people', '#samen'], open: ['#list', '#rater', '#srater', '#voorjou'], acc: ['#account', '#export'] };
 const closePages = () => { closeInfo(); $('#sprog').hidden = true; for (const x of Object.values(TABS).flat()) $(x).hidden = true; };
 // Nog een keer op dezelfde knop: van een scherm daaronder terug naar het begin, en vanaf het begin terug naar het swipen. Films en Series zijn zelf het swipen: daar gebeurt dan niets.
 function navTab(k, show, close) {
@@ -3034,6 +3043,84 @@ async function samen(top) {
 $('#gopen').onclick = () => { $('#samen').hidden = false; $('#gwaar').open = false; samen(true); $('#gclose').focus(); };
 $('#gclose').onclick = () => { $('#samen').hidden = true; G.near.disconnect(); friends(); $('#gopen').focus({ preventScroll: true }); };
 document.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { G.kind = b.dataset.g; samen(true); }));
+// ---------- Aanbevolen voor jou: uit wat je hebt gezien, je sterren en je watchlist, bij films en series hetzelfde ----------
+// Hoe zwaar een titel meetelt: [keuze, sterren, hartje]. Lage sterren tellen tegen. Niet gezien zegt niets over je smaak en telt dus niet mee.
+const telt = ([k, n, h]) => (k === 'seen' ? (n ? clamp((n - 2.75) * .8, -1.5, 1.8) : .6) + (h ? .6 : 0) : k === 'watch' ? .8 : 0);
+const makers = (f) => f.d || f.c, VJ_MIN = 5;
+// Geeft elke titel een cijfer: vaak samen aangeraden met wat jij goed vond (r), genre, makers, het cijfer op TMDB en bekendheid.
+// De gewichten zijn geijkt door bij een echte lijst favorieten weg te laten en te kijken of ze terugkomen.
+function raad({ list, keus, cijfer }) {
+  const n = list.length, w = list.map((f) => telt(keus(f))), near = new Float64Array(n), inn = new Float64Array(n), g = new Map(), p = new Map(), all = new Map();
+  let sum = 0;
+  list.forEach((f, i) => {
+    for (const r of f.r) inn[r]++;
+    for (const x of f.g) add(all, x, 1 / n);
+    if (!w[i]) return;
+    sum += Math.abs(w[i]); f.r.forEach((r, k) => (near[r] += w[i] / (1 + k / 10)));
+    for (const x of f.g) add(g, x, w[i]); for (const x of makers(f)) add(p, x, w[i]);
+  });
+  list.forEach((f, i) => f.r.forEach((r, k) => (near[i] += .3 * w[r] / (1 + k / 10))));
+  const genre = (x) => clamp(Math.log((Math.max(0, g.get(x) || 0) + 10 * all.get(x)) / ((sum + 10) * all.get(x))), -1.5, 1.5);
+  // Ten opzichte van je 50 sterkste: zo telt je smaak bij een korte lijst even zwaar als bij een lange.
+  near.forEach((x, i) => (near[i] = x / Math.sqrt(inn[i] + 40)));
+  const hoog = [...near].sort((a, b) => b - a).slice(0, 50).reduce((s, x) => s + x / 50, 0) || 1;
+  return { w, z: list.map((f, i) => 1.5 * clamp(near[i] / hoog, -1, 1.5) + .5 * f.g.reduce((s, x) => s + genre(x), 0) / (f.g.length || 1) + .6 * Math.tanh(makers(f).reduce((s, x) => s + (p.get(x) || 0), 0) / 2)
+    + 1.1 * (((cijfer(i) || 6.3) * f.v + 6.3 * 400) / (f.v + 400) - 6.8) + .25 * Math.log(votes(f) + 1)) };
+}
+// Kiest wat er op het scherm komt: top is één lijst, rijen horen bij iets wat jij goed vond. Elke dag een andere greep uit die rijen.
+function kiesVoorJou(bron, m, dag = Math.floor(Date.now() / DAY)) {
+  const { list, keus } = bron, { w, z } = raad(bron), known = (i) => ['seen', 'watch'].includes(keus(list[i])[0]);
+  // Van een filmreeks alleen het eerste deel dat je nog niet zag.
+  const deel = new Map(); if (list[0]?.d) list.forEach((f, i) => { if (f.c && keus(f)[0] !== 'seen' && !(list[deel.get(f.c)]?.y <= f.y)) deel.set(f.c, i); });
+  const kan = (i) => !known(i) && (!m || bijMij(list[i])) && (!deel.size || !list[i].c || deel.get(list[i].c) === i);
+  const lijkt = (a, b) => { const f = list[a], g = list[b], both = f.g.filter((x) => g.g.includes(x)).length; return (f.r.includes(b) || g.r.includes(a) ? .5 : 0) + (makers(f).some((x) => makers(g).includes(x)) ? .8 : 0) + .6 * both / (f.g.length + g.g.length - both || 1); };
+  const pool = list.map((f, i) => i).filter(kan).sort((a, b) => z[b] - z[a]).slice(0, 200), top = [];
+  while (pool.length && top.length < 96) {
+    let k = 0, best = -Infinity;
+    pool.forEach((i, j) => { const v = z[i] - .3 * top.slice(-10).reduce((s, o) => s + lijkt(i, o), 0); if (v > best) { best = v; k = j; } });
+    top.push(...pool.splice(k, 1));
+  }
+  const used = new Set(top.slice(0, 12)), rijen = [], worp = (i) => { const x = Math.sin((list[i].id % 9973) * 12.9898 + (dag % 997) * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const terug = new Map(); list.forEach((f, i) => f.r.forEach((r) => { if (w[r] >= .6) terug.set(r, [...(terug.get(r) || []), i]); }));
+  for (const i of list.map((f, i) => i).filter((i) => w[i] >= .6).sort((a, b) => w[b] * (.5 + worp(b)) - w[a] * (.5 + worp(a)))) {
+    if (rijen.length === 5) break;
+    if (rijen.some(({ i: o }) => lijkt(i, o) >= .8)) continue;
+    const l = [...new Set([...list[i].r, ...(terug.get(i) || [])])].filter((j) => kan(j) && !used.has(j)).sort((a, b) => z[b] - z[a]).slice(0, 12);
+    if (l.length < 4) continue;
+    l.forEach((j) => used.add(j)); rijen.push({ i, l });
+  }
+  return { top, rijen, n: w.filter((x) => x > 0).length };
+}
+// Blijft staan zolang het scherm open is, zodat er niets verspringt als je iets op je watchlist zet.
+const VJ = { near: posters('#voorjou'), n: 0, more: 12, keuze: null };
+const vjFilms = async () => { const d = await loadMore(); return { list: films, keus: (f) => [now(f.id), ...rated(f.id)], cijfer: (i) => d?.[i]?.[1], tegel: (i) => thumb(films[i], VJ.near) }; };
+function omdat(f, [k, n, h]) { return k === 'watch' ? TL`Omdat ${f.t} op je watchlist staat` : h ? TL`Omdat ${f.t} een favoriet van je is` : n ? TL`Omdat je ${f.t} ${num(n)} sterren gaf` : TL`Omdat je ${f.t} hebt gezien`; }
+async function voorjou(top) {
+  const me = ++VJ.n, box = $('#voorjou'), kind = vkind, uit = $('#vjuit'), say = (t) => ($('#vjmsg').textContent = t);
+  document.querySelectorAll('[data-vj]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vj === kind));
+  if (top) { VJ.keuze = null; VJ.more = 12; uit.replaceChildren(); say(TL`Laden…`); }
+  let bron;
+  try { bron = kind === 'films' ? await vjFilms() : await (await loadSeries()).voorjou(); } catch { bron = null; }
+  if (me !== VJ.n || box.hidden) return;
+  if (!bron) { $('#vjwaar').replaceChildren(); return say(TL`De series laden niet. Controleer je verbinding en probeer het opnieuw.`); }
+  const m = alleenMijn(alleen), { list, keus, tegel } = bron, { top: l, rijen, n } = (VJ.keuze ??= kiesVoorJou(bron, m));
+  $('#vjintro').hidden = n < VJ_MIN;
+  if (n < VJ_MIN) { $('#vjwaar').replaceChildren(); uit.replaceChildren(); return say(kind === 'films' ? TL`Zet eerst minstens ${VJ_MIN} films op gezien of op je watchlist. Dan weet Filmblik wat bij je past.` : TL`Zet eerst minstens ${VJ_MIN} series op gezien of op je watchlist. Dan weet Filmblik wat bij je past.`); }
+  waarKnop($('#vjwaar'), alleen, metWaar((v) => { zetAlleen(v); if (!box.hidden) voorjou(true); }));
+  say(l.length ? '' : m ? TL`Niets hiervan staat nu op jouw diensten.` : TL`Je kent alles al wat bij je past.`);
+  const y = box.scrollTop, xs = [...uit.querySelectorAll('.tiprij')].map((e) => e.scrollLeft), tile = (i) => { const b = tegel(i), [k] = keus(list[i]); if (['seen', 'watch'].includes(k) && !b.querySelector('.badge')) mark(b, LABEL[k]); return b; };
+  VJ.near.disconnect();
+  const g = el('div', 'grid'), more = el('button', 'alt', TL`Toon meer`); g.append(...l.slice(0, VJ.more).map(tile));
+  more.style.marginTop = '12px'; more.onclick = () => { const was = VJ.more; VJ.more += 24; voorjou().then(() => g.isConnected || $('#vjuit .grid').children[was]?.focus({ preventScroll: true })); };
+  uit.replaceChildren(...(l.length ? [el('h3', '', TL`Past het best bij je`), g] : []), ...(l.length > VJ.more ? [more] : []), ...rijen.flatMap(({ i, l }) => {
+    const rij = el('div', 'tiprij'); rij.append(...l.map((j) => { const e = el('div'); e.append(tile(j), el('small', '', list[j].t)); return e; })); return [el('h3', '', omdat(list[i], keus(list[i]))), rij];
+  }));
+  uit.querySelectorAll('.tiprij').forEach((e, k) => (e.scrollLeft = xs[k] || 0));
+  box.scrollTop = top ? 0 : y;
+}
+$('#vjfilms').onclick = $('#vjseries').onclick = () => { $('#voorjou').hidden = false; $('#vjwaar').open = false; voorjou(true); $('#vjclose').focus(); };
+$('#vjclose').onclick = () => { $('#voorjou').hidden = true; VJ.near.disconnect(); $(vkind === 'films' ? '#vjfilms' : '#vjseries').focus({ preventScroll: true }); };
+document.querySelectorAll('[data-vj]').forEach((b) => (b.onclick = () => { soort(b.dataset.vj); voorjou(true); }));
 $('#undo').onclick = undo;
 document.querySelectorAll('#acts [data-a]').forEach((b) => (b.onclick = () => act(b.dataset.a)));
 addEventListener('keydown', (e) => {
@@ -3060,6 +3147,7 @@ addEventListener('keydown', (e) => {
   if (!$('#account').hidden) { if (esc) $('#aclose').click(); return; }
   if (!$('#fsheet').hidden && !$('#series').hidden && $('#sdetail').hidden) { if (esc) closeFilter(); return; }
   if (!$('#series').hidden) { if (seriesLoad && !$('#sload').textContent) seriesLoad.then((s) => s.key(e, esc, back), () => {}); else if (esc) closeSeries(); return; }
+  if (!$('#voorjou').hidden && lib == null && $('#sdetail').hidden) { if (esc) $('#vjclose').click(); return; }
   if (seriesInList() && !$('#smine').hidden) { seriesLoad.then((s) => s.key(e, esc, back), () => {}); return; }
   if (lib != null) { if (esc) closeInfo(); return; }
   if (!$('#rate').hidden) {
