@@ -821,14 +821,14 @@ function best(n) {
   return out;
 }
 
-// ---------- Kaarten: 9 posters per beeldvel ----------
-// Grote bladen: 3x6 posters, alleen films 1998-3275 staan 3x3 (een artifact mag maximaal 512 bestanden hebben).
-const warm = new Map(), tall = (i) => i < 1998 || i >= 3276;
-const sheet = (i) => (i < 1998 ? `b/${Math.floor(i / 18)}` : i < 3276 ? `p/${Math.floor(i / 9)}` : i < 3996 ? `p/m${Math.floor((i - 3276) / 18)}` : `p/${444 + Math.floor((i - 3996) / 18)}`) + '.webp';
+// ---------- Kaarten: 18 posters per beeldvel ----------
+// Grote bladen: 3x6 posters (een artifact mag maximaal 512 bestanden hebben).
+const warm = new Map();
+const sheet = (i) => (i < 3276 ? `b/${Math.floor(i / 18)}` : i < 3996 ? `p/m${Math.floor((i - 3276) / 18)}` : `p/${444 + Math.floor((i - 3996) / 18)}`) + '.webp';
 function preload(i) { const u = sheet(i); if (!warm.has(u)) { const m = new Image(); m.src = u; warm.set(u, m); } }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function poster(i) {
-  const pic = el('div', 'pic'), rows = tall(i) ? 6 : 3, k = i % (rows * 3);
+  const pic = el('div', 'pic'), rows = 6, k = i % 18;
   pic.style.backgroundImage = `url(${sheet(i)})`;
   pic.style.backgroundSize = `300% ${rows}00%`;
   pic.style.backgroundPosition = `${(k % 3) * 50}% ${Math.floor(k / 3) * 100 / (rows - 1)}%`;
@@ -1900,7 +1900,7 @@ document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => openAc
 // Verborgen extraatje: al je films in de schappen van een videotheek. Met ?v= krijg je na een update meteen de nieuwe versie in plaats van die uit de cache.
 async function openKast(b, say, seen, who, stars = (f) => rated(f.id)) {
   b.disabled = true; say('');
-  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const r = tall(i) ? 6 : 3, k = i % (r * 3); return [sheet(i), k % 3, Math.floor(k / 3), r]; }, more: loadMore, stills: (i) => stills(i), scene, back: () => b.focus() }); } catch { say(TL`De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.`); }
+  try { await (await import('./kast.js' + vers())).open({ films, seen, who, rated: stars, verdicts, at, genres: GENRES, sheet: (i) => { const k = i % 18; return [sheet(i), k % 3, Math.floor(k / 3), 6]; }, more: loadMore, stills: (i) => stills(i), scene, back: () => b.focus() }); } catch { say(TL`De kast gaat nu niet open. Controleer je verbinding en probeer het opnieuw.`); }
   b.disabled = false;
 }
 $('#kastknop').onclick = () => openKast($('#kastknop'), (t) => ($('#kastmsg').textContent = t), mine('seen'));
