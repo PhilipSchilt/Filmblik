@@ -2488,7 +2488,8 @@ const loadFaces = () => (faceLoad ??= fetch('gezichten.json' + vers()).then((r) 
   FACES = g; g.flatMap(([, l]) => l).forEach(([k, n, film], i) => (faceAt[k] = { i, n, film }));
   document.querySelectorAll('.av').forEach(paintFace); if (!$('#faces').hidden) faces();
 }).catch(() => { faceLoad = null; }));
-const faceOf = (k, name) => { const all = Object.keys(faceAt); if (Object.hasOwn(faceAt, k || '')) return k; let h = 7; for (const c of norm(name || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return all[h % all.length]; };
+// Het vaste plaatje komt uit de eerste 48, zodat niemand een ander krijgt als er figuren bij komen.
+const VAST = 48, faceOf = (k, name) => { const all = Object.keys(faceAt).slice(0, VAST); if (Object.hasOwn(faceAt, k || '')) return k; let h = 7; for (const c of norm(name || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return all[h % all.length]; };
 function paintFace(e) {
   if (!FACES) return;
   const n = Object.keys(faceAt).length, rows = Math.ceil(n / 8), i = faceAt[faceOf(e.dataset.k, e.dataset.n)].i;

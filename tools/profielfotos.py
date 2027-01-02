@@ -24,6 +24,14 @@ FIGUREN = {
         ('mia', 'Mia Wallace', 680, 14.9, 48, 42), ('bruid', 'De Bruid', 24, 58.9, 5.8, 28.9), ('amelie', 'Amélie', 194, 23.1, 14.8, 62), ('holly', 'Holly Golightly', 164, 15.5, 1.7, 32.3),
         ('kevin', 'Kevin', 771, 26, 38, 52), ('paddington', 'Paddington', 116149, 18.8, 42.9, 62), ('matilda', 'Matilda', 10830, 51.9, 39.6, 46.4), ('furiosa', 'Furiosa', 76341, 24.5, 73.9, 46.2),
         ('blondie', 'Blondie', 429, 28.1, 0.2, 39.9), ('aragorn', 'Aragorn', 122, 16.4, 28.8, 45.6), ('cruella', 'Cruella', 337404, 32.4, 1.6, 32), ('bella', 'Bella Baxter', 792307, 31.4, 34.2, 40)],
+    # Kwam later: achteraan, zodat wie niets koos zijn vaste plaatje houdt (zie VAST in index.html).
+    'Favorieten': [
+        ('fonda', 'Jurylid 8 (Henry Fonda)', 389, 24, 124.8, 20), ('chigurh', 'Anton Chigurh', 6977, 17, 3, 66), ('dude', 'The Dude', 115, 8, 30, 86), ('renton', 'Renton', 627, 33, 2, 44),
+        ('angel', 'Nicholas Angel', 4638, 24.5, 0.5, 33), ('schedel', 'De schedeltoren', 1100988, 24, 15, 46), ('nora', 'Nora', 666277, 66.7, 36.5, 33.3), ('jeff', 'Jeff', 567, 33, 114.5, 30),
+        ('indy', 'Indiana Jones', 89, 28, 6, 54), ('vader', 'Darth Vader', 11, 23, 3, 54), ('bob', 'Bob', 1054867, 5, 28, 60), ('tyler', 'Tyler Durden', 550, 54, 60, 46),
+        ('tommy', 'Tommy', 769, 71, 17.5, 28), ('billy', 'Billy', 1422, 0.8, 9, 42), ('gandalf', 'Gandalf', 121, 28, 35.5, 29), ('han', 'Han Solo', 1891, 54, 33.7, 24),
+        ('andy', 'Andy Dufresne', 278, 26, 13, 37), ('walle', 'WALL·E', 10681, 34.5, 70.5, 25), ('bheem', 'Bheem', 579974, 43.7, 11.7, 33), ('howard', 'Howard', 473033, 33, 83, 38),
+        ('rick', 'Rick', 289, 14, 56.5, 42)],
 }
 
 
