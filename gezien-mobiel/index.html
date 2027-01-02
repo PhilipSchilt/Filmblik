@@ -96,13 +96,13 @@ p{margin:0 0 12px}ol.how{margin:0 0 16px;padding-left:20px}ol.how li{margin-bott
 /* Vrienden: een banner van favoriete films per vriend, met de profielfoto eroverheen */
 .av{display:block;flex:none;width:60px;aspect-ratio:1;border-radius:12%;background:var(--hole) no-repeat}
 #me,#me2{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0 14px;padding:12px;border-radius:12px;background:var(--soft);text-align:left;color:var(--ink);line-height:1.35}#me[hidden],#me2[hidden]{display:none}.lb #me,.lb #me2{background:var(--vlak)}
-#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}.wie{display:block;overflow-wrap:anywhere}.wie b{display:inline!important}.wie .gn{margin-left:7px;color:var(--dim);font-size:15px;font-weight:400}.ban .wie .gn{color:#cde}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+#me b,#me2 b{display:block;font-size:18px;overflow-wrap:anywhere}#me small,#me2 small{color:var(--dim);font-size:14px}.wie{display:block;overflow-wrap:anywhere}.wie b{display:inline!important}.wie .gn{margin-left:7px;color:var(--dim);font-size:15px;font-weight:400}.edit{position:relative}.edit i{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--onink);display:grid;place-items:center}.edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 #friends .top .pill:first-of-type{margin-left:auto;margin-right:8px}#addbox{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:6px}#smsg:empty{display:none}
-#pals{list-style:none;margin:0;padding:0}#pals .none{color:var(--dim)}#pals .ban{position:relative;height:146px;margin-bottom:12px;border-radius:12px;overflow:hidden;background:#1c2228}
-.doek{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}.doek span{aspect-ratio:2/3;background:0 0/800% 800% no-repeat}
-#pals .ban button{position:absolute;inset:0;width:100%;display:flex;align-items:flex-end;gap:14px;padding:12px;text-align:left;color:#fff;background:linear-gradient(#14181c22,#14181c99 40%,#14181cf5 82%)}#pals .ban button:focus-visible{outline-offset:-3px;border-radius:12px}#pals .ban button:active{opacity:.85}
-.ban .av{width:76px;box-shadow:0 0 0 3px #14181c}.ban b{display:block;font-size:21px;font-weight:600;line-height:1.2;color:#fff;overflow-wrap:anywhere}.ban small{display:block;margin-top:3px;color:#cde;font-size:14px;line-height:1.3}
-@media(min-width:560px){#pals .ban{height:190px}.ban .av{width:92px}}
+#pals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:16px 12px}#pals .none{grid-column:1/-1;color:var(--dim)}#pals button{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}#pals button:active{opacity:.7}
+#pals .av{width:100%}#pals b{font-size:15px;font-weight:600;line-height:1.2}#pals .wie{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#pals small{display:block;margin-top:1px;color:var(--dim);font-size:13px;line-height:1.3}
+/* Gebruikersnaam en aantal films staan er alleen voor wie laat voorlezen; de gebruikersnaam zie je wel als twee vrienden hetzelfde heten */
+#pals small i,#pals li:not(.dubbel) .gn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#pals li{position:relative}#pals .gn{margin:0;font-size:13px}
+@media(min-width:560px){#pals{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:22px 18px}}
 #faces h3{margin-top:20px}#fnow{display:grid;justify-items:center;text-align:center;margin-top:10px}#fnow .av{width:120px;margin-bottom:10px}#fnow b{font-size:18px}#fnow small{color:var(--dim);font-size:14px}#fmsg:empty{display:none}#fmsg{margin:10px 0 0;text-align:center}
 #gwie{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}#gwie button{width:76px;min-height:0;font-size:14px;line-height:1.25;opacity:.6}#gwie [aria-pressed=true]{opacity:1;font-weight:600}#gwie .av{width:68px;margin:4px auto 7px}#gwie [aria-pressed=true] .av{box-shadow:0 0 0 3px var(--on)}#gwie button span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gmsg:empty{display:none}#gmsg{margin:18px 0 0;color:var(--dim)}#guit .grid button{position:relative}#guit .meta{color:var(--dim)}.badge{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}.faces button{border-radius:12%;min-height:0}.faces .av{width:100%}.faces [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--red)}.faces button:active{opacity:.75}
 #btop .av{width:48px;margin-right:12px}#btop h2{margin-right:auto}#bsub{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;color:var(--dim);font-size:14px}#bsub button{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -184,7 +184,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .lb .txt h2,.lb .about h2,.lb #invite h2,.lb #join h2,.lb :is(#lbask,#forgot,#reset) h2,.lb #mile h2{font-weight:700;color:var(--kop)}.lb .sheet h2{color:var(--kop);font-weight:700}
 .lb h2 span{font:400 .7em "Hanken Grotesk",system-ui,sans-serif;color:var(--tekst);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px;text-decoration-thickness:1px}#x,.lb #mile h2 span{font:inherit;color:inherit;text-decoration:none}
 .lb h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.075em;color:var(--dim);border-bottom:1px solid var(--edge);padding-bottom:6px;margin-bottom:12px}
-.lb b{font-weight:600;color:var(--kop)}.lb :is(.ban,#kast .oordeel) b{color:#fff}.lb #note{color:var(--oranje)}
+.lb b{font-weight:600;color:var(--kop)}.lb #kast .oordeel b{color:#fff}.lb #note{color:var(--oranje)}
 .lb .pill{background:var(--soft);border:0;border-radius:4px;color:var(--zacht);font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:0 13px}.lb .pill:active,.lb :is(#filter,#sfilter).on{background:var(--on);color:var(--onink)}
 .lb #testbar{background:#456}.lb #testbar button{background:#14181c}
 .lb .main,.lb .two button,.lb .alt,.lb .tools select,.lb input{border-radius:4px}.lb .main{font-weight:700}.lb .two button{background:var(--blok);color:var(--kop);font-weight:600}.lb .alt{background:var(--soft);border-color:var(--edge);font-weight:600;color:var(--kop)}
@@ -239,7 +239,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh :is(.main,.alt,.two button,.kastje,.tools select,input,.folk button,.stap button,.ver select,.looks button,#rate .heart){border-radius:6px}.fh :is(.main,.alt,.two button,.kastje){font-weight:600}.fh .main{background:var(--red);color:#111!important}.fh .alt{border:1px solid var(--edge)}
 .fh :is(.chips button,.tags span){border-radius:6px}.fh .chips [aria-pressed=true]{font-weight:600}
 .fh .tabs button{font-weight:600}.fh .tabs [aria-pressed=true]{border-bottom-width:3px}
-.fh :is(#me,#me2,#pals .ban,#lib #info,#sinfo,.grid button,.av,#rwhat .pic,#swhat .pic,#rlist .pic,#slist .pic,#srows .pic,.srows .pic){border-radius:0}.fh .faces button{border-radius:0}.fh .edit i{color:#111}
+.fh :is(#me,#me2,#lib #info,#sinfo,.grid button,.av,#rwhat .pic,#swhat .pic,#rlist .pic,#slist .pic,#srows .pic,.srows .pic){border-radius:0}.fh .faces button{border-radius:0}.fh .edit i{color:#111}
 .fh #legend .r svg{color:#111}.fh :is(#raten,#sraten) path{fill:var(--ink)}.fh .stars svg .on,.fh #tstars svg:not(:nth-child(5),:last-child){fill:var(--ink)}.fh .badge i:not(.h,i+i){color:var(--red)}.fh .badge .h{color:#ff8a75}
 .fh .badge{left:0;bottom:0;border-radius:0;padding:5px 9px;font-size:14px;background:#111}.badge.al{top:4px;bottom:auto}.fh .badge.al{top:0}
 .fh :is(#rate,#sprog)>div,.fh #tbox{border-radius:8px}
@@ -275,15 +275,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-wi
 .fh .grid button::after{content:attr(data-o);top:calc(100% + 32px);font-size:14px;font-weight:400;color:var(--dim)}
 .fh :is(#rlist,#slist,#srows,.srows) .pic{width:84px}.fh :is(#rwhat,#swhat) .pic{width:76px}.fh :is(#rlist,#slist) .open,.fh :is(#srows,.srows) b{font-size:17px;font-weight:700}
 .fh .kastje{justify-content:flex-start;border-color:var(--edge)}.fh .empty .kastje{justify-content:center}
-.fh .doek span{background-color:#343a3f}.fh .ban .av{box-shadow:none}.fh .ban b{font-weight:800;font-size:23px}
+
 @media(max-width:350px){.fh .top .pill{padding:0 8px}.fh :is(#rlist,#slist,#srows,.srows) .pic{width:52px}}
 @media(max-width:379px){.fh :is(#acts,#sacts){gap:3px;padding-inline:3px}.fh :is(#acts,#sacts) button::after{font-size:12px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip]){flex-basis:51px}.fh :is(#acts,#sacts) :is(#undo,#sundo,[data-a=skip])::after{font-size:11px}}
 /* Laag scherm: iets minder beeld, zodat je zonder scrollen ziet wat je vrienden ervan vinden */
 @media(max-height:860px) and (max-width:899px){.fh #stage .hero{height:33cqh}.fh #stage .about{padding-top:16px}.fh .about h2{font-size:27px}.fh .about .meta{margin-bottom:10px}.fh .about .tags{margin-bottom:12px}.fh .vonden h3{font-size:19px;padding-bottom:6px;margin-bottom:10px}}
 @media(max-height:620px){.fh{--onder:152px}.fh .txt{padding-top:10px}.fh .txt h2{font-size:21px}.fh :is(#acts,#sacts) button,.fh :is(#acts,#sacts) button.big{height:52px}}
 @media(min-width:600px){.fh .grid,.fh #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:20px}
- .fh :is(#list,#friends,#buddy,#samen)>div{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}
- .fh #pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}.fh #pals .ban{margin:0;height:230px}}
+ .fh :is(#list,#friends,#buddy,#samen)>div{max-width:1160px}.fh .sheet.page{padding-left:28px;padding-right:28px}}
 /* Computer: menu bovenin, links een groot filmbeeld met de titel, rechts een donker paneel met de poster en de knoppen */
 @media(min-width:900px) and (min-height:560px){
  .fh{--kop:76px;--paneel-b:clamp(400px,37vw,640px);--ph:min(100cqh - 172px,var(--paneel-b)*1.17)}
@@ -481,6 +480,8 @@ addEventListener('click',e=>{const m=e.target.closest?.('header .merk'),k=m?.que
  <button class="link gnw" data-naam="ik">Gebruikersnaam wijzigen</button>
  <button id="gopen" class="kastje" hidden><svg viewBox="0 0 24 24" aria-hidden="true" style="width:30px;fill:none;stroke:var(--on);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M12 6v7M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/></svg><span>Samen kijken</span></button>
  <div id="tips" hidden><h3>Getipt aan mij</h3><p id="tipleeg" hidden>Nog niets. Tipt een vriend je een film of serie, dan staat die hier.</p><div class="tiprij"></div></div>
+ <div id="ptools" class="tools" hidden><input id="pq" type="search" placeholder="Zoek een vriend" aria-label="Zoek een vriend" autocapitalize="none" autocomplete="off" spellcheck="false">
+  <select id="psort" aria-label="Volgorde"><option value="naam">Op naam</option><option value="samen">Meeste samen</option><option value="films">Meeste films</option></select></div>
  <ul id="pals"></ul>
  <div class="mylb acc" style="margin-top:20px" hidden></div>
 </div></section>
@@ -2346,16 +2347,9 @@ function friends() {
   myLb(); $('#find').hidden = !acc; $('#send').className = acc ? 'alt' : 'main'; $('#pname').hidden = !!acc; $('#padd').hidden = !!acc;
   if (document.activeElement !== $('#myname')) $('#myname').value = V.name;
   const seen = new Set(mine('seen').map((f) => f.id)), all = pals();
-  meCards(); paintVragen(); paintVerzoeken(); nearPals.disconnect();
-  const used = new Set();
-  $('#pals').replaceChildren(...all.map(([id, p]) => {
-    const li = el('li', 'ban'), doek = el('div', 'doek'), b = el('button'), t = el('span');
-    doek.append(...favorites(p, used).map((i) => { const k = i % 64, x = el('span'); x.dataset.i = i; x.style.backgroundPosition = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`; nearPals.observe(x); return x; }));
-    t.append(naamVan({ ...p, id }), el('small', '', TL`${nf(amount(p.s))} gezien, ${amount(p.s, seen)} samen`));
-    b.dataset.id = id; b.append(avatar(p.av, p.n), t); b.onclick = () => openBuddy(id);
-    li.append(doek, b); return li;
-  }));
-  if (!all.length) { $('#pals').append(el('li', 'none', TL`Nog niemand toegevoegd.`)); addBox(true); }
+  meCards(); paintVragen(); paintVerzoeken();
+  palRij = all.map(([id, p]) => ({ id, p, films: amount(p.s), samen: amount(p.s, seen) })); paintPals();
+  if (!all.length) addBox(true);
   $('#gopen').hidden = !all.length;
   tipsGezien(); tipRij();
   if (!$('#buddy').hidden) buddy();
@@ -2363,17 +2357,20 @@ function friends() {
   if (!$('#people').hidden) folk();
   relink();
 }
-// Wat iemand het mooist vindt: eerst hartjes, dan de meeste sterren (vanaf 3,5). Te weinig? Dan bekende films die diegene heeft gezien,
-// en liever niet dezelfde als bij een andere vriend. Geeft plekken in films.json.
-let ranked = null;
-function favorites(p, used) {
-  ranked ??= films.map((f, i) => i).sort((a, b) => votes(films[b]) - votes(films[a]));
-  const seen = ranked.filter((i) => has(p.s, i)), rate = (i) => readRate(p.z, i), score = (i) => { const [n, h] = rate(i); return h * 10 + n; };
-  const best = p.z ? seen.filter((i) => score(i) >= 3.5).sort((a, b) => score(b) - score(a)).slice(0, 5) : [];
-  const rest = seen.filter((i) => !best.includes(i) && !(rate(i)[0] && rate(i)[0] < 3.5)), pick = [...best, ...rest.filter((i) => !used.has(i)).slice(0, 5 - best.length)];
-  for (const i of rest) if (pick.length < 5 && !pick.includes(i)) pick.push(i);
-  pick.forEach((i) => used.add(i)); return pick;
+// De vrienden als profielfoto's. Zoeken en sorteren komt erbij zodra ze niet meer op één rij passen.
+let palRij = [];
+function paintPals() {
+  const veel = palRij.length > 4, t = veel ? $('#pq').value.trim() : '', q = norm(t), op = veel ? $('#psort').value : 'naam', heet = (x) => norm(x.p.kaal || x.p.n);
+  const l = palRij.filter(({ p }) => norm(t[0] === '@' ? p.gn || '' : [p.n, p.gn].filter(Boolean).join(' ')).includes(q)); if (op !== 'naam') l.sort((a, b) => b[op] - a[op]);
+  $('#ptools').hidden = !veel;
+  $('#pals').replaceChildren(...l.map((x) => {
+    const { id, p } = x, li = el('li', palRij.some((y) => y !== x && heet(y) === heet(x)) ? 'dubbel' : ''), b = el('button'), s = el('span'), n = el('small');
+    n.append(el('i', '', TL`${nf(x.films)} gezien, `), TL`${x.samen} samen`); s.append(naamVan({ ...p, id }), n);
+    b.dataset.id = id; b.append(avatar(p.av, p.n), s); b.onclick = () => openBuddy(id); li.append(b); return li;
+  }));
+  if (!l.length) $('#pals').append(el('li', 'none', palRij.length ? TL`Geen vriend gevonden.` : TL`Nog niemand toegevoegd.`));
 }
+$('#pq').oninput = $('#psort').onchange = paintPals;
 function addBox(on) { $('#addbox').hidden = !on; $('#padder').setAttribute('aria-expanded', !!on); }
 $('#padder').onclick = () => { addBox($('#addbox').hidden); if (!$('#addbox').hidden) $('#friends').scrollTop = 0; };
 // ---------- Tips: raad een vriend een film of serie aan. Alleen tussen accounts, zie database/tips.sql ----------
@@ -2547,7 +2544,7 @@ let faceBack = null;
 function openFaces(from) { faceBack = from; $('#fmsg').textContent = ''; $('#faces').hidden = false; $('#faces').scrollTop = 0; faces(); loadFaces().then(() => { if (!FACES) $('#fmsg').textContent = why(); }); $('#fdone').focus(); }
 $('#fdone').onclick = () => { $('#faces').hidden = true; meCards(); faceBack?.focus(); };
 // Zonder account en zonder naam kun je nog geen link sturen: dan staat dat deel meteen open.
-function openFriends() { closePages(); tipStand = ''; tipVanaf = A?.tg || 0; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg', '#vzmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
+function openFriends() { closePages(); $('#pq').value = ''; tipStand = ''; tipVanaf = A?.tg || 0; addBox(!(A && !test) && !V.name); $('#friends').hidden = false; $('#friends').scrollTop = 0; for (const x of ['#smsg', '#pmsg', '#vzmsg']) $(x).textContent = ''; $('#mylink').hidden = true; $('#paste').value = ''; friends(); $('#pclose').focus(); }
 $('#pclose').onclick = () => { $('#friends').hidden = true; $('#pal').focus(); };
 $('#myname').oninput = (e) => { V.name = e.target.value.trim(); V.nt = Date.now(); saveV(); meCards(); relink(); };
 $('#send').onclick = async () => {
@@ -2706,7 +2703,7 @@ let limit = PAGE, rowsNow = [], vkind = 'films';
 // Kleine posters: 8x8 per blad. Alleen wat in de buurt van het scherm is, wordt geladen.
 const posters = (root) => new IntersectionObserver((es) => es.forEach(({ target: b, isIntersecting }) => { if (isIntersecting) scherp(b, +b.dataset.i, `url(t/${Math.floor(b.dataset.i / 64)}.webp)`, '800% 800%'); else b.style.backgroundImage = ''; }), { root: $(root), rootMargin: '500px 0px' });
 const atEnd = (root, end, fn) => new IntersectionObserver(([e]) => { if (e.isIntersecting) fn(); }, { root: $(root), rootMargin: '900px 0px' }).observe($(end));
-const near = posters('#list'), nearPals = posters('#friends'), nearTips = posters('#friends');
+const near = posters('#list'), nearTips = posters('#friends');
 atEnd('#list', '#end', () => { if (limit < rowsNow.length) grid(limit, limit += PAGE); });
 function thumb(f, watch) {
   const b = el('button'), i = at.get(f.id), k = i % 64;
