@@ -21,9 +21,9 @@ Lees eerst `README.md`: daar staat wat elke map doet en hoe je films bijwerkt. H
 
 ## Valkuilen
 - `waar.json` wordt elke maandag door GitHub ververst (`.github/workflows/waar.yml`), dus haal eerst de nieuwste `main` op. In de Claude-versie verandert hij alleen als je hem daar bijwerkt.
-- `stills/` gaat ook op volgorde van `films.json` en `series.json`: draai `tools/stills.py` na toevoegen, vervangen of nieuwe seizoenen. Niet meesturen naar het Claude-artifact (TMDB is daar geblokkeerd en het maximum is 512 bestanden). `beeld.json` om dezelfde reden ook niet: zonder dat bestand past alles precies.
+- `stills/` gaat ook op volgorde van `films.json` en `series.json`: draai `tools/stills.py` na toevoegen, vervangen of nieuwe seizoenen. Niet meesturen naar het Claude-artifact (TMDB is daar geblokkeerd en het maximum is 512 bestanden). `beeld.json` ook niet. Zonder die twee zijn het er nu 442: elke 18 films kosten een posterblad, elke 64 nog een klein blad.
 - `tools/.cache/` staat niet in git. `toevoegen.mjs` haalt de posterpaden dan opnieuw op, `vervangen.mjs` heeft `posters.json` nodig.
-- Heel (TMDB 1381027, daar "Good Boy") heeft met de hand een andere poster: `/tAUbqTPUqLnPWM3AZy2ZPEKSVr7.jpg`. Zet die in `posters.json` voordat je `p/280.webp` of `t/39.webp` opnieuw maakt.
+- Heel (TMDB 1381027, daar "Good Boy") heeft met de hand een andere poster: `/tAUbqTPUqLnPWM3AZy2ZPEKSVr7.jpg`. Zet die in `posters.json` voordat je `b/140.webp` of `t/39.webp` opnieuw maakt.
 - Een titel op Letterboxd kan op TMDB anders zijn. Controleer bij toevoegen op regisseur en jaar.
 - `kast.js` wordt geladen met `?v=…`. Een testserver moet het deel na `?` weghalen.
 - `tests/account.js` heeft een lokale Postgres nodig: zie `tests/pg.sh`. Hij duurt ongeveer 95 seconden, de rest is korter. Draai er hooguit vier tegelijk.
